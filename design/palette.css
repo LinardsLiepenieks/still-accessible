@@ -1,0 +1,31 @@
+/* still-accessible palette: chosen 2026-10-05.
+ *
+ * Diverging scale for "drift since turn 1": neutral = no change, vermilion =
+ * more violations, bluish green = fewer. Hues follow Okabe–Ito (colour-blind
+ * safe); both arms are built in OKLCH with matched lightness per step, so red
+ * and green weigh the same. Steps 1–2 take dark text, steps 3–4 white text;
+ * every pairing is ≥ 4.5:1. Drift thresholds: |Δ| ≥ 1, 3, 5, 7 → steps 1–4.
+ */
+:root {
+  /* surfaces: cool blue-grey */
+  --paper: #f4f7fb;
+  --side: #e8edf3;
+  --rule: #cbd2d9;
+  --muted: #505964;
+  --ink: #12161d;
+
+  /* text accents for signed numbers */
+  --worse: #a83902;
+  --better: #22694f;
+
+  /* diverging cells */
+  --neutral: #dee4e9;
+  --worse-1: #fee3d9;
+  --worse-2: #fdbaa2;
+  --worse-3: #b54a20;
+  --worse-4: #882f07;
+  --better-1: #daefe5;
+  --better-2: #a6dac2;
+  --better-3: #09845f;
+  --better-4: #025f43;
+}
