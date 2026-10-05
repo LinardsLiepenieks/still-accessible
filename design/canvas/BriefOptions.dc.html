@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Still accessible? Brief options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+:root{--paper:#f4f7fb;--side:#e8edf3;--ink:#12161d;--muted:#505964;--rule:#cbd2d9}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Archivo,system-ui,sans-serif}
+.cap{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.wrap{padding:40px 40px 80px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px 72px}
+.v{display:flex;flex-direction:column;gap:10px;min-width:0}
+.v h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.v>p{margin:0;font-size:14px;line-height:1.5;color:var(--muted);max-width:62ch}
+.v>p.note{font-size:13px;color:var(--ink)}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.w{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.top{display:flex;align-items:center;justify-content:space-between;align-self:stretch}
+.tab{background:#e3e8ee;padding:7px 14px 5px;font:500 12px "IBM Plex Mono",monospace}
+.f{align-self:stretch;border-bottom:1px solid var(--muted);padding:10px 0 4px;font-size:14px;line-height:1.6;color:#3a424c}
+.foot{display:flex;justify-content:space-between;align-items:baseline;align-self:stretch;margin-top:6px}
+.link{font:600 13px Archivo,sans-serif;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.cnt{font:400 12px "IBM Plex Mono",monospace;color:var(--muted)}
+</style>
+</helmet>
+<div class="wrap">
+  <p class="cap" style="margin:0 0 6px">Brief · around the field</p>
+  <h1 style="margin:0 0 8px;font-size:40px;font-weight:800;letter-spacing:-.03em">Brief options</h1>
+  <p style="margin:0 0 40px;max-width:80ch;font-size:15px;line-height:1.55;color:var(--muted)">Why it feels cluttered: the field has a label (BRIEF), a tab, a link and a count, in three different type styles, split across a row above and a row below. Each option below removes one of those or merges two.</p>
+  <div class="grid">
+    <section class="v"><h2>0 · Today</h2><p>For reference. Three small labels in three styles around one field: a mono tab above, an underlined link and a mono count below. That's the clutter: the eye has four things to read before the text.</p><span class="lbl">Brief</span><div class="w"><span class="tab">tallyboard-landing-page.md</span><div class="f">Build a landing page for Tallyboard, a time-tracking app for small design studios. It needs a header, a hero with a sign-up button, three features, pricing and a footer.</div><div class="foot"><span class="link">Upload file</span><span class="cnt">31 words</span></div></div><p class="note">Two rows of chrome for one field.</p></section>
+    <section class="v"><h2>A · Upload on the tab line</h2><p>The tab and the upload action share the top row. Below the line only the count is left.</p><span class="lbl">Brief</span><div class="w"><div class="top"><span class="tab">tallyboard-landing-page.md</span><span class="link">Upload file</span></div><div class="f">Build a landing page for Tallyboard, a time-tracking app for small design studios. It needs a header, a hero with a sign-up button, three features, pricing and a footer.</div><div class="foot" style="justify-content:flex-end"><span class="cnt">31 words</span></div></div><p class="note">File things together on top; writing things below.</p></section>
+    <section class="v"><h2>B · Upload lives in the tab</h2><p>A small upload icon inside the tab itself. The tab is the file: click it to replace the file.</p><span class="lbl">Brief</span><div class="w"><span class="tab" style="display:inline-flex;gap:10px;align-items:center">tallyboard-landing-page.md<span style="color:var(--muted)"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11V2M4.5 5.5L8 2l3.5 3.5M2 11v3h12v-3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></span><div class="f">Build a landing page for Tallyboard, a time-tracking app for small design studios. It needs a header, a hero with a sign-up button, three features, pricing and a footer.</div><div class="foot" style="justify-content:flex-end"><span class="cnt">31 words</span></div></div><p class="note">Fewest elements. The icon needs a visible label for screen readers and a tooltip.</p></section>
+    <section class="v"><h2>C · No tab, one footer</h2><p>Drop the tab. One line under the field: file name and count on the left, upload on the right.</p><span class="lbl">Brief</span><div class="w"><div class="f">Build a landing page for Tallyboard, a time-tracking app for small design studios. It needs a header, a hero with a sign-up button, three features, pricing and a footer.</div><div class="foot"><span class="cnt"><span style="color:var(--ink)">tallyboard-landing-page.md</span> · 31 words</span><span class="link">Upload file</span></div></div><p class="note">Calmest. Loses the folder shape you liked.</p></section>
+    <section class="v"><h2>D · Everything in the tab</h2><p>The tab reads 'tallyboard-landing-page.md · 31 words' and ends in an upload icon. Nothing below the line.</p><span class="lbl">Brief</span><div class="w"><span class="tab" style="display:inline-flex;gap:10px;align-items:center">tallyboard-landing-page.md<span style="color:var(--muted)">· 31 words</span><span style="color:var(--muted)"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11V2M4.5 5.5L8 2l3.5 3.5M2 11v3h12v-3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></span><div class="f">Build a landing page for Tallyboard, a time-tracking app for small design studios. It needs a header, a hero with a sign-up button, three features, pricing and a footer.</div></div><p class="note">Cleanest field. The tab gets long.</p></section>
+    <section class="v"><h2>E · Drop instead of a link</h2><p>No upload link. The placeholder says you can drop a file, and the tab is clickable to pick one.</p><span class="lbl">Brief</span><div class="w"><span class="tab">new-brief.md</span><div class="f" style="color:var(--muted)">Describe the page, or drop a .md file here</div><div class="foot" style="justify-content:flex-end"><span class="cnt">0 words</span></div></div><p class="note">Shown empty. Drop-only is invisible to keyboard users, so the tab must stay a real button.</p></section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1250}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
