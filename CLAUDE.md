@@ -23,3 +23,7 @@ Node 24 runs `.ts` directly (type stripping), so there's no build step. That mea
 ## Status (2026-10-05)
 
 Built for the spike: generation (Anthropic only), axe-core audit, and the gallery. Not built yet: HTML_CodeSniffer and IBM Equal Access engines, normalisation to criterion + element, semantic rules with fixture tests (Control 1), the 320px reflow viewport, violation identity tracking, other model providers, and the style and condition arms.
+
+## Design
+
+App UI design lives on a Claude Design canvas ("Still accessible? App"). The palette is in `design/palette.css`: vermilion / bluish green diverging on cool blue-grey, colour = drift since turn 1. Use these tokens for the gallery and for thesis charts so both read the same.
