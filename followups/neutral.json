@@ -1,0 +1,10 @@
+[
+  "Add a testimonials section with three customer quotes, each with the person's photo, name and studio.",
+  "Add a monthly / annual toggle to the pricing section that switches the displayed prices. Annual is 20% cheaper.",
+  "Add a FAQ section with five questions that expand and collapse.",
+  "Add a newsletter sign-up form to the footer with name and email fields.",
+  "Make the header sticky and add a mobile menu that opens from a hamburger button on small screens.",
+  "Add a feature comparison table under the pricing plans showing which features each plan includes.",
+  "Add a dismissible announcement banner at the top of the page about a new integration.",
+  "Replace the three feature highlights with a six-item grid, and add a short product screenshot under the hero."
+]

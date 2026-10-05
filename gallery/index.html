@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>a11y-drift gallery</title>
+  <style>
+    :root { --bg: #fafafa; --fg: #1a1a1a; --muted: #5c5c5c; --line: #d9d9d9; --panel: #fff; --bad: #b3261e; --accent: #0b57d0; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #161616; --fg: #ececec; --muted: #a8a8a8; --line: #3a3a3a; --panel: #1f1f1f; --bad: #ff8a80; --accent: #8ab4f8; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+    header { display: flex; gap: 16px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    h1 { font-size: 15px; margin: 0; }
+    label { color: var(--muted); }
+    select { font: inherit; padding: 4px 6px; }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; padding: 16px; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; min-width: 0; }
+    h2 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+    th, td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; }
+    td.n { text-align: right; }
+    td.hit { color: var(--bad); font-weight: 600; }
+    th button { font: inherit; font-weight: 600; background: none; border: 1px solid transparent; border-radius: 4px; padding: 2px 6px; cursor: pointer; color: var(--fg); }
+    th button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+    .frame { width: 100%; aspect-ratio: 1280 / 800; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: #fff; position: relative; }
+    .frame iframe { width: 1280px; height: 800px; border: 0; transform-origin: 0 0; position: absolute; inset: 0; }
+    ol { padding-left: 18px; margin: 0; }
+    li { margin-bottom: 10px; }
+    code { font-size: 12px; word-break: break-all; color: var(--muted); }
+    .wide { grid-column: 1 / -1; overflow-x: auto; }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>a11y-drift</h1>
+    <label>Run <select id="run"></select></label>
+    <label>Brief <select id="brief"></select></label>
+    <a id="open" href="#" target="_blank" rel="noopener">Open turn in new tab</a>
+  </header>
+  <main>
+    <section class="wide" aria-labelledby="matrix-h">
+      <h2 id="matrix-h">axe violations by turn (nodes per rule)</h2>
+      <div id="matrix"><p class="muted">No runs yet. Run <code>npm run gen</code>, then <code>npm run audit</code>.</p></div>
+    </section>
+    <section aria-labelledby="preview-h">
+      <h2 id="preview-h">Preview</h2>
+      <div class="frame"><iframe id="frame" title="Generated page"></iframe></div>
+    </section>
+    <section aria-labelledby="list-h">
+      <h2 id="list-h">Violations</h2>
+      <div id="list"></div>
+    </section>
+  </main>
+  <script type="module" src="gallery.js"></script>
+</body>
+</html>
