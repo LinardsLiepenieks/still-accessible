@@ -26,4 +26,4 @@ Built for the spike: generation (Anthropic only), axe-core audit, and the galler
 
 ## Design
 
-App UI design lives on a Claude Design canvas ("Still accessible? App"). The palette is in `design/palette.css`: vermilion / bluish green diverging on cool blue-grey, colour = drift since turn 1. Use these tokens for the gallery and for thesis charts so both read the same.
+App UI design lives on a Claude Design canvas ("Still accessible? App"). The palette is in `design/palette.css`: vermilion / bluish green diverging on cool blue-grey, colour = drift since turn 1. Use these tokens for the gallery and for thesis charts so both read the same. Screen drafts, decisions so far and the next design steps: `design/canvas/README.md`.

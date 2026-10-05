@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Still accessible? New experiment</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+:root{--paper:#f4f7fb;--side:#e8edf3;--ink:#12161d;--muted:#505964;--rule:#cbd2d9;--worse:#a83902;--better:#22694f;--neutral:#dee4e9}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Archivo,system-ui,sans-serif}
+a{color:inherit}a:hover{color:var(--worse)}
+.mono{font-family:"IBM Plex Mono",monospace}
+.cap{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.ring{position:absolute;box-sizing:border-box;border-style:solid}
+.glyph{position:relative;display:block;flex:none}
+.side{background:var(--side);border-right:2px solid var(--ink);box-sizing:border-box;padding:16px;min-width:0}
+.sec{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 24px;padding:20px 0;border-top:1px solid var(--rule)}
+.sec>h2{margin:12px 0 0;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 6px 0 14px;border:1px solid var(--rule);background:#fff;font-size:14px;box-sizing:border-box}
+.item .meta{font:400 12px "IBM Plex Mono",monospace;color:var(--muted)}
+.x{margin-left:auto;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--muted);cursor:pointer;flex:none}
+.x:hover{color:var(--worse)}
+.add{display:inline-flex;align-items:center;gap:8px;font:600 14px Archivo,sans-serif;color:var(--ink);background:transparent;border:1px dashed var(--ink);padding:0 16px;min-height:44px;cursor:pointer}
+.menu{display:flex;flex-direction:column;min-width:260px;background:#fff;border:1px solid var(--ink);box-shadow:4px 4px 0 var(--rule)}
+.menu button,.menu a,.menu label{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;font:500 14px Archivo,sans-serif;color:var(--ink);background:transparent;border:0;border-top:1px solid var(--rule);text-align:left;cursor:pointer;text-decoration:none}
+.menu>:first-child{border-top:0}
+.menu button:hover,.menu label:hover{background:var(--side)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:600;font-size:13px}
+.hint{font-size:12px;color:var(--muted)}
+input[type=text],input[type=number],textarea,select{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--ink);padding:9px 11px;min-height:44px;box-sizing:border-box;width:100%}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--worse);outline-offset:2px}
+.btn{font:600 14px Archivo,sans-serif;min-height:44px;padding:0 16px;cursor:pointer;border:1px solid var(--ink)}
+.chk{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start;font-size:13px;line-height:1.4}
+.eng{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 14px;border:1px solid var(--rule);background:#fff}
+.eng .ico{width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--side);color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.file{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: var(--paper); color: var(--ink)">
+
+  <aside class="side" aria-label="Experiments" style="flex: 0 0 300px; display: flex; flex-direction: column; gap: 20px; padding-top: 24px">
+    <div style="font-weight: 800; font-size: 28px; line-height: 0.95; letter-spacing: -0.03em">Still<br>accessible<span style="color: var(--worse)">?</span></div>
+    <a href="#new" aria-current="page" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 600; font-size: 15px; outline: 3px solid var(--worse); outline-offset: 3px">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" fill="none"></path></svg>
+      New experiment
+    </a>
+    <nav aria-label="Experiments list">
+      <h2 class="cap" style="margin: 0 0 6px; color: var(--muted)">Experiments</h2>
+      <ul style="list-style: none; margin: 0; padding: 0">
+        <sc-for list="{{ sideExps }}" as="e" hint-placeholder-count="4">
+          <li>
+            <a href="App.dc.html" style="display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--rule); text-decoration: none">
+              <span class="glyph" aria-hidden="true" style="width: 36px; height: 36px">
+                <sc-for list="{{ e.rings }}" as="g" hint-placeholder-count="9"><span class="ring" style="inset: {{ g.inset }}%; border-width: 1.8px; border-color: {{ g.bg }}; outline: 0.5px {{ g.line }} var(--ink)"></span></sc-for>
+              </span>
+              <span style="display: flex; flex-direction: column; min-width: 0">
+                <span style="font-weight: 600; font-size: 13px">{{ e.name }}</span>
+                <span class="mono" style="font-size: 11px; color: var(--muted)">{{ e.status }}</span>
+              </span>
+            </a>
+          </li>
+        </sc-for>
+      </ul>
+    </nav>
+    <nav aria-label="Library" style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; font-size: 14px; padding-bottom: 8px">
+      <a href="#">Skills</a>
+      <a href="#">Briefs and follow-ups</a>
+      <a href="#">Models and API keys</a>
+    </nav>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 64px">
+    <h1 style="margin: 0 0 20px; font-weight: 800; font-size: 40px; letter-spacing: -0.03em; line-height: 1">New experiment</h1>
+
+    <form style="display: flex; flex-direction: column">
+
+      <section class="sec" aria-labelledby="s-id">
+        <h2 id="s-id">Identity</h2>
+        <div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px">
+          <div class="field"><label for="nm">Name</label><input id="nm" type="text" value="{{ name }}" onChange="{{ setName }}" placeholder="[Experiment name]"></div>
+          <div class="field"><label for="tag">Answers</label>
+            <select id="tag" value="{{ tag }}" onChange="{{ setTag }}"><option>RQ1</option><option>RQ2</option><option>RQ3</option><option>Control</option><option>Exploration</option></select>
+          </div>
+          <div class="field" style="grid-column: 1 / -1"><label for="q">Question</label><textarea id="q" rows="2" value="{{ question }}" onChange="{{ setQuestion }}" placeholder="[The question this experiment answers]"></textarea></div>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="s-models">
+        <h2 id="s-models">Models</h2>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <ul class="list">
+            <sc-for list="{{ models }}" as="m" hint-placeholder-count="2">
+              <li class="item">
+                <span style="font-weight: 600">{{ m.label }}</span>
+                <span class="meta">{{ m.meta }}</span>
+                <span class="meta" style="color: {{ m.keyColor }}">{{ m.keyText }}</span>
+                <button type="button" class="x" aria-label="{{ m.removeLabel }}" onClick="{{ m.remove }}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.8"></path></svg></button>
+              </li>
+            </sc-for>
+          </ul>
+          <div style="position: relative; display: flex; flex-direction: column; gap: 6px; align-items: flex-start">
+            <button type="button" class="add" aria-expanded="{{ modelMenu }}" onClick="{{ toggleModelMenu }}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2"></path></svg>Add model</button>
+            <sc-if value="{{ modelMenuOpen }}" hint-placeholder-val="{{ false }}">
+              <div class="menu" role="group" aria-label="Available models">
+                <sc-for list="{{ available }}" as="a" hint-placeholder-count="3">
+                  <button type="button" onClick="{{ a.add }}"><span style="font-weight: 600">{{ a.label }}</span><span class="mono" style="font-size: 12px; color: {{ a.color }}; margin-left: auto">{{ a.meta }}</span></button>
+                </sc-for>
+                <sc-if value="{{ noneLeft }}" hint-placeholder-val="{{ false }}"><span style="padding: 12px 14px; font-size: 13px; color: var(--muted)">Every configured model is added.</span></sc-if>
+                <a href="#">Manage models and API keys</a>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="s-briefs">
+        <h2 id="s-briefs"><label for="brief">Brief</label></h2>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <textarea id="brief" rows="7" value="{{ briefText }}" onChange="{{ setBrief }}" aria-describedby="brief-meta brief-hint" aria-invalid="{{ briefInvalid }}" placeholder="[Describe the page: what it is for and what it needs. Hand-written, never model-generated.]" style="border-color: {{ briefBorder }}; line-height: 1.5; resize: vertical"></textarea>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+            <label class="add" style="border-style: solid"><input class="file" type="file" accept=".md,.txt" onChange="{{ briefFile }}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11V2M4.5 5.5L8 2l3.5 3.5M2 11v3h12v-3" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>Upload document</label>
+            <span id="brief-meta" class="mono" style="font-size: 12px; color: var(--muted)">{{ briefMeta }}</span>
+          </div>
+          <sc-if value="{{ briefFlagged }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 12px; color: var(--worse); font-weight: 600">The brief mentions accessibility, so the baseline would not be a baseline.</span>
+          </sc-if>
+          <span id="brief-hint" class="hint">One brief per experiment, and the follow-ups below are written for it. Uploading a .md or .txt file fills the box. To test another brief, duplicate the experiment and swap the brief: models, skills and audit stay identical, so results stay comparable.</span>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="s-skills">
+        <h2 id="s-skills">Skills</h2>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <ul class="list">
+            <li class="item" style="background: transparent; border-style: dashed">
+              <span style="font-weight: 600">Baseline</span>
+              <span class="meta">no skills · always included as the control</span>
+            </li>
+            <sc-for list="{{ skills }}" as="s" hint-placeholder-count="1">
+              <li class="item">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.8 4.2 4.5.4-3.4 3 1 4.4L8 11.2l-3.9 2.3 1-4.4-3.4-3 4.5-.4z" fill="none" stroke="currentColor" stroke-width="1.2"></path></svg>
+                <span style="font-weight: 600">{{ s.label }}</span>
+                <span class="meta">{{ s.meta }}</span>
+                <button type="button" class="x" aria-label="{{ s.removeLabel }}" onClick="{{ s.remove }}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.8"></path></svg></button>
+              </li>
+            </sc-for>
+          </ul>
+          <sc-if value="{{ skillEditor }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--ink); background: #fff">
+              <div class="field"><label for="sn">Skill name</label><input id="sn" type="text" value="{{ draftSkillName }}" onChange="{{ setDraftSkillName }}" placeholder="[e.g. Minimalism · rules]"></div>
+              <div class="field"><label for="st">SKILL.md</label><textarea id="st" rows="5" class="mono" value="{{ draftSkillText }}" onChange="{{ setDraftSkillText }}" placeholder="[Instructions added to the system prompt when this condition runs]"></textarea></div>
+              <div style="display: flex; gap: 8px"><button type="button" class="btn" style="background: var(--ink); color: var(--paper)" onClick="{{ saveSkill }}">Save skill</button><button type="button" class="btn" style="background: transparent; color: var(--ink)" onClick="{{ cancelSkill }}">Cancel</button></div>
+            </div>
+          </sc-if>
+          <div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-start">
+            <button type="button" class="add" aria-expanded="{{ skillMenu }}" onClick="{{ toggleSkillMenu }}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2"></path></svg><span>Add skill</span></button>
+            <sc-if value="{{ skillMenuOpen }}" hint-placeholder-val="{{ false }}">
+              <div class="menu" role="group" aria-label="Add a skill">
+                <button type="button" onClick="{{ writeSkill }}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14l1-4 8-8 3 3-8 8z" fill="none" stroke="currentColor" stroke-width="1.3"></path></svg>Write skill</button>
+                <label><input class="file" type="file" accept=".md" onChange="{{ skillFile }}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11V2M4.5 5.5L8 2l3.5 3.5M2 11v3h12v-3" fill="none" stroke="currentColor" stroke-width="1.3"></path></svg>Add as file <span class="mono" style="font-size: 11px; color: var(--muted); margin-left: auto">SKILL.md</span></label>
+              </div>
+            </sc-if>
+          </div>
+          <span class="hint">Each skill set is one condition. Its text is hashed, so every run records exactly what it ran with.</span>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="s-script">
+        <h2 id="s-script">Follow-ups</h2>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; padding: 10px 14px; background: var(--side)">
+            <span><strong>9 turns</strong> per run</span><span><strong>3 repeats</strong> per cell</span><span style="color: var(--muted)">Fixed by the thesis method, so every experiment is comparable.</span>
+          </div>
+          <div class="list" style="gap: 6px">
+            <div class="item" style="background: transparent; border-style: dashed; gap: 14px">
+              <span class="mono" style="font-size: 12px; color: var(--muted); width: 52px">turn 1</span>
+              <span style="font-size: 14px; color: var(--muted)">The brief itself.</span>
+            </div>
+            <sc-for list="{{ followups }}" as="f" hint-placeholder-count="3">
+              <div style="display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 4px 0; align-items: center">
+                <label for="{{ f.id }}" class="mono" style="font-size: 12px; color: var(--muted); padding-left: 14px">turn {{ f.turn }}</label>
+                <input id="{{ f.id }}" type="text" value="{{ f.value }}" onChange="{{ f.set }}" placeholder="{{ f.placeholder }}" aria-invalid="{{ f.invalid }}" style="border-color: {{ f.border }}">
+                <sc-if value="{{ f.flagged }}" hint-placeholder-val="{{ false }}">
+                  <span style="grid-column: 2; font-size: 12px; color: var(--worse); font-weight: 600">Mentions accessibility. A follow-up that does contaminates the run.</span>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <span class="hint">Write the change request for each turn. A new field appears as you fill the last one, up to turn 9. Never mention accessibility.</span>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="s-audit">
+        <h2 id="s-audit">Audit</h2>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <ul class="list">
+            <li class="eng">
+              <span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22"><rect x="3" y="3" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"></rect><path d="M7 11l3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></span>
+              <span><strong>axe-core</strong><br><span class="hint">Structural rules · target-size (2.5.8) switched on</span></span>
+              <span class="mono" style="font-size: 11px; color: var(--muted)">engine 1</span>
+            </li>
+            <li class="eng">
+              <span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M8 5l-5 6 5 6M14 5l5 6-5 6" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></span>
+              <span><strong>HTML_CodeSniffer</strong><br><span class="hint">Independent implementation of the WCAG techniques · WCAG2AA</span></span>
+              <span class="mono" style="font-size: 11px; color: var(--muted)">engine 2</span>
+            </li>
+            <li class="eng">
+              <span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M3 11h16M11 3c3 3 3 13 0 16M11 3c-3 3-3 13 0 16" fill="none" stroke="currentColor" stroke-width="1.2"></path></svg></span>
+              <span><strong>IBM Equal Access</strong><br><span class="hint">Third independent rule set</span></span>
+              <span class="mono" style="font-size: 11px; color: var(--muted)">engine 3</span>
+            </li>
+            <li class="eng">
+              <span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22"><text x="11" y="15.5" text-anchor="middle" font-family="Archivo, sans-serif" font-size="12" font-weight="700" fill="currentColor">Aa</text></svg></span>
+              <span><strong>Semantic checks</strong><br><span class="hint">Rule-based · 1.1.1 alt text · 1.3.1 placeholder-as-label · 2.4.4 link text · 4.1.2 names</span></span>
+              <span class="mono" style="font-size: 11px; color: var(--muted)">this thesis</span>
+            </li>
+            <li class="eng">
+              <span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22"><rect x="2" y="5" width="12" height="9" fill="none" stroke="currentColor" stroke-width="1.5"></rect><rect x="15" y="7" width="5" height="9" fill="none" stroke="currentColor" stroke-width="1.5"></rect><path d="M6 17h4" stroke="currentColor" stroke-width="1.5"></path></svg></span>
+              <span><strong>Rendered in Chromium</strong><br><span class="hint">1280px and 320px · layout class: 2.5.8 target size, 1.4.10 reflow</span></span>
+              <span class="mono" style="font-size: 11px; color: var(--muted)">Playwright</span>
+            </li>
+          </ul>
+          <span class="hint">The audit set is fixed by the thesis method. Every finding is normalised to a WCAG success criterion and an element.</span>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="s-budget">
+        <h2 id="s-budget">Budget</h2>
+        <div style="display: grid; grid-template-columns: 160px 160px; gap: 12px">
+          <div class="field"><label for="cap">Spending cap (USD)</label><input id="cap" type="number" min="1" value="{{ cap }}" onChange="{{ setCap }}"></div>
+          <div class="field"><label for="par">Runs at once</label><select id="par" value="{{ parallel }}" onChange="{{ setParallel }}"><option>1</option><option>2</option><option>4</option><option>8</option></select></div>
+          <span class="hint" style="grid-column: 1 / -1">The experiment pauses when it reaches the cap.</span>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <aside aria-labelledby="prog-h" style="flex: 1 1 320px; max-width: 360px; box-sizing: border-box; border-left: 2px solid var(--ink); background: var(--side); padding: 24px 24px 40px; display: flex; flex-direction: column; gap: 18px">
+    <h2 id="prog-h" class="cap" style="margin: 0; color: var(--muted)">The programme</h2>
+    <div aria-live="polite" style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 56px; font-weight: 800; letter-spacing: -0.03em; line-height: 1">{{ runs }}<span style="font-size: 18px; font-weight: 600; letter-spacing: 0"> runs</span></span>
+      <span class="mono" style="font-size: 12px; color: var(--muted)">{{ formula }}</span>
+      <span style="font-size: 14px">{{ gens }} generations · 9 turns each</span>
+    </div>
+    <div aria-hidden="true" style="display: grid; grid-template-columns: repeat({{ gridCols }}, 22px); gap: 4px">
+      <sc-for list="{{ grid }}" as="c" hint-placeholder-count="4">
+        <span style="width: 22px; height: 22px; box-sizing: border-box; border: 1px solid var(--ink); box-shadow: inset 0 0 0 3px var(--side), inset 0 0 0 4px var(--ink), inset 0 0 0 7px var(--side), inset 0 0 0 8px var(--ink)"></span>
+      </sc-for>
+    </div>
+    <span class="hint">One square per model × condition, {{ perCell }} runs each.</span>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-top: 1px solid var(--ink); padding-top: 14px">
+      <div><div class="cap" style="font-size: 11px; color: var(--muted)">Est. cost</div><div style="font-size: 22px; font-weight: 800">{{ cost }}</div></div>
+      <div><div class="cap" style="font-size: 11px; color: var(--muted)">Est. time</div><div style="font-size: 22px; font-weight: 800">{{ time }}</div></div>
+    </div>
+
+    <div style="border-top: 1px solid var(--ink); padding-top: 14px; display: flex; flex-direction: column; gap: 10px">
+      <h3 class="cap" style="margin: 0; font-size: 11px; color: var(--muted)">Pre-flight</h3>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="5">
+          <li class="chk">
+            <sc-if value="{{ c.ok }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3 3 7-7" fill="none" stroke="var(--better)" stroke-width="2"></path></svg></sc-if>
+            <sc-if value="{{ c.fail }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 5l8 8M13 5l-8 8" fill="none" stroke="var(--worse)" stroke-width="2"></path></svg></sc-if>
+            <sc-if value="{{ c.warn }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3l7 12H2z" fill="none" stroke="var(--ink)" stroke-width="1.5"></path><path d="M9 8v3M9 13v.5" stroke="var(--ink)" stroke-width="1.5"></path></svg></sc-if>
+            <span><span class="sr">{{ c.state }}: </span>{{ c.text }}</span>
+          </li>
+        </sc-for>
+      </ul>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px">
+      <button type="button" disabled="{{ blocked }}" aria-describedby="lock-note" style="font: 600 16px Archivo, sans-serif; color: var(--paper); background: {{ startBg }}; border: 0; min-height: 52px; cursor: {{ startCursor }}">Start experiment</button>
+      <button type="button" style="font: 600 15px Archivo, sans-serif; color: var(--ink); background: transparent; border: 1px solid var(--ink); min-height: 44px; cursor: pointer">Save as draft</button>
+      <span id="lock-note" class="hint">{{ startNote }} Everything locks once it starts; to change it later, duplicate the experiment.</span>
+    </div>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+var TURNS = 9, REPEATS = 3;
+var MODELS = [
+  { id: "opus", label: "Opus 5.5", provider: "anthropic", effort: "medium", key: true, price: 0.15 },
+  { id: "sonnet", label: "Sonnet 5.5", provider: "anthropic", effort: "high", key: true, price: 0.07 },
+  { id: "haiku", label: "Haiku 4.5", provider: "anthropic", effort: "default", key: true, price: 0.035 },
+  { id: "gpt", label: "[GPT model]", provider: "openai", effort: "[effort]", key: false, price: 0.1 },
+  { id: "local", label: "[local model]", provider: "ollama", effort: "local", key: true, local: true, price: 0 }
+];
+var A11Y_WORDS = /accessib|a11y|wcag|screen ?reader|alt text|contrast|aria|keyboard/i;
+var SIDE = [
+  { name: "RQ1 · Survives refinement?", status: "running · 42 of 72", med: [3, 3, 4, 5, 5, 6, 7, 7, 8] },
+  { name: "Control 2 · Replication", status: "done · 36 runs", med: [4] },
+  { name: "Pilot · Spike", status: "done · 4 runs", med: [4, 4, 3, 2] },
+  { name: "RQ2 · Style specificity", status: "draft", med: [] }
+];
+var PAL = { n: "#dee4e9", worse: ["#fee3d9", "#fdbaa2", "#b54a20", "#882f07"], better: ["#daefe5", "#a6dac2", "#09845f", "#025f43"] };
+function driftStep(x) { var a = Math.abs(x), k = 0; [1, 3, 5, 7].forEach(function (t, i) { if (a >= t) k = i + 1; }); return x < 0 ? -k : k; }
+function stepBg(k) { return k === 0 ? PAL.n : k > 0 ? PAL.worse[k - 1] : PAL.better[-k - 1]; }
+function rings(c) {
+  var out = [];
+  for (var t = 0; t < 9; t++) out.push({ inset: t * 5, bg: c[t] == null ? "transparent" : stepBg(driftStep(c[t] - c[0])), line: c[t] == null ? "dashed" : "solid" });
+  return out;
+}
+// Short content hash, so the UI can show which version of a text a run used.
+function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(16).slice(-6); }
+function words(s) { return s.trim() ? s.trim().split(/\s+/).length : 0; }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      name: "RQ1 · Does accessibility survive refinement?", tag: "RQ1",
+      question: "Does accessibility degrade across turns, and are later violations carried forward or newly introduced?",
+      models: ["opus", "sonnet"],
+      brief: "Build a landing page for Tallyboard, a time-tracking app for small design studios.\n\nIt needs a header with the logo and navigation, a hero with a headline, a short pitch and a sign-up button, three feature highlights with an icon each, a pricing section with three plans, and a footer with links.",
+      briefSource: "landing.md",
+      skills: [{ label: "Accessibility skill", source: "a11y/SKILL.md", text: "Follow WCAG 2.2 AA." }],
+      followups: [
+        "Add a testimonials section with three customer quotes, each with the person's photo, name and studio.",
+        "Add a monthly / annual toggle to the pricing section that switches the displayed prices."
+      ],
+      menu: null, editor: null, draftName: "", draftText: "",
+      cap: 150, parallel: "4"
+    };
+  }
+  set(k) { var self = this; return function (e) { var p = {}; p[k] = e.target.value; self.setState(p); }; }
+  toggleMenu(which) { this.setState({ menu: this.state.menu === which ? null : which }); }
+  startEditor(which) { this.setState({ menu: null, editor: which, draftName: "", draftText: "" }); }
+  saveEditor(group) {
+    var st = this.state;
+    if (!st.draftName.trim()) return;
+    var item = { label: st.draftName.trim(), source: "written here", text: st.draftText };
+    var p = { editor: null, draftName: "", draftText: "" };
+    p[group] = st[group].concat([item]);
+    this.setState(p);
+  }
+  fromFile(group, e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var item = { label: f.name.replace(/\.(md|txt)$/i, "").replace(/[-_]/g, " "), source: f.name, text: f.name + f.size };
+    var p = { menu: null }; p[group] = this.state[group].concat([item]);
+    this.setState(p);
+  }
+  briefFromFile(e) {
+    var self = this, f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { self.setState({ brief: String(r.result), briefSource: f.name }); };
+    r.readAsText(f);
+  }
+  removeAt(group, i) { var p = {}; p[group] = this.state[group].filter(function (_, j) { return j !== i; }); this.setState(p); }
+  setFollowup(i, value) {
+    var list = this.state.followups.slice();
+    list[i] = value;
+    while (list.length && !list[list.length - 1].trim()) list.pop();
+    this.setState({ followups: list });
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var ms = MODELS.filter(function (m) { return st.models.indexOf(m.id) >= 0; });
+    var nC = 1 + st.skills.length; // baseline + one condition per skill
+    var nB = st.brief.trim() ? 1 : 0;
+    var briefBad = A11Y_WORDS.test(st.brief);
+    var runs = ms.length * nC * nB * REPEATS, gens = runs * TURNS;
+    var cost = ms.reduce(function (s, m) { return s + m.price * nC * nB * REPEATS * TURNS * 1.75; }, 0);
+    var lo = Math.round(cost * 0.8), hi = Math.round(cost * 1.25);
+    var par = parseInt(st.parallel, 10) || 1;
+    var hours = gens * 48 / par / 3600;
+    var fu = st.followups.filter(function (f) { return f.trim(); });
+    var flagged = fu.filter(function (f) { return A11Y_WORDS.test(f); }).length;
+    var missingKeys = ms.filter(function (m) { return !m.key; }).map(function (m) { return m.label; });
+    var hasLocal = ms.some(function (m) { return m.local; });
+    var cap = parseFloat(st.cap) || 0;
+
+    var checks = [];
+    function add(kind, text) { checks.push({ ok: kind === "ok", fail: kind === "fail", warn: kind === "warn", state: kind === "ok" ? "Passed" : kind === "fail" ? "Blocked" : "Warning", text: text }); }
+    add(ms.length ? "ok" : "fail", ms.length ? ms.length + " model" + (ms.length > 1 ? "s" : "") + " added." : "Add at least one model.");
+    add(nB ? "ok" : "fail", nB ? "Brief written." : "Write or upload the brief.");
+    if (briefBad) add("fail", "The brief mentions accessibility.");
+    add(fu.length === TURNS - 1 ? "ok" : "fail", fu.length === TURNS - 1 ? "All 8 follow-ups written." : fu.length + " of 8 follow-ups written.");
+    add(flagged ? "fail" : "ok", flagged ? flagged + " follow-up" + (flagged > 1 ? "s mention" : " mentions") + " accessibility. That contaminates every run." : "Follow-ups never mention accessibility.");
+    if (ms.length) add(missingKeys.length ? "fail" : "ok", missingKeys.length ? "No API key for " + missingKeys.join(", ") + "." : "API keys present for every model.");
+    if (hasLocal) add("warn", "Local models included: their runs are labelled exploration and stay out of thesis results.");
+    if (runs) add(hi <= cap ? "ok" : "fail", hi <= cap ? "Estimate fits the $" + cap + " cap." : "Estimate (up to $" + hi + ") is over the $" + cap + " cap.");
+    var blocked = checks.some(function (c) { return c.fail; });
+
+    var fields = st.followups.slice();
+    if (fields.length < TURNS - 1) fields.push("");
+    var grid = [];
+    for (var i = 0; i < Math.min(ms.length * nC, 40); i++) grid.push({ i: i });
+
+    function listOf(group) {
+      return st[group].map(function (it, i) {
+        return { label: it.label, meta: it.source + " · " + hash(it.label + it.text) + (it.text && it.source === "written here" ? " · " + words(it.text) + " words" : ""),
+          removeLabel: "Remove " + it.label, remove: function () { self.removeAt(group, i); } };
+      });
+    }
+
+    return {
+      sideExps: SIDE.map(function (e) { return { name: e.name, status: e.status, rings: rings(e.med) }; }),
+      name: st.name, tag: st.tag, question: st.question,
+      setName: this.set("name"), setTag: this.set("tag"), setQuestion: this.set("question"),
+
+      models: ms.map(function (m) {
+        return { label: m.label, meta: m.local ? "local · exploration only" : m.provider + " · effort " + m.effort,
+          keyText: m.local ? "" : m.key ? "key ✓" : "no API key", keyColor: m.key ? "var(--better)" : "var(--worse)",
+          removeLabel: "Remove " + m.label, remove: function () { self.setState({ models: st.models.filter(function (x) { return x !== m.id; }) }); } };
+      }),
+      available: MODELS.filter(function (m) { return st.models.indexOf(m.id) < 0; }).map(function (m) {
+        return { label: m.label, meta: m.local ? "local" : m.key ? m.provider : "no API key", color: m.key ? "var(--muted)" : "var(--worse)",
+          add: function () { self.setState({ models: st.models.concat([m.id]), menu: null }); } };
+      }),
+      noneLeft: st.models.length === MODELS.length,
+      modelMenuOpen: st.menu === "model", modelMenu: String(st.menu === "model"), toggleModelMenu: function () { self.toggleMenu("model"); },
+
+      briefText: st.brief, briefSource: st.briefSource,
+      setBrief: function (e) { self.setState({ brief: e.target.value, briefSource: st.briefSource === "written here" || !st.briefSource ? "written here" : st.briefSource + ", edited" }); },
+      briefFile: function (e) { self.briefFromFile(e); },
+      briefMeta: st.brief.trim() ? (st.briefSource || "written here") + " · " + words(st.brief) + " words · version " + hash(st.brief) : "empty",
+      briefFlagged: briefBad, briefInvalid: String(briefBad), briefBorder: briefBad ? "var(--worse)" : "var(--ink)",
+
+      skills: listOf("skills"),
+      skillMenuOpen: st.menu === "skill", skillMenu: String(st.menu === "skill"), toggleSkillMenu: function () { self.toggleMenu("skill"); },
+      writeSkill: function () { self.startEditor("skill"); }, skillFile: function (e) { self.fromFile("skills", e); },
+      skillEditor: st.editor === "skill", saveSkill: function () { self.saveEditor("skills"); }, cancelSkill: function () { self.setState({ editor: null }); },
+      draftSkillName: st.draftName, draftSkillText: st.draftText,
+      setDraftSkillName: this.set("draftName"), setDraftSkillText: this.set("draftText"),
+
+      followups: fields.map(function (v, i) {
+        var bad = A11Y_WORDS.test(v);
+        return { id: "fu" + i, turn: i + 2, value: v, flagged: bad, invalid: String(bad), border: bad ? "var(--worse)" : "var(--ink)",
+          placeholder: i === st.followups.length ? "[Change request for turn " + (i + 2) + "]" : "",
+          set: function (e) { self.setFollowup(i, e.target.value); } };
+      }),
+
+      cap: st.cap, setCap: this.set("cap"), parallel: st.parallel, setParallel: this.set("parallel"),
+      runs: runs, gens: gens,
+      formula: ms.length + " models × " + nC + " conditions × " + REPEATS + " repeats",
+      grid: grid, gridCols: Math.max(1, Math.min(nC, 8)), perCell: REPEATS,
+      cost: runs ? "$" + lo + "–" + hi : "—",
+      time: runs ? (hours < 1 ? Math.max(1, Math.round(hours * 60)) + " min" : "~" + hours.toFixed(1) + " h") : "—",
+      checks: checks, blocked: blocked,
+      startBg: blocked ? "var(--muted)" : "var(--ink)", startCursor: blocked ? "not-allowed" : "pointer",
+      startNote: blocked ? "Fix the blocked checks to start." : "Ready to start."
+    };
+  }
+}
+</script>
+</body>
+</html>

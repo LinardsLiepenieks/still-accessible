@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Still accessible? Experiments</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+:root{--paper:#f4f7fb;--side:#e8edf3;--ink:#12161d;--muted:#505964;--rule:#cbd2d9;--worse:#a83902;--better:#22694f}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Archivo,system-ui,sans-serif}
+a{color:inherit}a:hover{color:var(--worse)}
+.mono{font-family:"IBM Plex Mono",monospace}
+.cap{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.ring{position:absolute;box-sizing:border-box;border-style:solid}
+.glyph{position:relative;display:block;flex:none}
+.line{display:grid;grid-template-columns:300px minmax(0,1fr)}
+.side{background:var(--side);border-right:2px solid var(--ink);box-sizing:border-box;padding:16px;display:flex;gap:12px;min-width:0}
+.main{box-sizing:border-box;padding:12px 32px;min-width:0}
+.cols{display:grid;grid-template-columns:120px repeat(9,minmax(44px,1fr)) 64px 64px;column-gap:3px;align-items:center}
+.cell{height:36px;display:flex;align-items:center;justify-content:center;font:500 14px "IBM Plex Mono",monospace}
+.tog{width:32px;height:32px;min-width:32px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--ink);cursor:pointer;color:var(--ink);padding:0}
+.tog:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--worse);outline-offset:2px}
+.live{width:8px;height:8px;border-radius:50%;background:var(--ink);display:inline-block;flex:none;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.live{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: var(--paper); color: var(--ink)">
+
+  <div class="line">
+    <div class="side" style="flex-direction: column; justify-content: center; gap: 16px; padding-top: 24px; padding-bottom: 24px">
+      <div style="font-weight: 800; font-size: 28px; line-height: 0.95; letter-spacing: -0.03em">Still<br>accessible<span style="color: var(--worse)">?</span></div>
+      <a href="NewExperiment.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 600; font-size: 15px">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" fill="none"></path></svg>
+        New experiment
+      </a>
+    </div>
+    <header class="main" style="display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 16px; padding-top: 24px; padding-bottom: 24px">
+      <h1 style="margin: 0; font-weight: 800; font-size: 40px; letter-spacing: -0.03em; line-height: 1">Experiments</h1>
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--muted)">
+        <span class="cap" style="font-size: 11px">Violations</span>
+        <span aria-hidden="true" style="width: 1px; height: 14px; background: var(--rule)"></span>
+        <span class="sr">Cell colour shows drift since turn 1; the number is the change from the turn before.</span>
+        <span style="color: var(--better); font-weight: 600">less</span>
+        <div aria-hidden="true" style="display: flex; gap: 4px">
+          <sc-for list="{{ key }}" as="k" hint-placeholder-count="9"><span style="width: 16px; height: 10px; background: {{ k.bg }}; outline: 1px solid var(--rule)"></span></sc-for>
+        </div>
+        <span style="color: var(--worse); font-weight: 600">more</span>
+      </div>
+    </header>
+  </div>
+
+  <div class="line" style="border-top: 2px solid var(--ink)">
+    <div class="side cap" style="align-items: center; padding-top: 10px; padding-bottom: 10px; color: var(--muted)">Experiment</div>
+    <div class="main cols cap" aria-hidden="true" style="padding-top: 10px; padding-bottom: 10px; color: var(--muted)">
+      <span>Condition</span>
+      <span style="text-align: center">t1</span><span style="text-align: center">t2</span><span style="text-align: center">t3</span><span style="text-align: center">t4</span><span style="text-align: center">t5</span><span style="text-align: center">t6</span><span style="text-align: center">t7</span><span style="text-align: center">t8</span><span style="text-align: center">t9</span>
+      <span style="text-align: right">Net</span><span style="text-align: right">Runs</span>
+    </div>
+  </div>
+
+  <ul aria-label="Experiments" style="list-style: none; margin: 0; padding: 0">
+    <sc-for list="{{ exps }}" as="e" hint-placeholder-count="4">
+      <li class="line" style="border-top: 1px solid var(--ink)">
+        <div class="side" style="align-items: flex-start">
+          <button type="button" class="tog" aria-expanded="{{ e.expanded }}" aria-label="{{ e.toggleLabel }}" onClick="{{ e.toggle }}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="transform: rotate({{ e.chevron }}deg)"><path d="M4 2l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none"></path></svg></button>
+          <span class="glyph" aria-hidden="true" style="width: 48px; height: 48px">
+            <sc-for list="{{ e.rings }}" as="g" hint-placeholder-count="9"><span class="ring" style="inset: {{ g.inset }}%; border-width: {{ g.bw }}px; border-color: {{ g.bg }}; outline: 0.5px {{ g.line }} var(--ink)"></span></sc-for>
+          </span>
+          <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+            <a href="#exp-{{ e.key }}" style="font-weight: 700; font-size: 15px; text-decoration: none; line-height: 1.25">{{ e.name }}</a>
+            <span style="display: flex; align-items: center; gap: 6px; font: 400 12px 'IBM Plex Mono', monospace; color: var(--muted)">
+              <sc-if value="{{ e.running }}" hint-placeholder-val="{{ false }}"><span class="live" aria-hidden="true"></span></sc-if>
+              {{ e.status }}
+            </span>
+          </span>
+        </div>
+
+        <div class="main" style="display: flex; flex-direction: column; gap: 4px">
+          <sc-if value="{{ e.hasLines }}" hint-placeholder-val="{{ true }}">
+            <sc-for list="{{ e.lines }}" as="l" hint-placeholder-count="2">
+              <div class="cols">
+                <span style="font-size: 14px">{{ l.condition }}<span class="sr">{{ l.sr }}</span></span>
+                <sc-for list="{{ l.cells }}" as="c" hint-placeholder-count="9">
+                  <span class="cell" aria-hidden="true" style="background: {{ c.bg }}; color: {{ c.fg }}; outline: {{ c.outline }}">{{ c.label }}</span>
+                </sc-for>
+                <span class="mono" aria-hidden="true" style="text-align: right; font-size: 15px; font-weight: 600; color: {{ l.netColor }}">{{ l.net }}</span>
+                <span class="mono" aria-hidden="true" style="text-align: right; font-size: 12px; color: var(--muted)">n = {{ l.n }}</span>
+              </div>
+            </sc-for>
+            <sc-if value="{{ e.singleTurn }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 12px; color: var(--muted); padding-left: 123px">Turn 1 only: compared with published single-shot rates.</span>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{ e.running }}" hint-placeholder-val="{{ false }}">
+            <div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); column-gap: 3px; align-items: center; margin-top: 6px">
+              <span class="mono" style="font-size: 12px; color: var(--muted)">{{ e.progressText }}</span>
+              <div style="display: flex; flex-direction: column; gap: 5px">
+                <div aria-hidden="true" style="height: 6px; background: var(--rule)"><div style="height: 100%; width: {{ e.progress }}%; background: var(--ink)"></div></div>
+                <span style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span class="live" aria-hidden="true"></span>Now: run {{ e.now.id }} · {{ e.now.model }} · {{ e.now.condition }} · turn {{ e.now.turn }} of 9 · {{ e.now.phase }}</span>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ e.isDraft }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; min-height: 48px">
+              <span style="font-size: 14px">Draft · <span class="mono" style="font-size: 13px">{{ e.formula }}</span></span>
+              <button type="button" style="font: 600 14px Archivo, sans-serif; background: transparent; color: var(--ink); border: 1px solid var(--ink); padding: 0 16px; min-height: 44px; cursor: pointer">Start experiment</button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ e.isOpen }}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 8px 0 0; padding: 12px; border: 1px dashed var(--muted); font-size: 13px; color: var(--muted)">Open state, next layer: one line per model × condition, then each run turn by turn.</p>
+          </sc-if>
+        </div>
+      </li>
+    </sc-for>
+  </ul>
+
+  <div class="line" style="flex: 1 1 auto; border-top: 1px solid var(--ink)">
+    <nav class="side" aria-label="Library" style="flex-direction: column; justify-content: flex-end; gap: 8px; padding-top: 24px; padding-bottom: 24px; font-size: 14px">
+      <a href="#">Skills</a>
+      <a href="#">Briefs and follow-ups</a>
+      <a href="#">Models and API keys</a>
+    </nav>
+    <div class="main"></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+var TURNS = 9;
+// Deterministic mock runs per condition: a start level, a drift per turn, a little noise.
+function mockRuns(n, start, drift, turns, seed) {
+  var out = [];
+  function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+  for (var i = 0; i < n; i++) {
+    var v = Math.round(1 + rnd() * start), c = [];
+    for (var t = 0; t < turns; t++) {
+      if (t > 0) v = Math.max(0, v + Math.round(drift + (rnd() - 0.5) * 2));
+      c.push(v);
+    }
+    out.push(c);
+  }
+  return out;
+}
+var EXPS = [
+  { key: "rq1", name: "RQ1 · Does accessibility survive refinement?", status: "running · 42 of 72 · $41", running: true, done: 41, total: 72,
+    now: { id: "0042", model: "Haiku 4.5", condition: "a11y skill", turn: 5, phase: "generating" },
+    lines: [
+      { condition: "baseline", runs: mockRuns(21, 4, 0.7, 9, 7) },
+      { condition: "a11y skill", runs: mockRuns(20, 4, -0.35, 9, 19) }
+    ] },
+  { key: "c2", name: "Control 2 · Replication", status: "done · 36 runs", singleTurn: true,
+    lines: [{ condition: "baseline", runs: mockRuns(36, 7, 0, 1, 3) }] },
+  { key: "pilot", name: "Pilot · Spike", status: "done · 4 runs",
+    lines: [{ condition: "baseline", runs: mockRuns(4, 5, -0.6, 4, 11) }] },
+  { key: "rq2", name: "RQ2 · Style specificity", status: "draft", draft: true,
+    formula: "2 models × 5 conditions × 4 briefs × 3 repeats = 120 runs", lines: [] }
+];
+// Okabe–Ito vermilion / bluish green, built in OKLCH so both arms match in
+// lightness step for step. Neutral = no change since turn 1, red = more
+// violations, green = fewer. Steps 1-2 take dark text, 3-4 white, all ≥ 4.5:1.
+var PAL = {
+  n: "#dee4e9",
+  worse: ["#fee3d9", "#fdbaa2", "#b54a20", "#882f07"],
+  better: ["#daefe5", "#a6dac2", "#09845f", "#025f43"],
+  light: "#ffffff", dark: "#12161d"
+};
+var DRIFT_STEPS = [1, 3, 5, 7];
+function driftStep(x) {
+  var a = Math.abs(x), k = 0;
+  for (var i = 0; i < DRIFT_STEPS.length; i++) if (a >= DRIFT_STEPS[i]) k = i + 1;
+  return x < 0 ? -k : k;
+}
+function stepBg(k) { return k === 0 ? PAL.n : k > 0 ? PAL.worse[k - 1] : PAL.better[-k - 1]; }
+function stepFg(k) { return Math.abs(k) >= 3 ? PAL.light : PAL.dark; }
+function median(xs) {
+  var s = xs.slice().sort(function (a, b) { return a - b; });
+  var m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+function fmt(x) { return Number.isInteger(x) ? String(x) : x.toFixed(1); }
+function sign(d) { return d > 0 ? "+" + fmt(d) : d < 0 ? "−" + fmt(Math.abs(d)) : "="; }
+function rings(counts, size) {
+  var out = [];
+  for (var t = 0; t < TURNS; t++) {
+    var v = counts[t];
+    out.push({ inset: t * 5, bw: (size / 20).toFixed(2), bg: v == null ? "transparent" : stepBg(driftStep(v - counts[0])), line: v == null ? "dashed" : "solid" });
+  }
+  return out;
+}
+function medianLine(runs) {
+  var len = runs[0].length, med = [];
+  for (var t = 0; t < len; t++) med.push(median(runs.map(function (r) { return r[t]; })));
+  return med;
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: {} };
+  }
+  renderVals() {
+    var self = this, open = this.state.open;
+    return {
+      key: [-4, -3, -2, -1, 0, 1, 2, 3, 4].map(function (k) { return { bg: stepBg(k) }; }),
+      exps: EXPS.map(function (e) {
+        var lines = e.lines.map(function (l) {
+          var med = medianLine(l.runs), cells = [];
+          for (var t = 0; t < TURNS; t++) {
+            var v = med[t];
+            if (v == null) cells.push({ label: "", bg: "transparent", fg: "var(--muted)", outline: e.singleTurn ? "none" : "1px dashed var(--rule)" });
+            else {
+              var k = driftStep(v - med[0]);
+              cells.push({ label: t === 0 ? fmt(v) : sign(v - med[t - 1]), bg: stepBg(k), fg: stepFg(k), outline: "none" });
+            }
+          }
+          var d = med[med.length - 1] - med[0];
+          return {
+            condition: l.condition, cells: cells, n: l.runs.length,
+            net: med.length > 1 ? sign(d) : "",
+            netColor: d > 0 ? "var(--worse)" : d < 0 ? "var(--better)" : "var(--ink)",
+            sr: ": median violations by turn " + med.map(fmt).join(", ") + ", from " + l.runs.length + " finished runs"
+          };
+        });
+        var first = e.lines[0] ? medianLine(e.lines[0].runs) : [];
+        var isOpen = !!open[e.key];
+        return {
+          key: e.key, name: e.name, status: e.status,
+          rings: rings(first, 48),
+          lines: lines, hasLines: lines.length > 0,
+          singleTurn: !!e.singleTurn, isDraft: !!e.draft, formula: e.formula || "",
+          running: !!e.running,
+          progress: e.total ? Math.round((e.done / e.total) * 100) : 0,
+          progressText: e.total ? e.done + " / " + e.total + " runs" : "",
+          now: e.now || { id: "", model: "", condition: "", turn: "", phase: "" },
+          isOpen: isOpen, expanded: String(isOpen), chevron: isOpen ? 90 : 0,
+          toggleLabel: (isOpen ? "Collapse " : "Expand ") + e.name,
+          toggle: function () { var o = Object.assign({}, self.state.open); o[e.key] = !o[e.key]; self.setState({ open: o }); }
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>
