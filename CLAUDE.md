@@ -1,4 +1,4 @@
-# a11y-drift — AI context
+# still-accessible — AI context
 
 The harness for the bachelor's thesis *Does generated UI stay accessible?* The thesis itself, its research questions and its methodological commitments live in `~/Documents/thesis/Thesis/CLAUDE.md`. Read that file for the why. This file covers the code.
 

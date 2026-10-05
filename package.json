@@ -1,5 +1,5 @@
 {
-  "name": "a11y-drift",
+  "name": "still-accessible",
   "version": "0.1.0",
   "private": true,
   "description": "Does generated UI stay accessible? A harness that measures WCAG regression in LLM-generated UI across iterative refinement.",

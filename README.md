@@ -1,4 +1,4 @@
-# a11y-drift
+# still-accessible
 
 **Does generated UI stay accessible?** A harness that measures WCAG regression in LLM-generated UI across iterative refinement.
 
