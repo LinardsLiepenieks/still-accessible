@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Direction C · Colour lines</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="palette.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 Archivo, system-ui, sans-serif; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 32px 32px 64px; }
+    .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+    .sig { font: 500 11px "IBM Plex Mono", monospace; letter-spacing: .35em; text-transform: uppercase; color: var(--muted); }
+
+    header { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end; }
+    h1 { margin: 0; font-weight: 800; font-size: clamp(36px, 5vw, 64px); letter-spacing: -.035em; line-height: 1; }
+    h1 span { color: var(--orange-text); }
+    nav { display: flex; gap: 20px; align-items: center; font-weight: 600; flex-wrap: wrap; }
+    nav a { color: inherit; }
+    nav a[aria-current] { text-decoration-thickness: 3px; text-underline-offset: 6px; }
+    .btn { font: inherit; font-weight: 600; color: var(--paper); background: var(--ink); border: 0; padding: 10px 16px; min-height: 44px; cursor: pointer; }
+
+    /* The masthead is itself a colour line: the median run, turn by turn */
+    .masthead { display: grid; grid-template-columns: repeat(9, 1fr); height: 28px; margin: 20px 0 6px; border: 1px solid var(--ink); }
+    .masthead span { border-right: 1px solid var(--ink); }
+    .masthead span:last-child { border-right: 0; }
+    .mast-lab { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 32px 0 16px; align-items: center; }
+    fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    legend { float: left; margin-right: 8px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    .chip { font: 500 13px Archivo, sans-serif; color: var(--ink); background: transparent; border: 1px solid var(--ink); padding: 6px 10px; min-height: 32px; min-width: 24px; cursor: pointer; }
+    .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+    table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+    caption { text-align: left; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; padding-bottom: 8px; }
+    th { font: 500 12px "IBM Plex Mono", monospace; color: var(--muted); text-align: center; padding: 4px 0; }
+    th[scope="row"] { overflow: hidden; text-overflow: ellipsis; text-align: left; color: var(--ink); font: 400 14px Archivo, sans-serif; padding: 0 16px 0 0; white-space: nowrap; }
+    th[scope="row"] a { color: inherit; text-decoration: none; }
+    th[scope="row"] a:hover, th[scope="row"] a:focus-visible { text-decoration: underline; }
+    th[scope="row"] .id { font: 500 14px "IBM Plex Mono", monospace; margin-right: 10px; }
+    th[scope="row"] .m { color: var(--muted); font-size: 13px; }
+    td { height: 40px; text-align: center; font: 500 13px "IBM Plex Mono", monospace; border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); }
+    td:last-of-type { border-right: 1px solid var(--ink); }
+    tbody tr:last-child td { border-bottom: 1px solid var(--ink); }
+    td.pending { background: repeating-linear-gradient(45deg, transparent 0 5px, var(--rule) 5px 6px); color: var(--muted); }
+    td.delta { border: 0; text-align: right; padding-left: 12px; width: 56px; }
+    td.delta.up { color: var(--orange-text); }
+    tfoot td { border: 0; height: 32px; color: var(--muted); }
+    tfoot th { text-align: left; }
+    .empty { color: var(--muted); padding: 24px 0; }
+    .key { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 16px; }
+    .key span { width: 28px; height: 14px; border: 1px solid var(--ink); }
+    .mock { margin-top: 48px; }
+
+    @media (max-width: 760px) {
+      .wrap { padding: 24px 16px 48px; }
+      header { grid-template-columns: 1fr; }
+      .table-wrap { overflow-x: auto; }
+      th[scope="row"] .m { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Still accessible<span>?</span></h1>
+      <nav aria-label="Main">
+        <a href="#" aria-current="page">Runs</a><a href="#">Compare</a><a href="#">Skills</a>
+        <button class="btn" type="button">New run</button>
+      </nav>
+      <div style="grid-column:1/-1">
+        <div class="masthead" id="mast" aria-hidden="true"></div>
+        <div class="mast-lab mono"><span>turn 1</span><span id="mast-text"></span><span>turn 9</span></div>
+      </div>
+    </header>
+
+    <main>
+      <div class="filters" id="filters"></div>
+      <div class="table-wrap">
+        <table>
+          <caption>Violations per turn, one line per run</caption>
+          <colgroup><col style="width:340px"><col span="9"><col style="width:56px"></colgroup>
+          <thead><tr><td style="border:0"></td><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th><th scope="col" class="mono" style="text-align:right">Δ</th></tr></thead>
+          <tbody id="rows"></tbody>
+          <tfoot id="foot"></tfoot>
+        </table>
+      </div>
+      <div class="key" aria-hidden="true" id="key"></div>
+      <p class="mock sig">Direction C · Colour lines · after Gerstner · mock data</p>
+    </main>
+  </div>
+
+  <script type="module">
+    import { runs, TURNS, ramp, inkOn, median } from "./data.js";
+    const $ = (id) => document.getElementById(id);
+    const facets = { model: [...new Set(runs.map((r) => r.model))], condition: [...new Set(runs.map((r) => r.condition))], brief: [...new Set(runs.map((r) => r.brief))] };
+    const active = { model: new Set(), condition: new Set(), brief: new Set() };
+
+    $("filters").innerHTML = Object.entries(facets).map(([k, vals]) =>
+      `<fieldset><legend>${k}</legend>${vals.map((v) => `<button type="button" class="chip" aria-pressed="false" data-k="${k}" data-v="${v}">${v}</button>`).join("")}</fieldset>`).join("");
+    $("filters").addEventListener("click", (e) => {
+      const b = e.target.closest("button.chip");
+      if (!b) return;
+      const set = active[b.dataset.k];
+      set.has(b.dataset.v) ? set.delete(b.dataset.v) : set.add(b.dataset.v);
+      b.setAttribute("aria-pressed", String(set.has(b.dataset.v)));
+      render();
+    });
+
+    $("key").innerHTML = `0` + [0, 2, 4, 6, 8, 10, 12, 14].map((v) => `<span style="background:${ramp(v)}"></span>`).join("") + `14+ violations · hatched = not run yet`;
+
+    function render() {
+      const shown = runs.filter((r) => Object.entries(active).every(([k, s]) => !s.size || s.has(r[k])));
+      const med = Array.from({ length: TURNS }, (_, t) => {
+        const vs = shown.map((r) => r.counts[t]).filter((v) => v != null);
+        return vs.length ? median(vs) : null;
+      });
+      $("mast").innerHTML = med.map((v) => `<span style="background:${ramp(v)}"></span>`).join("");
+      $("mast-text").textContent = med[0] != null ? `median ${med[0]} → ${med[TURNS - 1]}` : "";
+
+      $("rows").innerHTML = shown.length ? shown.map((r) => {
+        const cells = Array.from({ length: TURNS }, (_, t) => {
+          const v = r.counts[t];
+          return v == null ? `<td class="pending"><span style="position:absolute;left:-9999px">not run</span></td>`
+            : `<td style="background:${ramp(v)};color:${inkOn(v)}">${v}</td>`;
+        }).join("");
+        const d = r.counts.at(-1) - r.counts[0];
+        return `<tr><th scope="row"><a href="#run-${r.id}"><span class="id">${r.id}</span>${r.condition} <span class="m">· ${r.model} · ${r.brief}</span></a></th>${cells}
+          <td class="delta mono ${d > 0 ? "up" : ""}">${r.running ? "…" : (d > 0 ? "+" : "") + d}</td></tr>`;
+      }).join("") : `<tr><td colspan="11" class="empty" style="border:0">No runs match these filters.</td></tr>`;
+
+      $("foot").innerHTML = `<tr><th scope="row" style="font:500 12px 'IBM Plex Mono',monospace;color:var(--muted)">median</th>${med.map((v) => `<td>${v ?? ""}</td>`).join("")}<td></td></tr>`;
+    }
+    render();
+  </script>
+</body>
+</html>

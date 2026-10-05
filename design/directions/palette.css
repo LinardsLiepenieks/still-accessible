@@ -1,0 +1,21 @@
+/* Shared Gerstner palette for all three directions. */
+:root {
+  --paper: #f4f0e6; --ink: #141414; --muted: #575249; --rule: #d9d2c3;
+  --indigo: #2e2a7a; --violet: #7b3fa6; --magenta: #b8327a; --pink: #ec8fbd; --orange: #e8492b; --orange-text: #b8331a;
+  --r0: #f4f0e6; --r1: #f6c9dc; --r2: #ec8fbd; --r3: #e8492b; --r4: #b8327a; --r5: #7b3fa6; --r6: #2e2a7a; --r7: #141414;
+  --on-light: #141414; --on-dark: #f4f0e6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #16140f; --ink: #f1ece0; --muted: #a9a293; --rule: #36322a;
+    --indigo: #8f88ff; --violet: #c08ae6; --magenta: #f27ab6; --pink: #f5a9cc; --orange: #ff6a48; --orange-text: #ff8a6e;
+    --r0: #221f19; --r1: #3a2a4f; --r2: #5a36a0; --r3: #9b4fd0; --r4: #e0559e; --r5: #ff6a48; --r6: #f5a9cc; --r7: #fff4e8;
+    --on-light: #f4f0e6; --on-dark: #141414;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #16140f; --ink: #f1ece0; --muted: #a9a293; --rule: #36322a;
+  --indigo: #8f88ff; --violet: #c08ae6; --magenta: #f27ab6; --pink: #f5a9cc; --orange: #ff6a48; --orange-text: #ff8a6e;
+  --r0: #221f19; --r1: #3a2a4f; --r2: #5a36a0; --r3: #9b4fd0; --r4: #e0559e; --r5: #ff6a48; --r6: #f5a9cc; --r7: #fff4e8;
+  --on-light: #f4f0e6; --on-dark: #141414;
+}
