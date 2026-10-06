@@ -1,6 +1,6 @@
 # App design drafts (Claude Design canvas)
 
-Snapshot of the canvas **"Still accessible? App"**, last saved 2026-10-05 (canvas version 88):
+Snapshot of the canvas **"Still accessible? App"**, last saved 2026-10-06 (canvas version 126):
 https://claude.ai/artifact/S1FMJ8sqPtGBbcnajo6NBs (private)
 
 The `.dc.html` files are Claude Design artboards. They render only inside the
@@ -11,7 +11,6 @@ not something to open in a browser. Mock data throughout.
 |---|---|
 | `App.dc.html` | Experiments, closed state |
 | `NewExperiment.dc.html` | New experiment |
-| `BriefOptions.dc.html` | Open: six options for decluttering the brief field |
 | `canvas.json` | Canvas layout |
 
 Colours: `../palette.css`.
@@ -34,25 +33,39 @@ Colours: `../palette.css`.
 
 The app is a general harness, not thesis-only: no RQ tags, no thesis-specific wording in the UI.
 
-- **Title.** The experiment name is the page title: 44px, editable, 2px ink underline, small "TITLE" label above. No Identity section, no description, no RQ dropdown.
-- **Corners.** Sharp for choices (segmented controls, buttons), soft or no box for places you write. Fields are mostly plain text on a 1px muted underline that grows with the text; the underline turns red on focus.
+- **Title.** The experiment name is the page title: 44px, editable, 2px ink underline, a "TITLE" label above. No Identity section, no description, no RQ dropdown.
+- **Section titles.** 12px uppercase, bold, tight letter-spacing, ink. Heading rows follow one pattern: `TITLE · extra · action`, where the extras are grey (#666f79, 4.9:1).
+- **Fields.** Off-white fill (#fefefd), 6px corners, 1px rule-grey outline, the same outline as the skill rows and audit cards. Grey 1.5px ring on focus; 2px orange ring when a follow-up mentions accessibility. Text in the brief lines up with the section titles (the box hangs 14px into the margin). Fields grow with their text (`field-sizing: content`).
 - **Relative reasoning** is the first section: Lowest / Default / Highest. Each model runs at that *position on its own scale*, because effort names aren't comparable across providers (or even across versions: Sonnet 5.5's levels are recalibrated). The thesis uses Lowest. Harness should record thinking tokens per turn.
-- **Models.** One column, round green checks, "Select all / Clear all" text toggle beside the heading (`MODELS · 2 of 4 selected · Select all`). Each line: name · provider | reasoning value sent to the API (grey chip) | masked API key. Models without a key are not shown; "Add model" (grey text, no box) will handle keys and local-model detection later.
-- **Brief.** Folder-style tab on top (`<title-slug>.md`, or the uploaded file name), then an underline field. Below the line: "Upload file" (left) and word count (right). Version hash dropped. Still feels cluttered: see `BriefOptions.dc.html` (recommendation B: upload icon inside the tab, count below).
+- **Models.** `MODELS · 2 of 4 · Select all`. One line per model: round green check · name · provider | reasoning value sent to the API (grey chip) | masked API key. Models without a key are not shown; "Add model" (grey text) will handle keys and local-model detection later.
+- **Brief.** `BRIEF · Upload file`, or `BRIEF · landing.md ×` once a file is uploaded (× clears it). No tab, no version hash. Word count right-aligned under the field.
 - **Skills.** No baseline row, no description. An experiment with no skills *is* the baseline (one plain condition).
-- **Follow-ups.** Heading line carries `FOLLOW-UPS · Repeats 3 ⌃⌄` (number, no underline, chevrons beside). Turns are open-ended: one empty field always waits; labels in Archivo, first field is "Turn 2" because turn 1 is the brief (keeps thesis numbering 1/3/5/9).
+- **Follow-ups.** Turns are open-ended: one empty field always waits. Labels "Turn 2…" because turn 1 is the brief (keeps thesis numbering 1/3/5/9). Repeats moved to Save and run.
 - **Audit.** Cards (icon tile, name, one-line description) for axe-core, HTML_CodeSniffer, IBM Equal Access, semantic checks, with a minus to remove; removed cards go dashed/faded with a plus. Chromium rendering isn't listed: it always happens.
-- **Save and run** (last section): `Parallel runs 3 ⌃⌄`, then "Save draft" (text) and "Run experiment" (solid, disabled while pre-flight fails). Budget/spending cap removed.
-- **Programme panel** keeps runs, generations, cost/time estimates and pre-flight. Pre-flight: name, model, brief, ≥1 follow-up, no accessibility mention in brief/follow-ups, ≥1 engine.
+- **Tooled runs (RQ3).** The selected audit engines double as tools the agent can call during generation. Every condition runs with and without them (×2), unless the box is unticked. Measurement is separate and identical for all runs. Caveat: the agent's tool is the measuring engine.
+- **Save and run** (last section) is a stacked sum, flush left, each line ending with the next operator:
+
+  ```
+  2    models ×
+  1    condition ×
+  2    (with and without audit tools) ☑ ×
+  [3]  repeats =
+  ────────────────────────
+  12   runs · [3] at a time
+  ```
+
+  Repeats and parallel runs are the two editable boxes. Parallel isn't a factor (it schedules runs, it doesn't add them), so it sits on the total line. Then "Save draft" (grey underlined text) and "Run experiment" (solid, disabled while pre-flight fails).
+- **Removed:** the programme panel (cost and time estimates, run squares, pre-flight list) and the budget cap. Pre-flight still runs silently to disable the button: name, model, brief, ≥1 follow-up, no accessibility mention in brief/follow-ups, ≥1 engine.
+
+**Accessibility debt in the app itself.** The field and card outline (#cbd2d9 on #f4f7fb) is about 1.4:1, under the 3:1 WCAG 1.4.11 asks for. One token (`--hair`) to fix later.
 
 ## Next time
 
-1. Pick a brief option (A–E in `BriefOptions.dc.html`), apply it, delete that board.
-2. Bring the Experiments screen in line with the new look (40px top padding, underline fields, no thesis wording in sample names).
-3. Open state of an experiment: one line per model × condition, then each run turn by turn.
-4. Run / turn detail: rendered page next to its violations, carried vs new.
-5. "Duplicate with another brief" action; grouping by shared setup (same models + skills) instead of RQ tags.
-6. Thinking settings per model (chevron on the model line) if the general tool needs overrides.
-7. Harness code: default effort to each model's lowest setting (currently `medium`), record thinking tokens per turn, make turns/repeats configurable.
+1. Corners and fill: fields are rounded and off-white, cards and skill rows square and white. Pick one.
+2. Sidebar: drop the "Skills" and "Briefs and follow-ups" links (keep "Models and API keys").
+3. Bring the Experiments screen in line with the new look (no thesis wording in sample names).
+4. Open state of an experiment: one line per model × condition, then each run turn by turn.
+5. Run viewer: turn strip, conversation, rendered page at 1280/320, violations marked new / carried / resolved with per-engine ticks. `gallery/index.html` is its v0. Run the spike first.
+6. Harness code: default effort to each model's lowest setting (currently `medium`), record thinking tokens per turn, make turns/repeats configurable.
 
-Open questions: can skills be combined into one condition (style + a11y)? Report all 9 turns or only 1/3/5/9 (the harness audits every turn either way)?
+Open questions: one tooled variant with all selected audits (current) or one per audit? Can skills be combined into one condition (style + a11y)? Report all 9 turns or only 1/3/5/9?

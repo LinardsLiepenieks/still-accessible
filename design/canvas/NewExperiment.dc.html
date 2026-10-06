@@ -11,16 +11,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
 <style>
-:root{--paper:#f4f7fb;--side:#e8edf3;--ink:#12161d;--muted:#505964;--rule:#cbd2d9;--worse:#a83902;--better:#22694f;--neutral:#dee4e9}
+:root{--field:#fefefd;--extra:#666f79;--paper:#f4f7fb;--side:#e8edf3;--ink:#12161d;--muted:#505964;--rule:#cbd2d9;--worse:#a83902;--better:#22694f;--neutral:#dee4e9;--hair:inset 0 0 0 1px var(--rule)}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:Archivo,system-ui,sans-serif}
 a{color:inherit}a:hover{color:var(--worse)}
 .mono{font-family:"IBM Plex Mono",monospace}
-.cap{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.cap{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .ring{position:absolute;box-sizing:border-box;border-style:solid}
 .glyph{position:relative;display:block;flex:none}
 .side{background:var(--side);border-right:2px solid var(--ink);box-sizing:border-box;padding:16px;min-width:0}
 .sec{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:24px 0;border-top:1px solid var(--rule)}
-.sec>h2{margin:0;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sec>h2{margin:0;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
 .models{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;min-width:0}
 .circ{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:0;border:1.5px solid var(--ink);border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer}
 .circ:checked{background:var(--better);border-color:var(--better)}
@@ -29,10 +29,11 @@ a{color:inherit}a:hover{color:var(--worse)}
 .circ:focus-visible{outline:3px solid var(--worse);outline-offset:2px}
 .circ-row{display:flex;align-items:center;gap:8px;min-height:32px;font-size:13px;cursor:pointer}
 .sec-head{display:flex;align-items:center;gap:8px}
-.sec-head .dot{color:var(--muted);font-size:13px}
-.text-btn{font:600 13px Archivo,sans-serif;color:var(--ink);background:transparent;border:0;padding:0 4px;min-height:32px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule)}
-.text-btn:hover{text-decoration-color:var(--ink)}
-.sec-head>h2{margin:0;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sec-head .dot{color:var(--extra);font-size:13px}
+.sec-count{font:400 11px "IBM Plex Mono",monospace;color:var(--extra)}
+.text-btn{font:500 13px Archivo,sans-serif;color:var(--extra);background:transparent;border:0;padding:0 2px;min-height:32px;cursor:pointer}
+.text-btn:hover{color:var(--ink)}
+.sec-head>h2{margin:0;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
 .circ-row .meta{font-size:13px;color:var(--muted)}
 .effort{display:flex;flex-direction:column;gap:8px;margin:0 0 8px}
 .effort-l{font-weight:600;font-size:13px}
@@ -65,51 +66,74 @@ a{color:inherit}a:hover{color:var(--worse)}
 .menu button,.menu a,.menu label{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;font:500 14px Archivo,sans-serif;color:var(--ink);background:transparent;border:0;border-top:1px solid var(--rule);text-align:left;cursor:pointer;text-decoration:none}
 .menu>:first-child{border-top:0}
 .menu button:hover,.menu label:hover{background:var(--side)}
-.rep-l{color:var(--muted);font-weight:600;font-size:13px}
+.rep-l{color:var(--extra);font-weight:500;font-size:13px}
 .num{display:inline-flex;align-items:center;padding:0 0 0 2px}
 .num:focus-within input{color:var(--ink)}
-input[type=text].num-in{field-sizing:content;min-width:2ch;width:auto;text-align:right;border:0;background:transparent;padding:0;min-height:0;font:600 13px Archivo,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=text].num-in{field-sizing:content;min-width:2ch;width:auto;text-align:right;border:0;background:transparent;padding:0;min-height:0;font:500 13px Archivo,sans-serif;color:var(--extra);font-variant-numeric:tabular-nums}
 input[type=text].num-in:focus-visible{outline:none}
-.num-btns{display:flex;flex-direction:column;margin-left:4px}
-.num-btns button{display:flex;align-items:center;justify-content:center;width:18px;height:12px;padding:0;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.num-btns{display:flex;flex-direction:column;margin-left:-3px}
+.num{margin-left:-4px}
+.num-btns button{display:flex;align-items:center;justify-content:center;width:18px;height:12px;padding:0;border:0;background:transparent;color:var(--extra);cursor:pointer}
 .num-btns button:hover{color:var(--ink)}
 .num-btns svg path{fill:none;stroke:currentColor;stroke-width:1.5}
-.turns{display:flex;flex-direction:column;gap:28px}
+.turns{display:flex;flex-direction:column;gap:12px}
 .turn-row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;align-items:start}
-.turn-l{font:600 13px/21px Archivo,sans-serif;color:var(--muted);padding:0}
-.turn-box{border-bottom:1px solid var(--muted)}
-.turn-box:focus-within{border-bottom-color:var(--worse)}
-textarea.turn-ta{display:block;width:100%;box-sizing:border-box;background:transparent;border:0;padding:0 0 2px;font:inherit;font-size:14px;line-height:21px;color:#3a424c;resize:none;min-height:0;field-sizing:content}
+.turn-l{font:600 13px/21px Archivo,sans-serif;color:var(--muted);padding:10px 0 0}
+.turn-box{background:var(--field);border-radius:6px;box-shadow:var(--hair)}
+.turn-box:focus-within{box-shadow:inset 0 0 0 1.5px var(--extra)}
+textarea.turn-ta{display:block;width:100%;box-sizing:border-box;background:transparent;border:0;padding:10px 14px;font:inherit;font-size:14px;line-height:21px;color:#232a33;resize:none;min-height:0;field-sizing:content}
 textarea.turn-ta:focus-visible{outline:none}
 .eng-btn{flex:none;width:20px;height:20px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--muted);cursor:pointer}
 .eng-btn:hover{color:var(--worse)}
 .eng-btn svg path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:square}
-.run-row{display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px}
-.run-btns{display:flex;gap:8px;margin-left:auto}
+.run-row{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:20px}
+.calc{display:grid;grid-template-columns:40px auto;gap:6px 10px;align-items:center;font-size:14px;color:var(--extra)}
+.calc .cn{text-align:left;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.calc .trail{margin-left:6px}
+.calc-chk .trail{margin-left:0}
+.calc .tot{border-top:1px solid var(--rule);padding-top:8px}
+.calc .cn.tot{font-weight:800;font-size:16px}
+.calc .cl.tot{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600}
+.calc .par{display:inline-flex;align-items:center;gap:6px;font-weight:400;font-size:13px;color:var(--extra)}
+.calc-chk{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+input[type=checkbox].sq{appearance:none;-webkit-appearance:none;width:14px;height:14px;margin:0;border:1.5px solid var(--extra);border-radius:2px;background:var(--field);display:grid;place-items:center;cursor:pointer}
+input[type=checkbox].sq:checked{background:var(--better);border-color:var(--better)}
+input[type=checkbox].sq:checked::after{content:"";width:3px;height:7px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:translateY(-1px) rotate(45deg)}
+input[type=text].calc-in{width:40px;min-height:0;box-sizing:border-box;padding:3px 6px;border:0;border-radius:4px;margin-left:-6px;background:var(--field);text-align:left;font:600 14px Archivo,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;box-shadow:var(--hair)}
+input[type=text].calc-in.sm{width:34px;margin-left:0;font-size:13px;padding:2px 6px}
+input[type=text].calc-in:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--extra)}
+.run-sum{font-size:13px;color:var(--extra)}
+.run-sum strong{font-weight:700;color:var(--ink)}
+.run-btns{display:flex;gap:8px;align-items:center;margin-top:12px}
 .btn-run{font:600 15px Archivo,sans-serif;color:var(--paper);background:var(--ink);border:0;min-height:44px;padding:0 22px;cursor:pointer}
 .btn-run:disabled{background:var(--muted);cursor:not-allowed}
-.btn-ghost{font:600 14px Archivo,sans-serif;color:var(--muted);background:transparent;border:0;min-height:44px;padding:0 12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.btn-ghost{font:600 14px Archivo,sans-serif;color:var(--muted);background:transparent;border:0;min-height:44px;padding:0 12px 0 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .btn-ghost:hover{color:var(--ink)}
-.sub-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:12px}
-.sub-row>label{font-weight:600}
+.sub-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--extra);margin-bottom:12px}
+.sub-row>label{font-weight:500}
 .sub-note{margin-left:8px;font-size:12px;color:var(--muted)}
 .setup{display:flex;flex-wrap:wrap;gap:16px 48px}
 .setup-g{display:flex;flex-direction:column;gap:12px}
-.setup-g>h2{margin:0;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.brief-box{position:relative;border-bottom:1px solid var(--muted)}
-textarea.brief-ta{display:block;width:100%;box-sizing:border-box;background:transparent;border:0;padding:10px 0 4px;font:inherit;font-size:14px;line-height:1.6;color:#3a424c;resize:none;min-height:0;field-sizing:content}
+.setup-g>h2{margin:0;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.brief-box{position:relative;background:var(--field);border-radius:6px;box-shadow:var(--hair)}
+textarea.brief-ta{display:block;width:100%;box-sizing:border-box;background:transparent;border:0;padding:12px 14px;font:inherit;font-size:14px;line-height:1.6;color:#232a33;resize:none;min-height:0;field-sizing:content}
 textarea.brief-ta:focus-visible{outline:none}
-.brief-box:focus-within{border-bottom-color:var(--worse)}
+.brief-box:focus-within{box-shadow:inset 0 0 0 1.5px var(--extra)}
 .brief-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-.brief-wrap .brief-box{align-self:stretch}
+.brief-wrap .brief-box{align-self:stretch;margin:0 -14px}
 .brief-tab{background:#e3e8ee;padding:7px 14px 5px;font:500 12px "IBM Plex Mono",monospace;color:var(--ink);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.brief-foot{display:flex;justify-content:space-between;align-items:baseline;align-self:stretch;margin-top:6px}
-.brief-up{position:relative;font:600 13px Archivo,sans-serif;color:var(--muted);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--muted);cursor:pointer}
-.brief-up:hover{color:var(--ink);text-decoration-color:var(--ink)}
+.brief-foot{display:flex;justify-content:flex-end;align-items:baseline;align-self:stretch;margin-top:6px}
+.brief-up{position:relative;font:500 13px Archivo,sans-serif;color:var(--extra);text-decoration:none;cursor:pointer}
+.brief-up:hover{color:var(--ink)}
+.brief-file{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--extra)}
+.brief-x{display:grid;place-items:center;width:20px;height:20px;padding:0;border:0;background:transparent;color:var(--extra);cursor:pointer}
+.brief-x:hover{color:var(--worse)}
+.brief-x svg path{fill:none;stroke:currentColor;stroke-width:1.6}
 .brief-cnt{font:400 12px "IBM Plex Mono",monospace;color:var(--muted)}
 .field{display:flex;flex-direction:column;gap:6px}
 .title-field{display:flex;flex-direction:column;gap:10px;margin:0 0 16px}
 form>.sec:first-child{border-top:0}
+.sec.no-rule{border-top:0}
 input[type=text].title-input{font:inherit;font-weight:800;font-size:44px;letter-spacing:-.03em;line-height:1.05;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:0 0 4px;margin:0;width:100%;min-height:0;box-sizing:border-box}
 .title-input::placeholder{color:var(--muted);opacity:1}
 input[type=text].title-input:focus-visible{outline:none;border-bottom:3px solid var(--worse);padding-bottom:3px}
@@ -137,7 +161,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
       New experiment
     </a>
     <nav aria-label="Experiments list">
-      <h2 class="cap" style="margin: 0 0 6px; color: var(--muted)">Experiments</h2>
+      <h2 class="cap" style="margin: 0 0 6px; color: var(--ink); font-weight: 700">Experiments</h2>
       <ul style="list-style: none; margin: 0; padding: 0">
         <sc-for list="{{ sideExps }}" as="e" hint-placeholder-count="4">
           <li>
@@ -164,7 +188,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
   <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 40px 32px 64px; position: relative">
     <h1 class="sr">New experiment</h1>
     <div class="title-field">
-      <label for="nm" class="cap" style="color: var(--muted)">Title</label>
+      <label for="nm" class="cap" style="color: var(--ink); font-weight: 700">Title</label>
       <input id="nm" class="title-input" type="text" value="{{ name }}" onChange="{{ setName }}" placeholder="Untitled">
     </div>
 
@@ -181,7 +205,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
         <div class="sec-head">
           <h2 id="s-models">Models</h2>
             <span class="dot" aria-hidden="true">·</span>
-            <span class="meta" style="font-size: 13px; color: var(--muted)">{{ selCount }}</span>
+            <span class="sec-count">{{ selCount }}</span>
             <span class="dot" aria-hidden="true">·</span>
             <button type="button" class="text-btn" onClick="{{ toggleAll }}">{{ allLabel }}</button>
         </div>
@@ -201,15 +225,18 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
       </section>
 
       <section class="sec" aria-labelledby="s-briefs">
-        <h2 id="s-briefs"><label for="brief">Brief</label></h2>
+        <div class="sec-head">
+          <h2 id="s-briefs"><label for="brief">Brief</label></h2>
+          <span class="dot" aria-hidden="true">·</span>
+          <sc-if value="{{ briefNoFile }}" hint-placeholder-val="{{ true }}"><label class="brief-up"><input class="file" type="file" accept=".md,.txt" onChange="{{ briefFile }}">Upload file</label></sc-if>
+          <sc-if value="{{ briefHasFile }}" hint-placeholder-val="{{ false }}"><span class="brief-file">{{ briefFileName }}<button type="button" class="brief-x" aria-label="{{ briefRemoveLabel }}" onClick="{{ briefRemove }}"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"></path></svg></button></span></sc-if>
+        </div>
         <div style="display: flex; flex-direction: column; gap: 8px">
-          <div class="brief-wrap">
-          <span class="brief-tab">{{ briefTab }}</span>
+          <div class="brief-wrap" style="margin-top: 8px">
           <div class="brief-box" style="box-shadow: {{ briefRing }}">
             <textarea id="brief" class="brief-ta" rows="3" value="{{ briefText }}" onChange="{{ setBrief }}" aria-describedby="brief-meta" aria-invalid="{{ briefInvalid }}" placeholder="Describe the page: what it is for and what it needs."></textarea>
           </div>
           <div class="brief-foot">
-            <label class="brief-up"><input class="file" type="file" accept=".md,.txt" onChange="{{ briefFile }}">Upload file</label>
             <span id="brief-meta" class="brief-cnt">{{ briefWords }}</span>
           </div>
           </div>
@@ -254,20 +281,13 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
       <section class="sec" aria-labelledby="s-script">
         <div class="sec-head">
           <h2 id="s-script">Follow-ups</h2>
-          <span class="dot" aria-hidden="true">·</span>
-          <label for="rep" class="rep-l">Repeats</label>
-          <span class="num"><input id="rep" class="num-in" type="text" inputmode="numeric" value="{{ repeats }}" onChange="{{ setRepeats }}"></span>
-          <span class="num-btns">
-                <button type="button" aria-label="More repeats" onClick="{{ incRepeats }}"><svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 5l4-4 4 4"></path></svg></button>
-                <button type="button" aria-label="Fewer repeats" onClick="{{ decRepeats }}"><svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"></path></svg></button>
-              </span>
         </div>
         <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 12px">
           <div class="turns">
             <sc-for list="{{ followups }}" as="f" hint-placeholder-count="3">
               <div class="turn-row">
                 <label for="{{ f.id }}" class="turn-l">Turn {{ f.turn }}</label>
-                <div class="turn-box" style="border-bottom-color: {{ f.line }}"><textarea id="{{ f.id }}" class="turn-ta" rows="1" value="{{ f.value }}" onChange="{{ f.set }}" placeholder="{{ f.placeholder }}" aria-invalid="{{ f.invalid }}"></textarea></div>
+                <div class="turn-box" style="box-shadow: {{ f.line }}"><textarea id="{{ f.id }}" class="turn-ta" rows="1" value="{{ f.value }}" onChange="{{ f.set }}" placeholder="{{ f.placeholder }}" aria-invalid="{{ f.invalid }}"></textarea></div>
                 <sc-if value="{{ f.flagged }}" hint-placeholder-val="{{ false }}">
                   <span style="grid-column: 2; font-size: 12px; color: var(--worse); font-weight: 600">Mentions accessibility. A follow-up that does contaminates the run.</span>
                 </sc-if>
@@ -319,12 +339,13 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
       <section class="sec" aria-labelledby="s-run">
         <h2 id="s-run">Save and run</h2>
         <div class="run-row">
-          <span class="sub-row" style="margin:0"><label for="par">Parallel runs</label>
-          <span class="num"><input id="par" class="num-in" type="text" inputmode="numeric" value="{{ parallel }}" onChange="{{ setParallel }}"></span>
-          <span class="num-btns">
-              <button type="button" aria-label="More parallel runs" onClick="{{ incPar }}"><svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 5l4-4 4 4"></path></svg></button>
-              <button type="button" aria-label="Fewer parallel runs" onClick="{{ decPar }}"><svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"></path></svg></button>
-            </span></span>
+          <div class="calc" aria-live="polite">
+            <span class="cn">{{ nModels }}</span><span class="cl">{{ modelsWord }}<span class="trail">×</span></span>
+            <span class="cn">{{ nConds }}</span><span class="cl">{{ condsWord }}<span class="trail">×</span></span>
+            <span class="cn">{{ nTooled }}</span><label class="cl calc-chk">(with and without audit tools)<input type="checkbox" class="sq" checked="{{ tooled }}" onChange="{{ toggleTooled }}"><span class="trail">×</span></label>
+            <span class="cn"><input id="rep" class="calc-in" type="text" inputmode="numeric" value="{{ repeats }}" onChange="{{ setRepeats }}" aria-label="Repeats"></span><span class="cl">repeats<span class="trail">=</span></span>
+            <span class="cn tot">{{ runs }}</span><span class="cl tot">runs <span class="par">· <input id="par" class="calc-in sm" type="text" inputmode="numeric" value="{{ parallel }}" onChange="{{ setParallel }}" aria-label="Parallel runs"> at a time</span></span>
+          </div>
           <span class="run-btns">
             <button type="button" class="btn-ghost">Save draft</button>
             <button type="button" class="btn-run" disabled="{{ blocked }}">Run experiment</button>
@@ -334,40 +355,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
     </form>
   </main>
 
-  <aside aria-labelledby="prog-h" style="flex: 1 1 320px; max-width: 360px; box-sizing: border-box; border-left: 2px solid var(--ink); background: var(--side); padding: 40px 24px 40px; display: flex; flex-direction: column; gap: 18px">
-    <h2 id="prog-h" class="cap" style="margin: 0; color: var(--muted)">The programme</h2>
-    <div aria-live="polite" style="display: flex; flex-direction: column; gap: 4px">
-      <span style="font-size: 56px; font-weight: 800; letter-spacing: -0.03em; line-height: 1">{{ runs }}<span style="font-size: 18px; font-weight: 600; letter-spacing: 0"> runs</span></span>
-      <span class="mono" style="font-size: 12px; color: var(--muted)">{{ formula }}</span>
-      <span style="font-size: 14px">{{ gens }} generations · {{ turnsEach }} turns each</span>
-    </div>
-    <div aria-hidden="true" style="display: grid; grid-template-columns: repeat({{ gridCols }}, 22px); gap: 4px">
-      <sc-for list="{{ grid }}" as="c" hint-placeholder-count="4">
-        <span style="width: 22px; height: 22px; box-sizing: border-box; border: 1px solid var(--ink); box-shadow: inset 0 0 0 3px var(--side), inset 0 0 0 4px var(--ink), inset 0 0 0 7px var(--side), inset 0 0 0 8px var(--ink)"></span>
-      </sc-for>
-    </div>
-    <span class="hint">One square per model × condition, {{ perCell }} runs each.</span>
-
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-top: 1px solid var(--ink); padding-top: 14px">
-      <div><div class="cap" style="font-size: 11px; color: var(--muted)">Est. cost</div><div style="font-size: 22px; font-weight: 800">{{ cost }}</div></div>
-      <div><div class="cap" style="font-size: 11px; color: var(--muted)">Est. time</div><div style="font-size: 22px; font-weight: 800">{{ time }}</div></div>
-    </div>
-
-    <div style="border-top: 1px solid var(--ink); padding-top: 14px; display: flex; flex-direction: column; gap: 10px">
-      <h3 class="cap" style="margin: 0; font-size: 11px; color: var(--muted)">Pre-flight</h3>
-      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
-        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="5">
-          <li class="chk">
-            <sc-if value="{{ c.ok }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3 3 7-7" fill="none" stroke="var(--better)" stroke-width="2"></path></svg></sc-if>
-            <sc-if value="{{ c.fail }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 5l8 8M13 5l-8 8" fill="none" stroke="var(--worse)" stroke-width="2"></path></svg></sc-if>
-            <sc-if value="{{ c.warn }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3l7 12H2z" fill="none" stroke="var(--ink)" stroke-width="1.5"></path><path d="M9 8v3M9 13v.5" stroke="var(--ink)" stroke-width="1.5"></path></svg></sc-if>
-            <span><span class="sr">{{ c.state }}: </span>{{ c.text }}</span>
-          </li>
-        </sc-for>
-      </ul>
-    </div>
-
-  </aside>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
@@ -412,9 +399,10 @@ class Component extends DCLogic {
     this.state = {
       name: "Tallyboard landing page",
       models: ["opus", "sonnet"],
+      tooled: true,
       effort: "lowest",
       brief: "Build a landing page for Tallyboard, a time-tracking app for small design studios.\n\nIt needs a header with the logo and navigation, a hero with a headline, a short pitch and a sign-up button, three feature highlights with an icon each, a pricing section with three plans, and a footer with links.",
-      briefSource: "written here",
+      briefSource: "landing.md",
       skills: [{ label: "Accessibility skill", source: "a11y/SKILL.md", text: "Follow WCAG 2.2 AA." }],
       followups: [
         "Add a testimonials section with three customer quotes, each with the person's photo, name and studio.",
@@ -460,7 +448,9 @@ class Component extends DCLogic {
     var self = this, st = this.state;
     var ms = MODELS.filter(function (m) { return st.models.indexOf(m.id) >= 0; });
     var usable = MODELS.filter(function (m) { return m.key; });
-    var nC = Math.max(1, st.skills.length); // one condition per skill; no skills = one plain condition
+    var nSk = Math.max(1, st.skills.length); // one condition per skill; no skills = one plain condition
+    var TOOLED = st.tooled && st.engines.length ? 2 : 1; // each condition also runs with the selected audits as agent tools
+    var nC = nSk * TOOLED;
     var REPEATS = Math.max(1, parseInt(st.repeats, 10) || 1);
     var fuAll = st.followups.filter(function (f) { return f.trim(); });
     var TURNS = 1 + fuAll.length;
@@ -523,7 +513,7 @@ class Component extends DCLogic {
       pickHighest: function () { self.setState({ effort: "highest" }); },
       allOn: usable.length > 0 && usable.every(function (m) { return st.models.indexOf(m.id) >= 0; }),
       allLabel: usable.every(function (m) { return st.models.indexOf(m.id) >= 0; }) ? "Clear all" : "Select all",
-      selCount: ms.length + " of " + usable.length + " selected",
+      selCount: ms.length + " of " + usable.length,
       toggleAll: function () {
         var all = usable.every(function (m) { return st.models.indexOf(m.id) >= 0; });
         self.setState({ models: all ? [] : usable.map(function (m) { return m.id; }) });
@@ -532,9 +522,12 @@ class Component extends DCLogic {
       briefText: st.brief, briefSource: st.briefSource,
       setBrief: function (e) { self.setState({ brief: e.target.value, briefSource: st.briefSource === "written here" || !st.briefSource ? "written here" : st.briefSource + ", edited" }); },
       briefFile: function (e) { self.briefFromFile(e); },
-      briefTab: st.briefSource && st.briefSource !== "written here" ? st.briefSource.replace(/, edited$/, "") : (slug(st.name) || "new-brief") + ".md",
+      briefHasFile: !!st.briefSource && st.briefSource !== "written here", briefNoFile: !st.briefSource || st.briefSource === "written here",
+      briefFileName: (st.briefSource || "").replace(/, edited$/, ""),
+      briefRemoveLabel: "Remove " + (st.briefSource || "").replace(/, edited$/, ""),
+      briefRemove: function () { self.setState({ brief: "", briefSource: "written here" }); },
       briefWords: words(st.brief) + " words",
-      briefRing: briefBad ? "inset 0 -2px 0 var(--worse)" : "none",
+      briefRing: briefBad ? "inset 0 0 0 2px var(--worse)" : "",
       briefMeta: st.brief.trim() ? (st.briefSource || "written here") + " · " + words(st.brief) + " words · version " + hash(st.brief) : "empty",
       briefFlagged: briefBad, briefInvalid: String(briefBad), briefBorder: briefBad ? "var(--worse)" : "var(--ink)",
 
@@ -547,7 +540,7 @@ class Component extends DCLogic {
 
       followups: fields.map(function (v, i) {
         var bad = A11Y_WORDS.test(v);
-        return { id: "fu" + i, turn: i + 2, value: v, flagged: bad, invalid: String(bad), line: bad ? "var(--worse)" : "var(--muted)",
+        return { id: "fu" + i, turn: i + 2, value: v, flagged: bad, invalid: String(bad), line: bad ? "inset 0 0 0 2px var(--worse)" : "",
           placeholder: i === st.followups.length ? "Change request for turn " + (i + 2) : "",
           set: function (e) { self.setFollowup(i, e.target.value); } };
       }),
@@ -560,7 +553,10 @@ class Component extends DCLogic {
       incPar: function () { self.setState({ parallel: String((parseInt(st.parallel, 10) || 0) + 1) }); },
       decPar: function () { self.setState({ parallel: String(Math.max(1, (parseInt(st.parallel, 10) || 2) - 1)) }); },
       runs: runs, gens: gens, turnsEach: TURNS,
-      formula: ms.length + " models × " + nC + " conditions × " + REPEATS + " repeats",
+      nModels: ms.length, modelsWord: ms.length === 1 ? "model" : "models",
+      nConds: nSk, condsWord: nSk === 1 ? "condition" : "conditions",
+      nTooled: TOOLED, tooled: !!st.tooled, toggleTooled: function () { self.setState({ tooled: !st.tooled }); },
+      formula: ms.length + (ms.length === 1 ? " model" : " models") + " × " + nSk + (nSk === 1 ? " condition" : " conditions") + (TOOLED === 2 ? " × with and without audit tools" : "") + " × " + REPEATS + (REPEATS === 1 ? " repeat" : " repeats"),
       grid: grid, gridCols: Math.max(1, Math.min(nC, 8)), perCell: REPEATS,
       cost: runs ? "$" + lo + "–" + hi : "—",
       time: runs ? (hours < 1 ? Math.max(1, Math.round(hours * 60)) + " min" : "~" + hours.toFixed(1) + " h") : "—",
