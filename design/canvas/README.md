@@ -1,6 +1,6 @@
 # App design drafts (Claude Design canvas)
 
-Snapshot of the canvas **"Still accessible? App"**, last saved 2026-10-06 (canvas version 126):
+Snapshot of the canvas **"Still accessible? App"**, last saved 2026-10-12 (canvas version 250):
 https://claude.ai/artifact/S1FMJ8sqPtGBbcnajo6NBs (private)
 
 The `.dc.html` files are Claude Design artboards. They render only inside the
@@ -9,8 +9,10 @@ not something to open in a browser. Mock data throughout.
 
 | File | Screen |
 |---|---|
-| `App.dc.html` | Experiments, closed state |
+| `App.dc.html` | Experiments (dashboard) |
 | `NewExperiment.dc.html` | New experiment |
+| `TurnA.dc.html` | Turn view: two turns of one run side by side |
+| `Checkbox.dc.html` | Checkbox components (square, pixel-animated circle) |
 | `canvas.json` | Canvas layout |
 
 Colours: `../palette.css`.
@@ -19,13 +21,26 @@ Colours: `../palette.css`.
 
 **Vocabulary.** Experiment → run → turn. "Iteration" is not used: it could mean a turn or a repeat.
 
-**Experiments screen (closed state)**
-- Left column holds the experiment names and lines up row for row with the main panel.
-- One line per condition. Columns t1–t9, Net, Runs (n).
-- The cell number is the change from the turn before (`+1`, `−1`, `=`). The cell colour is the drift since turn 1. Turn 1 shows the starting median.
-- Medians use finished runs only, so every column covers the same runs.
-- The running experiment shows a progress bar and a "Now: run · model · condition · turn · phase" line.
-- Legend: `VIOLATIONS | less [swatches] more`, at the bottom of the header, with less/more in the better/worse text colours.
+**Experiments screen**
+- Left column holds the experiment names and lines up row for row with the main panel. Under the name: the run count ("36 runs", "42 of 48 runs" with a pulsing dot while running). No cost.
+- A finished experiment shows a green **● Done** before the run count until it is first opened (stored per experiment; in the mock, browser storage).
+- Columns t1–t9, Net, Runs (n). The cell number is the change from the turn before (`+1`, `−1`, `=`); the colour is the drift since turn 1. Turn 1 shows the starting median. Medians use finished runs only.
+- **Drill-down, no experiment-level open state.** Rows, top to bottom:
+  `All runs` (grand median, answers "does it drift at all?") → `No audit tools` / `With audit tools` (open by default; each is the average over both skill settings, i.e. the main effect of tools) → `No skill` / `Accessibility skill` → model → `Run 1 of 3`… Each level has its own chevron, steps down slightly in row height and type size; runs are grey. Runs are shown individually because a median hides outliers.
+- "No audit tools › No skill" is the true baseline. "All runs" is not a baseline: interventions pull it toward flat.
+- An experiment with a single condition shows one line ("No audit tools, no skill") that opens straight into models.
+- Every label (experiment, group, skill, model, run) links to the Turn view, which always shows one run; clicking pre-fills its dropdowns (not wired in the mock).
+- The running experiment shows a progress bar and a "Now: run · model · condition · turn · phase" line. Drafts show the formula and "Start experiment", centred on the sidebar glyph.
+
+**Turn view** (`TurnA.dc.html`)
+- Header: "← Experiments", the brief name as h1, then three dropdowns (model, condition, run). Spacing 28px title → dropdowns, 64px → timeline.
+- **Timeline:** nine cells edge to edge, separated by 1px rule-grey borders, no gaps. Each cell reads `T3 (=)`: the turn and the change from the turn before, in the dashboard's drift colours. Bare ← → arrows step the window.
+- **Selection is a two-turn window** (like a D3 brush): one #b3bbc3 outline around both cells, with the seam between them in the same grey. Clicking a cell outside the window slides it there. Unselected cells and arrows sit at 75% opacity (the timeline recedes).
+- **Zoom funnel:** from the window's outer corners to the outer corners of the two pages, one seam line from the cell boundary to the page boundary, each half washed in its cell's colour at 55%. Corners are *measured* from the layout (`getBoundingClientRect`), not predicted: `innerWidth` includes the scrollbar and put every corner off. 64px drop. Everything is 1px #b3bbc3: cell outline, funnel, page borders.
+- **Pages:** the two renders sit edge to edge as one sheet, square corners, no top border (the funnel is the top), a soft shadow on the outer sides only (lifted page).
+- Under each page: "TURN 3 PROMPT", a sum `3 + 2 − 1 = 4 violations` (+ red, − green, zeros grey), and the prompt.
+- **Violations table:** pin number, status, criterion, issue, element, then four engine columns under a "Detected by" label. A grey dot means that engine caught it, a hollow ring on resolved rows, blank when missed. Order: new (highest number first), then resolved, then carried.
+- Rejected along the way: titles above the pages, single connector lines, two separate funnels (they fan apart out of a 6px gap and strain at shallow angles), gradients in the funnel.
 
 **Colour.** Okabe–Ito vermilion / bluish green diverging scale on a cool blue-grey page. Both arms are lightness-matched in OKLCH and checked for colour-blind separation. Worse and better are text accents only. Earlier rejected: Gerstner pink/orange (hue jumps), indigo, ink, ochre, blue-only ramps, red/blue (blue read as a link and clashed with the warm page).
 
@@ -61,11 +76,10 @@ The app is a general harness, not thesis-only: no RQ tags, no thesis-specific wo
 
 ## Next time
 
-1. Corners and fill: fields are rounded and off-white, cards and skill rows square and white. Pick one.
-2. Sidebar: drop the "Skills" and "Briefs and follow-ups" links (keep "Models and API keys").
-3. Bring the Experiments screen in line with the new look (no thesis wording in sample names).
-4. Open state of an experiment: one line per model × condition, then each run turn by turn.
-5. Run viewer: turn strip, conversation, rendered page at 1280/320, violations marked new / carried / resolved with per-engine ticks. `gallery/index.html` is its v0. Run the spike first.
-6. Harness code: default effort to each model's lowest setting (currently `medium`), record thinking tokens per turn, make turns/repeats configurable.
+1. Corners and fill: the Turn view went fully square; fields are still rounded and off-white. Probably make everything square.
+2. Restyle the Experiments screen to match the Turn view (thick ink borders and black buttons are the old look). Rename its board from "closed state".
+3. Turn view: wire the dashboard links to pre-fill model / condition / run; give the table a home for 1.4.10 reflow findings; decide whether a far-apart turn comparison is needed (the window only does neighbours).
+4. Harness code: default effort to each model's lowest setting (currently `medium`), record thinking tokens per turn, make turns/repeats configurable.
+5. Run the spike.
 
 Open questions: one tooled variant with all selected audits (current) or one per audit? Can skills be combined into one condition (style + a11y)? Report all 9 turns or only 1/3/5/9?

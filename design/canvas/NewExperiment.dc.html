@@ -101,6 +101,11 @@ input[type=checkbox].sq:checked{background:var(--better);border-color:var(--bett
 input[type=checkbox].sq:checked::after{content:"";width:3px;height:7px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:translateY(-1px) rotate(45deg)}
 input[type=text].calc-in{width:40px;min-height:0;box-sizing:border-box;padding:3px 6px;border:0;border-radius:4px;margin-left:-6px;background:var(--field);text-align:left;font:600 14px Archivo,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;box-shadow:var(--hair)}
 input[type=text].calc-in.sm{width:34px;margin-left:0;font-size:13px;padding:2px 6px}
+.calc-dd{grid-column:1 / -1;display:flex;align-items:center;gap:6px}
+.dd-box{position:relative;display:grid;grid-template-columns:40px auto;gap:10px;align-items:center;margin-left:-8px;padding:3px 28px 3px 8px;border-radius:4px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23666f79' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;box-shadow:var(--hair);cursor:pointer}
+.dd-box:hover .dd-l{color:var(--ink)}
+.dd-box:has(select:focus-visible){box-shadow:inset 0 0 0 1.5px var(--extra)}
+.dd-box select{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
 input[type=text].calc-in:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--extra)}
 .run-sum{font-size:13px;color:var(--extra)}
 .run-sum strong{font-weight:700;color:var(--ink)}
@@ -179,8 +184,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
       </ul>
     </nav>
     <nav aria-label="Library" style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; font-size: 14px; padding-bottom: 8px">
-      <a href="#">Skills</a>
-      <a href="#">Briefs and follow-ups</a>
       <a href="#">Models and API keys</a>
     </nav>
   </aside>
@@ -229,7 +232,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
           <h2 id="s-briefs"><label for="brief">Brief</label></h2>
           <span class="dot" aria-hidden="true">·</span>
           <sc-if value="{{ briefNoFile }}" hint-placeholder-val="{{ true }}"><label class="brief-up"><input class="file" type="file" accept=".md,.txt" onChange="{{ briefFile }}">Upload file</label></sc-if>
-          <sc-if value="{{ briefHasFile }}" hint-placeholder-val="{{ false }}"><span class="brief-file">{{ briefFileName }}<button type="button" class="brief-x" aria-label="{{ briefRemoveLabel }}" onClick="{{ briefRemove }}"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"></path></svg></button></span></sc-if>
+          <sc-if value="{{ briefHasFile }}" hint-placeholder-val="{{ false }}"><span class="brief-file"><span>{{ briefFileName }}</span><button type="button" class="brief-x" aria-label="{{ briefRemoveLabel }}" onClick="{{ briefRemove }}"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"></path></svg></button></span></sc-if>
         </div>
         <div style="display: flex; flex-direction: column; gap: 8px">
           <div class="brief-wrap" style="margin-top: 8px">
@@ -342,9 +345,9 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
           <div class="calc" aria-live="polite">
             <span class="cn">{{ nModels }}</span><span class="cl">{{ modelsWord }}<span class="trail">×</span></span>
             <span class="cn">{{ nConds }}</span><span class="cl">{{ condsWord }}<span class="trail">×</span></span>
-            <span class="cn">{{ nTooled }}</span><label class="cl calc-chk">(with and without audit tools)<input type="checkbox" class="sq" checked="{{ tooled }}" onChange="{{ toggleTooled }}"><span class="trail">×</span></label>
+            <span class="calc-dd"><span class="dd-box"><span class="cn">{{ nTooled }}</span><span class="dd-l">{{ toolsLabel }}</span><select value="{{ toolsVal }}" onChange="{{ setTools }}" aria-label="Audit tools"><option value="both">2 – with and without audit tools</option><option value="off">1 – without audit tools</option></select></span><span>×</span></span>
             <span class="cn"><input id="rep" class="calc-in" type="text" inputmode="numeric" value="{{ repeats }}" onChange="{{ setRepeats }}" aria-label="Repeats"></span><span class="cl">repeats<span class="trail">=</span></span>
-            <span class="cn tot">{{ runs }}</span><span class="cl tot">runs <span class="par">· <input id="par" class="calc-in sm" type="text" inputmode="numeric" value="{{ parallel }}" onChange="{{ setParallel }}" aria-label="Parallel runs"> at a time</span></span>
+            <span class="cn tot">{{ runs }}</span><span class="cl tot">runs,<span class="par"><input id="par" class="calc-in sm" type="text" inputmode="numeric" value="{{ parallel }}" onChange="{{ setParallel }}" aria-label="Parallel runs"> at a time</span></span>
           </div>
           <span class="run-btns">
             <button type="button" class="btn-ghost">Save draft</button>
@@ -555,8 +558,8 @@ class Component extends DCLogic {
       runs: runs, gens: gens, turnsEach: TURNS,
       nModels: ms.length, modelsWord: ms.length === 1 ? "model" : "models",
       nConds: nSk, condsWord: nSk === 1 ? "condition" : "conditions",
-      nTooled: TOOLED, tooled: !!st.tooled, toggleTooled: function () { self.setState({ tooled: !st.tooled }); },
-      formula: ms.length + (ms.length === 1 ? " model" : " models") + " × " + nSk + (nSk === 1 ? " condition" : " conditions") + (TOOLED === 2 ? " × with and without audit tools" : "") + " × " + REPEATS + (REPEATS === 1 ? " repeat" : " repeats"),
+      nTooled: TOOLED, toolsVal: st.tooled ? "both" : "off", toolsLabel: st.tooled ? "with and without audit tools" : "without audit tools", setTools: function (e) { self.setState({ tooled: e.target.value === "both" }); },
+      formula: ms.length + (ms.length === 1 ? " model" : " models") + " × " + nSk + (nSk === 1 ? " condition" : " conditions") + (TOOLED === 2 ? " × 2 (with and without audit tools)" : "") + " × " + REPEATS + (REPEATS === 1 ? " repeat" : " repeats") + " = " + runs + " runs",
       grid: grid, gridCols: Math.max(1, Math.min(nC, 8)), perCell: REPEATS,
       cost: runs ? "$" + lo + "–" + hi : "—",
       time: runs ? (hours < 1 ? Math.max(1, Math.round(hours * 60)) + " min" : "~" + hours.toFixed(1) + " h") : "—",

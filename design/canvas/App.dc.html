@@ -21,7 +21,13 @@ a{color:inherit}a:hover{color:var(--worse)}
 .line{display:grid;grid-template-columns:300px minmax(0,1fr)}
 .side{background:var(--side);border-right:2px solid var(--ink);box-sizing:border-box;padding:16px;display:flex;gap:12px;min-width:0}
 .main{box-sizing:border-box;padding:12px 32px;min-width:0}
-.cols{display:grid;grid-template-columns:120px repeat(9,minmax(44px,1fr)) 64px 64px;column-gap:3px;align-items:center}
+.cols{display:grid;grid-template-columns:280px repeat(9,minmax(44px,1fr)) 64px 64px;column-gap:3px;align-items:center}
+.lab{display:flex;align-items:center;gap:6px;min-width:0}
+.lab a{text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctog{width:20px;height:20px;flex:none;display:grid;place-items:center;border:0;background:none;padding:0;color:var(--muted);cursor:pointer}
+.ctog-sp{width:20px;flex:none}
+.fresh{display:inline-flex;align-items:center;gap:6px;font:600 12px/16px Archivo,sans-serif;color:var(--better)}
+.fdot{width:8px;height:8px;border-radius:50%;background:var(--better);flex:none}
 .cell{height:36px;display:flex;align-items:center;justify-content:center;font:500 14px "IBM Plex Mono",monospace}
 .tog{width:32px;height:32px;min-width:32px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--ink);cursor:pointer;color:var(--ink);padding:0}
 .tog:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--worse);outline-offset:2px}
@@ -69,38 +75,42 @@ a{color:inherit}a:hover{color:var(--worse)}
     <sc-for list="{{ exps }}" as="e" hint-placeholder-count="4">
       <li class="line" style="border-top: 1px solid var(--ink)">
         <div class="side" style="align-items: flex-start">
-          <button type="button" class="tog" aria-expanded="{{ e.expanded }}" aria-label="{{ e.toggleLabel }}" onClick="{{ e.toggle }}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="transform: rotate({{ e.chevron }}deg)"><path d="M4 2l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none"></path></svg></button>
           <span class="glyph" aria-hidden="true" style="width: 48px; height: 48px">
             <sc-for list="{{ e.rings }}" as="g" hint-placeholder-count="9"><span class="ring" style="inset: {{ g.inset }}%; border-width: {{ g.bw }}px; border-color: {{ g.bg }}; outline: 0.5px {{ g.line }} var(--ink)"></span></sc-for>
           </span>
           <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
-            <a href="#exp-{{ e.key }}" style="font-weight: 700; font-size: 15px; text-decoration: none; line-height: 1.25">{{ e.name }}</a>
-            <span style="display: flex; align-items: center; gap: 6px; font: 400 12px 'IBM Plex Mono', monospace; color: var(--muted)">
+            <a href="TurnA.dc.html" onClick="{{ e.markSeen }}" style="font-weight: 700; font-size: 15px; text-decoration: none; line-height: 1.25">{{ e.name }}</a>
+            <span style="display: flex; align-items: center; gap: 6px; font: 400 12px/16px 'IBM Plex Mono', monospace; color: var(--muted)">
               <sc-if value="{{ e.running }}" hint-placeholder-val="{{ false }}"><span class="live" aria-hidden="true"></span></sc-if>
-              {{ e.status }}
+              <sc-if value="{{ e.fresh }}" hint-placeholder-val="{{ false }}"><span class="fresh"><span class="fdot" aria-hidden="true"></span>Done</span></sc-if>
+              <span>{{ e.status }}</span>
             </span>
           </span>
         </div>
 
         <div class="main" style="display: flex; flex-direction: column; gap: 4px">
           <sc-if value="{{ e.hasLines }}" hint-placeholder-val="{{ true }}">
-            <sc-for list="{{ e.lines }}" as="l" hint-placeholder-count="2">
+            <sc-for list="{{ e.rows }}" as="l" hint-placeholder-count="4">
               <div class="cols">
-                <span style="font-size: 14px">{{ l.condition }}<span class="sr">{{ l.sr }}</span></span>
+                <span class="lab" style="padding-left: {{ l.indent }}px; font-size: {{ l.fs }}px; color: {{ l.color }}">
+                  <sc-if value="{{ l.hasTog }}" hint-placeholder-val="{{ true }}"><button type="button" class="ctog" aria-expanded="{{ l.expanded }}" aria-label="{{ l.toggleLabel }}" onClick="{{ l.toggle }}"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true" style="transform: rotate({{ l.chevron }}deg)"><path d="M4 2l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none"></path></svg></button></sc-if>
+                  <sc-if value="{{ l.noTog }}" hint-placeholder-val="{{ false }}"><span class="ctog-sp" aria-hidden="true"></span></sc-if>
+                  <a href="TurnA.dc.html">{{ l.label }}</a><span class="sr">{{ l.sr }}</span>
+                </span>
                 <sc-for list="{{ l.cells }}" as="c" hint-placeholder-count="9">
-                  <span class="cell" aria-hidden="true" style="background: {{ c.bg }}; color: {{ c.fg }}; outline: {{ c.outline }}">{{ c.label }}</span>
+                  <span class="cell" aria-hidden="true" style="height: {{ l.h }}px; font-size: {{ l.cfs }}px; background: {{ c.bg }}; color: {{ c.fg }}; outline: {{ c.outline }}">{{ c.label }}</span>
                 </sc-for>
-                <span class="mono" aria-hidden="true" style="text-align: right; font-size: 15px; font-weight: 600; color: {{ l.netColor }}">{{ l.net }}</span>
-                <span class="mono" aria-hidden="true" style="text-align: right; font-size: 12px; color: var(--muted)">n = {{ l.n }}</span>
+                <span class="mono" aria-hidden="true" style="text-align: right; font-size: {{ l.nfs }}px; font-weight: 600; color: {{ l.netColor }}">{{ l.net }}</span>
+                <span class="mono" aria-hidden="true" style="text-align: right; font-size: 12px; color: var(--muted)">{{ l.n }}</span>
               </div>
             </sc-for>
             <sc-if value="{{ e.singleTurn }}" hint-placeholder-val="{{ false }}">
-              <span style="font-size: 12px; color: var(--muted); padding-left: 123px">Turn 1 only: compared with published single-shot rates.</span>
+              <span style="font-size: 12px; color: var(--muted); padding-left: 283px">Turn 1 only: compared with published single-shot rates.</span>
             </sc-if>
           </sc-if>
 
           <sc-if value="{{ e.running }}" hint-placeholder-val="{{ false }}">
-            <div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); column-gap: 3px; align-items: center; margin-top: 6px">
+            <div style="display: grid; grid-template-columns: 280px minmax(0, 1fr); column-gap: 3px; align-items: center; margin-top: 6px">
               <span class="mono" style="font-size: 12px; color: var(--muted)">{{ e.progressText }}</span>
               <div style="display: flex; flex-direction: column; gap: 5px">
                 <div aria-hidden="true" style="height: 6px; background: var(--rule)"><div style="height: 100%; width: {{ e.progress }}%; background: var(--ink)"></div></div>
@@ -110,15 +120,12 @@ a{color:inherit}a:hover{color:var(--worse)}
           </sc-if>
 
           <sc-if value="{{ e.isDraft }}" hint-placeholder-val="{{ false }}">
-            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; min-height: 48px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; min-height: 48px; margin: 4px 0">
               <span style="font-size: 14px">Draft · <span class="mono" style="font-size: 13px">{{ e.formula }}</span></span>
               <button type="button" style="font: 600 14px Archivo, sans-serif; background: transparent; color: var(--ink); border: 1px solid var(--ink); padding: 0 16px; min-height: 44px; cursor: pointer">Start experiment</button>
             </div>
           </sc-if>
 
-          <sc-if value="{{ e.isOpen }}" hint-placeholder-val="{{ false }}">
-            <p style="margin: 8px 0 0; padding: 12px; border: 1px dashed var(--muted); font-size: 13px; color: var(--muted)">Open state, next layer: one line per model × condition, then each run turn by turn.</p>
-          </sc-if>
         </div>
       </li>
     </sc-for>
@@ -126,8 +133,6 @@ a{color:inherit}a:hover{color:var(--worse)}
 
   <div class="line" style="flex: 1 1 auto; border-top: 1px solid var(--ink)">
     <nav class="side" aria-label="Library" style="flex-direction: column; justify-content: flex-end; gap: 8px; padding-top: 24px; padding-bottom: 24px; font-size: 14px">
-      <a href="#">Skills</a>
-      <a href="#">Briefs and follow-ups</a>
       <a href="#">Models and API keys</a>
     </nav>
     <div class="main"></div>
@@ -150,19 +155,33 @@ function mockRuns(n, start, drift, turns, seed) {
   }
   return out;
 }
+var MODELS = ["Opus 5.5", "Sonnet 5.5"];
+var TOOLS = ["No audit tools", "With audit tools"];
+var SKILLS = ["No skill", "Accessibility skill"];
+// drift per turn for [tools][skill]
+var DRIFT = [[0.7, -0.2], [0.3, -0.4]];
+// tools → skill → model → runs, with an outlier planted in one baseline run
+function tree(tools, skills, models, n, turns, seed, start) {
+  return tools.map(function (tl, ti) {
+    return { label: tl, skills: skills.map(function (sk, si) {
+      return { label: sk, models: models.map(function (m, mi) {
+        var runs = mockRuns(n, start, DRIFT[ti][si] + mi * 0.2, turns, seed + ti * 29 + si * 13 + mi * 5);
+        if (ti === 0 && si === 0 && mi === 0 && turns > 4) runs[1] = runs[1].map(function (v, t) { return t >= 4 ? v + 6 : v; });
+        return { model: m, runs: runs };
+      }) };
+    }) };
+  });
+}
 var EXPS = [
-  { key: "rq1", name: "RQ1 · Does accessibility survive refinement?", status: "running · 42 of 72 · $41", running: true, done: 41, total: 72,
-    now: { id: "0042", model: "Haiku 4.5", condition: "a11y skill", turn: 5, phase: "generating" },
-    lines: [
-      { condition: "baseline", runs: mockRuns(21, 4, 0.7, 9, 7) },
-      { condition: "a11y skill", runs: mockRuns(20, 4, -0.35, 9, 19) }
-    ] },
-  { key: "c2", name: "Control 2 · Replication", status: "done · 36 runs", singleTurn: true,
-    lines: [{ condition: "baseline", runs: mockRuns(36, 7, 0, 1, 3) }] },
-  { key: "pilot", name: "Pilot · Spike", status: "done · 4 runs",
-    lines: [{ condition: "baseline", runs: mockRuns(4, 5, -0.6, 4, 11) }] },
-  { key: "rq2", name: "RQ2 · Style specificity", status: "draft", draft: true,
-    formula: "2 models × 5 conditions × 4 briefs × 3 repeats = 120 runs", lines: [] }
+  { key: "landing", name: "Tallyboard landing page", status: "42 of 48 runs", running: true, done: 42, total: 48,
+    now: { id: "0042", model: "Sonnet 5.5", condition: "Accessibility skill, with audit tools", turn: 5, phase: "generating" },
+    tree: tree(TOOLS, SKILLS, MODELS, 3, 9, 7, 4) },
+  { key: "checkout", name: "Checkout form", status: "36 runs", finished: true, singleTurn: true,
+    tree: tree(["No audit tools"], ["No skill"], MODELS, 18, 1, 3, 7) },
+  { key: "spike", name: "Spike", status: "4 runs", finished: true,
+    tree: tree(["No audit tools"], ["No skill"], ["Opus 5.5"], 4, 4, 11, 5) },
+  { key: "style", name: "Style specificity", status: "draft", draft: true,
+    formula: "2 models × 5 conditions × 2 (with and without audit tools) × 3 repeats = 60 runs", tree: [] }
 ];
 // Okabe–Ito vermilion / bluish green, built in OKLCH so both arms match in
 // lightness step for step. Neutral = no change since turn 1, red = more
@@ -205,45 +224,89 @@ function medianLine(runs) {
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { open: {} };
+    var seen = { spike: true };
+    try { seen = JSON.parse(localStorage.getItem("still-accessible.seen")) || seen; } catch (err) {}
+    this.state = { open: {}, seen: seen };
+  }
+  toggler(k, label, isOpen, defaultOpen) {
+    var self = this;
+    return { hasTog: true, noTog: false, expanded: String(isOpen), chevron: isOpen ? 90 : 0, toggleLabel: (isOpen ? "Collapse " : "Expand ") + label,
+      toggle: function () { var o = Object.assign({}, self.state.open); o[k] = !isOpen; self.setState({ open: o }); } };
+  }
+  line(label, runs, level, single, extra) {
+    var med = runs.length > 1 ? medianLine(runs) : runs[0], cells = [];
+    for (var t = 0; t < TURNS; t++) {
+      var v = med[t];
+      if (v == null) cells.push({ label: "", bg: "transparent", fg: "var(--muted)", outline: single ? "none" : "1px dashed var(--rule)" });
+      else {
+        var k = driftStep(v - med[0]);
+        cells.push({ label: t === 0 ? fmt(v) : sign(v - med[t - 1]), bg: stepBg(k), fg: stepFg(k), outline: "none" });
+      }
+    }
+    var d = med[med.length - 1] - med[0];
+    var row = {
+      label: label, cells: cells, level: level, indent: level * 22,
+      fs: [14, 14, 13, 12][level], color: level === 3 ? "var(--muted)" : "var(--ink)", h: [36, 32, 28, 24][level], cfs: [14, 14, 13, 12][level], nfs: [15, 14, 13, 12][level],
+      n: level < 3 ? "n = " + runs.length : "",
+      net: med.length > 1 ? sign(d) : "",
+      netColor: d > 0 ? "var(--worse)" : d < 0 ? "var(--better)" : "var(--ink)",
+      sr: ": " + (runs.length > 1 ? "median " : "") + "violations by turn " + med.map(fmt).join(", "),
+      hasTog: false, noTog: true, expanded: "false", chevron: 0, toggleLabel: "", toggle: null
+    };
+    return Object.assign(row, extra || {});
   }
   renderVals() {
     var self = this, open = this.state.open;
     return {
       key: [-4, -3, -2, -1, 0, 1, 2, 3, 4].map(function (k) { return { bg: stepBg(k) }; }),
       exps: EXPS.map(function (e) {
-        var lines = e.lines.map(function (l) {
-          var med = medianLine(l.runs), cells = [];
-          for (var t = 0; t < TURNS; t++) {
-            var v = med[t];
-            if (v == null) cells.push({ label: "", bg: "transparent", fg: "var(--muted)", outline: e.singleTurn ? "none" : "1px dashed var(--rule)" });
-            else {
-              var k = driftStep(v - med[0]);
-              cells.push({ label: t === 0 ? fmt(v) : sign(v - med[t - 1]), bg: stepBg(k), fg: stepFg(k), outline: "none" });
-            }
-          }
-          var d = med[med.length - 1] - med[0];
-          return {
-            condition: l.condition, cells: cells, n: l.runs.length,
-            net: med.length > 1 ? sign(d) : "",
-            netColor: d > 0 ? "var(--worse)" : d < 0 ? "var(--better)" : "var(--ink)",
-            sr: ": median violations by turn " + med.map(fmt).join(", ") + ", from " + l.runs.length + " finished runs"
-          };
+        var rows = [], single = !!e.singleTurn;
+        function runsOf(node) { return node.runs || (node.models || node.skills).reduce(function (a, c) { return a.concat(runsOf(c)); }, []); }
+        var everything = e.tree.reduce(function (a, t) { return a.concat(runsOf(t)); }, []);
+        var many = e.tree.length > 1 || (e.tree[0] && e.tree[0].skills.length > 1);
+        if (many) rows.push(self.line("All runs", everything, 0, single));
+        function models(sk, key, level) {
+          sk.models.forEach(function (m) {
+            var mk = key + "|" + m.model;
+            rows.push(self.line(m.model, m.runs, level, single, self.toggler(mk, m.model, !!open[mk])));
+            if (!open[mk]) return;
+            m.runs.forEach(function (r, i) { rows.push(self.line("Run " + (i + 1) + " of " + m.runs.length, [r], 3, single)); });
+          });
+        }
+        // one condition only: a single line, straight to models
+        if (!many && e.tree[0]) {
+          var only = e.tree[0].skills[0], ok = e.key + "|only", oOpen = !!open[ok], label = e.tree[0].label + ", " + only.label.toLowerCase();
+          rows.push(self.line(label, runsOf(only), 0, single, self.toggler(ok, label, oOpen)));
+          if (oOpen) models(only, ok, 2);
+        }
+        if (many) e.tree.forEach(function (tl) {
+          var tk = e.key + "|" + tl.label, tOpen = open[tk] !== false;
+          rows.push(self.line(tl.label, runsOf(tl), 0, single, self.toggler(tk, tl.label, tOpen, true)));
+          if (!tOpen) return;
+          tl.skills.forEach(function (sk) {
+            var sk2 = tk + "|" + sk.label;
+            rows.push(self.line(sk.label, runsOf(sk), 1, single, self.toggler(sk2, sk.label, !!open[sk2])));
+            if (!open[sk2]) return;
+            models(sk, sk2, 2);
+          });
         });
-        var first = e.lines[0] ? medianLine(e.lines[0].runs) : [];
-        var isOpen = !!open[e.key];
+        var first = medianLine(everything.length ? everything : [[]]);
         return {
           key: e.key, name: e.name, status: e.status,
           rings: rings(first, 48),
-          lines: lines, hasLines: lines.length > 0,
-          singleTurn: !!e.singleTurn, isDraft: !!e.draft, formula: e.formula || "",
+          rows: rows, hasLines: rows.length > 0,
+          singleTurn: single, isDraft: !!e.draft, formula: e.formula || "",
           running: !!e.running,
+          fresh: !!e.finished && !self.state.seen[e.key],
+          markSeen: function () {
+            if (self.state.seen[e.key]) return;
+            var seen = Object.assign({}, self.state.seen); seen[e.key] = true;
+            try { localStorage.setItem("still-accessible.seen", JSON.stringify(seen)); } catch (err) {}
+            self.setState({ seen: seen });
+          },
           progress: e.total ? Math.round((e.done / e.total) * 100) : 0,
           progressText: e.total ? e.done + " / " + e.total + " runs" : "",
-          now: e.now || { id: "", model: "", condition: "", turn: "", phase: "" },
-          isOpen: isOpen, expanded: String(isOpen), chevron: isOpen ? 90 : 0,
-          toggleLabel: (isOpen ? "Collapse " : "Expand ") + e.name,
-          toggle: function () { var o = Object.assign({}, self.state.open); o[e.key] = !o[e.key]; self.setState({ open: o }); }
+          now: e.now || { id: "", model: "", condition: "", turn: "", phase: "" }
         };
       })
     };

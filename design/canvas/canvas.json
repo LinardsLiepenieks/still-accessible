@@ -19,6 +19,24 @@
       "w": 1440,
       "x": 1520,
       "y": 0
+    },
+    "Checkbox.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Checkboxes",
+      "w": 900,
+      "x": 3040,
+      "y": 0
+    },
+    "TurnA.dc.html": {
+      "expand": "fill",
+      "h": 1600,
+      "is_interactive": true,
+      "title": "Turn view",
+      "w": 1440,
+      "x": 0,
+      "y": 2100
     }
   },
   "createdOnFiles": {
@@ -41,7 +59,9 @@
   },
   "order": [
     "App.dc.html",
-    "NewExperiment.dc.html"
+    "NewExperiment.dc.html",
+    "Checkbox.dc.html",
+    "TurnA.dc.html"
   ],
   "pages": [],
   "title": "Still accessible? App"
