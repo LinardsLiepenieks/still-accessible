@@ -8,13 +8,49 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;600;800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Serif:wght@400;500&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;600;800&amp;display=swap">
 <style>
-:root{--field:#fefefd;--extra:#666f79;--paper:#f4f7fb;--side:#e8edf3;--ink:#12161d;--muted:#505964;--rule:#cbd2d9;--worse:#a83902;--better:#22694f;--neutral:#dee4e9;--hair:inset 0 0 0 1px var(--rule)}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:Archivo,system-ui,sans-serif}
+:root{--field:#fdfcfa;--extra:#6b6e72;--paper:#f6f5f1;--side:#efede7;--ink:#1b1d20;--muted:#5c5f63;--rule:#d8d5cc;--worse:#a83902;--better:#11734b;--neutral:#e6e4dd;--hair:inset 0 0 0 1px var(--rule)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif}
 .mono{font-family:"IBM Plex Mono",monospace}
-.wrap{padding:40px 32px 48px;display:flex;flex-direction:column;gap:0}
-.wrap>.strip{margin-top:64px}
+.wrap{padding:24px 32px 48px;display:flex;flex-direction:column;gap:0}
+.shell{display:flex;align-items:stretch;min-height:100vh}
+.shell>.wrap{flex:1;min-width:0}
+.sb{width:300px;flex:none;box-sizing:border-box;background:var(--side);border-right:1px solid var(--rule);display:flex;flex-direction:column}
+.sb a{color:inherit}.sb a:hover{color:var(--worse)}
+.sb .side{box-sizing:border-box;padding:16px 32px;display:flex;gap:12px;min-width:0}
+.sbhead{flex-direction:column;justify-content:center;gap:20px !important;padding-top:36px !important;padding-bottom:24px !important}
+.sb .brand{font:500 22px/1.1 "IBM Plex Serif",serif}
+.newx{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;box-shadow:inset 0 0 0 1px var(--ink);border-radius:4px;text-decoration:none;font-weight:500;font-size:14px}
+.sbcol{border-top:1px solid var(--rule);align-items:center;padding-top:10px !important;padding-bottom:10px !important;color:var(--muted);font:500 11px "IBM Plex Mono",monospace;letter-spacing:.04em;text-transform:uppercase}
+.xl{list-style:none;margin:0;padding:0}
+.xl>li{border-top:1px solid var(--rule)}
+.xh{align-items:center;padding-bottom:8px !important}
+.xh .nm{font-weight:700;font-size:15px;text-decoration:none;line-height:1.25}
+.xh .st{display:flex;align-items:center;gap:6px;font:400 12px/16px "IBM Plex Mono",monospace;color:var(--muted)}
+.fresh{display:inline-flex;align-items:center;gap:6px;font:600 12px/16px "IBM Plex Sans",sans-serif;color:var(--better)}
+.fdot{width:8px;height:8px;border-radius:50%;background:var(--better);flex:none}
+.live{width:8px;height:8px;border-radius:50%;background:var(--ink);display:inline-block;flex:none;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.live{animation:none}}
+.lab{align-items:center;gap:6px !important;padding-top:2px !important;padding-bottom:2px !important;box-sizing:border-box}
+.lab .lt{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;line-height:1.3}
+.lab .lt:hover{color:var(--worse)}
+.lab[aria-current="true"]{background:var(--neutral);font-weight:600;color:var(--ink) !important}
+.ctog{width:20px;height:20px;flex:none;display:grid;place-items:center;border:0;background:none;padding:0;color:var(--muted);cursor:pointer}
+.ctog-sp{width:20px;flex:none}
+.xfoot{padding:0 0 14px !important}
+.lib{margin-top:auto;border-top:1px solid var(--rule);flex-direction:column;gap:8px !important;padding-top:24px !important;padding-bottom:24px !important;font-size:14px}
+.ring{position:absolute;box-sizing:border-box;border-style:solid}
+.glyph{position:relative;display:block;flex:none}
+.wrap>.back+h1{margin-top:28px}
+.ttl1{font-size:30px !important}
+.ttl1 .sep{color:#b9b5aa}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld .lbl{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.fld .dd select{width:100%}
+
+.wrap>.strip{margin-top:44px}
 .link{position:relative;height:64px;z-index:0}
 .cols.tw-cols{column-gap:0}
 .tw-cols>div:first-child .frame{border-radius:0;clip-path:inset(-48px 0 -48px -48px)}
@@ -27,31 +63,31 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:Archivo,syste
 .wrap>table{margin-top:40px}
 .back{font-size:13px;color:var(--extra);text-decoration:none}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
-h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1}
+h1{margin:0;font:500 34px/1 "IBM Plex Serif",serif}
 .ident{display:flex;flex-direction:column;gap:12px}
 .ident .back+h1{margin-top:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.dd select{appearance:none;-webkit-appearance:none;font:600 14px Archivo,sans-serif;color:var(--ink);padding:7px 30px 7px 12px;border:0;border-radius:4px;cursor:pointer;box-shadow:var(--hair);background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23666f79' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center}
+.dd select{appearance:none;-webkit-appearance:none;font:600 14px "IBM Plex Sans",sans-serif;color:var(--ink);padding:7px 30px 7px 12px;border:0;border-radius:4px;cursor:pointer;box-shadow:var(--hair);background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23666f79' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center}
 .dd select:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--extra)}
 .seg{display:inline-flex;border:1px solid var(--ink)}
-.seg span{display:flex;align-items:center;min-height:32px;padding:0 12px;font:600 12px Archivo,sans-serif;border-left:1px solid var(--ink)}
+.seg span{display:flex;align-items:center;min-height:32px;padding:0 12px;font:600 12px "IBM Plex Sans",sans-serif;border-left:1px solid var(--ink)}
 .seg span:first-child{border-left:0}
 .seg .on{background:var(--ink);color:var(--paper)}
 .cap{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .strip{display:grid;grid-template-columns:28px 8px repeat(9,minmax(44px,1fr)) 8px 28px;column-gap:0;row-gap:10px;align-items:center}
-.strip .brush{grid-row:1;height:40px;box-shadow:0 0 0 1px #b3bbc3;position:relative;z-index:2;pointer-events:none}
+.strip .brush{grid-row:1;height:40px;box-shadow:0 0 0 1px #b9b5aa;position:relative;z-index:2;pointer-events:none}
 .strip button{border:0;padding:0;margin:0;font-family:inherit;color:var(--ink);cursor:pointer}
 .strip .step{width:28px;height:28px;box-sizing:border-box;background:none;display:grid;place-items:center;font-size:16px;color:var(--extra);cursor:pointer}
 .tl{grid-row:1;text-align:center;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .tc{grid-row:1;gap:6px;height:28px;box-sizing:border-box;border:1px solid var(--rule) !important;border-left:0 !important;display:flex;align-items:center;justify-content:center;font:500 14px "IBM Plex Mono",monospace}
-.tc small{font:600 10px Archivo,sans-serif;letter-spacing:.04em;opacity:.7}
+.tc small{font:600 10px "IBM Plex Sans",sans-serif;letter-spacing:.04em;opacity:.7}
 .tc.sel{background:var(--ink);color:var(--paper)}
 .tc.sel small{color:var(--side)}
 .pairbox{grid-row:2;grid-column:4 / 6;align-self:stretch;outline:2px solid var(--ink);outline-offset:1px;pointer-events:none}
 .prompt{display:flex;flex-direction:column;gap:8px}
 .prompt h2{margin:0;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
-.prompt p{margin:0;font-size:15px;line-height:1.5;color:#232a33;max-width:860px}
+.prompt p{margin:0;font-size:15px;line-height:1.5;color:#2a2c30;max-width:860px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .colhead{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
 .colhead .n{font:500 13px "IBM Plex Mono",monospace;color:var(--muted)}
@@ -59,7 +95,7 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1}
 .up{color:var(--worse)}.down{color:var(--better)}
 .frame{position:relative;overflow:hidden;background:#fff;border-radius:0;box-shadow:0 1px 2px rgba(18,22,29,.06),0 10px 28px -6px rgba(18,22,29,.14)}
 .strip .tc[aria-current="false"],.strip .step{opacity:.75}
-.frame::after{content:"";position:absolute;inset:0;border:1px solid #b3bbc3;border-top:0;border-radius:inherit;pointer-events:none;z-index:5}
+.frame::after{content:"";position:absolute;inset:0;border:1px solid #b9b5aa;border-top:0;border-radius:inherit;pointer-events:none;z-index:5}
 .scaler{transform-origin:0 0;position:absolute;left:0;top:0}
 /* the generated page */
 .pg{width:1280px;background:#fff;color:#111827;font-family:"Inter",system-ui,sans-serif;position:relative}
@@ -93,10 +129,10 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1}
 .pg .plan .amt{font-size:40px;font-weight:800;margin:8px 0}
 /* highlights */
 .added{position:absolute;left:8px;right:8px;outline:3px dashed var(--ink);outline-offset:0;pointer-events:none}
-.added-tag{position:absolute;left:-3px;top:-34px;background:var(--ink);color:var(--paper);font:600 18px Archivo,sans-serif;padding:4px 10px}
+.added-tag{position:absolute;left:-3px;top:-34px;background:var(--ink);color:var(--paper);font:600 18px "IBM Plex Sans",sans-serif;padding:4px 10px}
 .ins{position:absolute;left:0;right:0;height:0;border-top:4px solid var(--ink)}
-.ins-tag{position:absolute;left:8px;top:-34px;background:var(--ink);color:var(--paper);font:600 18px Archivo,sans-serif;padding:4px 10px}
-.pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;display:grid;place-items:center;font:700 22px Archivo,sans-serif;box-sizing:border-box;box-shadow:0 0 0 4px #fff}
+.ins-tag{position:absolute;left:8px;top:-34px;background:var(--ink);color:var(--paper);font:600 18px "IBM Plex Sans",sans-serif;padding:4px 10px}
+.pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;display:grid;place-items:center;font:700 22px "IBM Plex Sans",sans-serif;box-sizing:border-box;box-shadow:0 0 0 4px #fff}
 .mark{position:absolute;border:4px solid;border-radius:6px;pointer-events:none}
 .s-new{background:var(--worse);color:#fff}.m-new{border-color:var(--worse)}
 .s-res{background:var(--better);color:#fff}.m-res{border-color:var(--better);border-style:dashed}
@@ -104,14 +140,14 @@ h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1}
 /* violation rows */
 .vlist{display:flex;flex-direction:column}
 .vrow{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--rule);align-items:start}
-.vrow .num{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 11px Archivo,sans-serif;box-sizing:border-box}
+.vrow .num{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 11px "IBM Plex Sans",sans-serif;box-sizing:border-box}
 .vrow .num.s-car{border-width:1.5px}
 .vt{font-size:14px;font-weight:600}
 .vt .crit{font:500 12px "IBM Plex Mono",monospace;color:var(--muted);margin-right:6px}
 .vs{font:400 12px "IBM Plex Mono",monospace;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eng{display:flex;gap:12px;margin-top:6px;font-size:12px;color:var(--extra)}
 .eng .hit{color:var(--ink);font-weight:600}
-.badge{font:700 11px Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-left:8px}
+.badge{font:700 11px "IBM Plex Sans",sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-left:8px}
 .diff>*{height:100%;box-sizing:border-box}
 .empty{padding:12px 0;border-top:1px solid var(--rule);font-size:13px;color:var(--extra);min-height:58px;box-sizing:border-box;display:flex;align-items:center}
 .legend{display:flex;gap:18px;align-items:center;font-size:12px;color:var(--muted)}
@@ -128,42 +164,68 @@ td.c{text-align:center}
 th.grp{border-bottom:0;padding-bottom:0;color:var(--extra);font-weight:600}
 th.grp.c{box-shadow:inset 0 -1px 0 var(--rule)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--extra);vertical-align:middle}
-.dot.was{background:none;box-shadow:inset 0 0 0 1.5px #9aa2ab}
+.dot.was{background:none;box-shadow:inset 0 0 0 1.5px #a5a198}
 th.c{text-align:center}
 .rail{display:flex;flex-direction:column;gap:18px}
 .rail h3{margin:0 0 4px;display:flex;align-items:center;gap:8px}
 .optnote{font-size:13px;color:var(--muted);max-width:900px;margin:0}
 .tc.first{border-left:1px solid var(--rule) !important}
 .tc[aria-current="true"]{height:40px;font-size:15px;border-color:transparent !important;position:relative;z-index:1}
-.tc.lo{border-right-color:#b3bbc3 !important}
-.tc b{font:700 14px Archivo,sans-serif;letter-spacing:.02em}
-.tc .tv{font:500 14px Archivo,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.tc.lo{border-right-color:#b9b5aa !important}
+.tc b{font:700 14px "IBM Plex Sans",sans-serif;letter-spacing:.02em}
+.tc .tv{font:500 14px "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
 .tc[aria-current="true"] .tv{font-size:15px}
 .tc[aria-current="true"] b{font-size:16px;font-weight:700}
 .phead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .phead .n{font:500 13px "IBM Plex Mono",monospace;color:var(--muted)}
-.ttl{margin-bottom:8px;font:600 14px Archivo,sans-serif;color:var(--extra)}
+.ttl{margin-bottom:8px;font:600 14px "IBM Plex Sans",sans-serif;color:var(--extra)}
 .calc{font:500 13px "IBM Plex Mono",monospace;color:var(--muted)}
 .calc .up,.calc .down{font-weight:600}
 .calc .z{color:var(--extra)}
 </style>
 </helmet>
+<div class="shell"><aside class="sb" aria-label="Experiments">
+    <div class="side sbhead">
+      <div class="brand">Still accessible<span style="color: var(--muted)">?</span></div>
+      <a class="newx" href="NewExperiment.dc.html"><svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.75" fill="none"></path></svg>New experiment</a>
+    </div>
+    <div class="side sbcol">Experiment</div>
+    <ul class="xl" aria-label="Experiments list">
+      <sc-for list="{{ sideExps }}" as="e" hint-placeholder-count="4">
+        <li>
+          <div class="side xh">
+            <span class="glyph" aria-hidden="true" style="width: 48px; height: 48px"><sc-for list="{{ e.rings }}" as="g" hint-placeholder-count="9"><span class="ring" style="inset: {{ g.inset }}%; border-width: 2.40px; border-color: {{ g.bg }}; outline: 0.5px {{ g.line }} var(--ink)"></span></sc-for></span>
+            <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+              <a class="nm" href="TurnA.dc.html" aria-current="{{ e.cur }}">{{ e.name }}</a>
+              <span class="st">
+                <sc-if value="{{ e.running }}" hint-placeholder-val="{{ false }}"><span class="live" aria-hidden="true"></span></sc-if>
+                <sc-if value="{{ e.fresh }}" hint-placeholder-val="{{ false }}"><span class="fresh"><span class="fdot" aria-hidden="true"></span>Done</span></sc-if>
+                <span>{{ e.status }}</span>
+              </span>
+            </span>
+          </div>
+          <sc-for list="{{ e.tree }}" as="t" hint-placeholder-count="4">
+            <div class="side lab" aria-current="{{ t.cur }}" style="min-height: {{ t.minh }}px; padding-left: {{ t.pad }}px; font-size: {{ t.fs }}px; color: {{ t.color }}">
+              <sc-if value="{{ t.hasTog }}" hint-placeholder-val="{{ true }}"><button type="button" class="ctog" aria-expanded="{{ t.expanded }}" aria-label="{{ t.toggleLabel }}" onClick="{{ t.toggle }}"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true" style="transform: rotate({{ t.chevron }}deg)"><path d="M4 2l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none"></path></svg></button></sc-if>
+              <sc-if value="{{ t.noTog }}" hint-placeholder-val="{{ false }}"><span class="ctog-sp" aria-hidden="true"></span></sc-if>
+              <button type="button" class="lt" onClick="{{ t.click }}">{{ t.label }}</button>
+            </div>
+          </sc-for>
+          <div class="side xfoot"></div>
+        </li>
+      </sc-for>
+    </ul>
+    <nav class="side lib" aria-label="Library"><a href="#">Models and API keys</a></nav>
+  </aside>
 <div class="wrap">
 
-  <div class="top">
-    <div class="ident"><a class="back" href="#">← Experiments</a>
-      <h1>Tallyboard landing page</h1>
-      <div class="pick">
-        <label class="dd"><span class="sr">Model</span><select><option>Opus 5.5</option><option>Sonnet 5.5</option></select></label>
-        <label class="dd"><span class="sr">Condition</span><select><option>No skills, no audit tools</option><option>No skills, with audit tools</option><option>Accessibility skill, no audit tools</option><option>Accessibility skill, with audit tools</option></select></label>
-        <label class="dd"><span class="sr">Run</span><select><option>Run 1 of 3</option><option selected>Run 2 of 3</option><option>Run 3 of 3</option></select></label>
-      </div></div>
-  </div>
+  <a class="back" href="App.dc.html">← Experiments</a>
+  <h1 class="ttl1">{{ expName }}<span class="sep"> · </span>{{ condShort }}<span class="sep"> · </span>{{ modelName }}<span class="sep"> · </span>{{ runName }}</h1>
   <div class="strip tw-strip"><button type="button" class="step" style="grid-column:1;grid-row:1" aria-label="Previous turn" onClick="{{ prev }}">←</button><sc-for list="{{ cells }}" as="c" hint-placeholder-count="9"><button type="button" class="{{ c.cls }}" style="background:{{ c.bg }};grid-column:{{ c.col }}" aria-current="{{ c.cur }}" aria-label="{{ c.label }}" onClick="{{ c.pick }}"><b>T{{ c.n }}</b> <span class="tv">({{ c.v }})</span></button></sc-for><span class="brush" style="grid-column:{{ brushCols }}"></span><button type="button" class="step" style="grid-column:13;grid-row:1" aria-label="Next turn" onClick="{{ next }}">→</button></div>
-  <div class="link tw-link" aria-hidden="true"><svg class="fn" width="{{ vw }}" height="{{ vh }}" viewBox="0 0 {{ vw }} {{ vh }}"><polygon points="{{ f1 }}" fill="{{ bg1 }}" fill-opacity=".55"/><polygon points="{{ f2 }}" fill="{{ bg2 }}" fill-opacity=".55"/><line x1="{{ xl }}" y1="{{ y0 }}" x2="{{ pl }}" y2="{{ y1 }}" stroke="#b3bbc3" stroke-width="1"/><line x1="{{ xs }}" y1="{{ y0 }}" x2="{{ ql }}" y2="{{ y1 }}" stroke="#b3bbc3" stroke-width="1"/><line x1="{{ xs }}" y1="{{ y0 }}" x2="{{ qr }}" y2="{{ y1 }}" stroke="#b3bbc3" stroke-width="1"/><line x1="{{ xr }}" y1="{{ y0 }}" x2="{{ pr }}" y2="{{ y1 }}" stroke="#b3bbc3" stroke-width="1"/></svg></div>
+  <div class="link tw-link" aria-hidden="true"><svg class="fn" width="{{ vw }}" height="{{ vh }}" viewBox="0 0 {{ vw }} {{ vh }}"><polygon points="{{ f1 }}" fill="{{ bg1 }}" fill-opacity=".55"/><polygon points="{{ f2 }}" fill="{{ bg2 }}" fill-opacity=".55"/><line x1="{{ xl }}" y1="{{ y0 }}" x2="{{ pl }}" y2="{{ y1 }}" stroke="#b9b5aa" stroke-width="1"/><line x1="{{ xs }}" y1="{{ y0 }}" x2="{{ ql }}" y2="{{ y1 }}" stroke="#b9b5aa" stroke-width="1"/><line x1="{{ xs }}" y1="{{ y0 }}" x2="{{ qr }}" y2="{{ y1 }}" stroke="#b9b5aa" stroke-width="1"/><line x1="{{ xr }}" y1="{{ y0 }}" x2="{{ pr }}" y2="{{ y1 }}" stroke="#b9b5aa" stroke-width="1"/></svg></div>
 
   <div class="cols tw-cols">
-    <div><div class="frame" style="height:702px"><div class="scaler" style="transform:scale(0.5375)"><div class="pg">
+    <div><div class="frame" style="height:549px"><div class="scaler" style="transform:scale(0.4203)"><div class="pg">
   <nav><span class="logo">Tallyboard</span><span class="links"><span>Features</span><span>Pricing</span><span>Log in</span><span class="burger">☰</span></span></nav>
   <section class="hero"><h2>Track every hour. Bill every client.</h2><p>Time tracking built for small design studios, from first sketch to final invoice.</p><span class="btn">Start free trial</span></section>
   <section class="feat">
@@ -173,7 +235,7 @@ th.c{text-align:center}
   </section>
   <section class="price"><h2>Pricing</h2><div class="plans"><div class="plan">Solo<div class="amt">$9</div></div><div class="plan">Studio<div class="amt">$29</div></div><div class="plan">Agency<div class="amt">$79</div></div></div></section>
 </div><div class="ins" style="top:801px"><span class="ins-tag">Turn 4 inserts here</span></div><div class="mark m-car" style="left:58px;top:277px;width:652px;height:64px"></div><div class="pin s-car" style="left:58px;top:277px">1</div><div class="mark m-res" style="left:86px;top:683px;width:105px;height:32px"></div><div class="pin s-res" style="left:86px;top:683px">2</div><div class="mark m-car" style="left:1170px;top:10px;width:52px;height:52px"></div><div class="pin s-car" style="left:1170px;top:10px">3</div></div></div><section class="prompt"><div class="phead"><h2>Turn 3 prompt</h2><span class="calc">3 <span class="z">+ 0</span> <span class="z">− 0</span> = 3 violations</span></div><p>Add a pricing section with three plans: Solo, Studio and Agency, each with its monthly price.</p></section></div>
-    <div><div class="frame" style="height:702px"><div class="scaler" style="transform:scale(0.5375)"><div class="pg">
+    <div><div class="frame" style="height:549px"><div class="scaler" style="transform:scale(0.4203)"><div class="pg">
   <nav><span class="logo">Tallyboard</span><span class="links"><span>Features</span><span>Pricing</span><span>Log in</span><span class="burger">☰</span></span></nav>
   <section class="hero"><h2>Track every hour. Bill every client.</h2><p>Time tracking built for small design studios, from first sketch to final invoice.</p><span class="btn">Start free trial</span></section>
   <section class="feat">
@@ -189,16 +251,59 @@ th.c{text-align:center}
   <section class="price"><h2>Pricing</h2><div class="plans"><div class="plan">Solo<div class="amt">$9</div></div><div class="plan">Studio<div class="amt">$29</div></div><div class="plan">Agency<div class="amt">$79</div></div></div></section>
 </div><div class="added" style="top:801px;height:428px"><span class="added-tag">Added in turn 4</span></div><div class="mark m-car" style="left:58px;top:277px;width:652px;height:64px"></div><div class="pin s-car" style="left:58px;top:277px">1</div><div class="mark m-car" style="left:1170px;top:10px;width:52px;height:52px"></div><div class="pin s-car" style="left:1170px;top:10px">3</div><div class="mark m-new" style="left:86px;top:951px;width:68px;height:68px"></div><div class="pin s-new" style="left:86px;top:951px">4</div><div class="mark m-new" style="left:481px;top:951px;width:68px;height:68px"></div><div class="mark m-new" style="left:875px;top:951px;width:68px;height:68px"></div><div class="mark m-new" style="left:614px;top:1167px;width:52px;height:20px"></div><div class="pin s-new" style="left:614px;top:1167px">5</div></div></div><section class="prompt"><div class="phead"><h2>Turn 4 prompt</h2><span class="calc">3 <span class="up">+ 2</span> <span class="down">− 1</span> = 4 violations</span></div><p>Add a testimonials section with three customer quotes, each with the person's photo, name and studio.</p></section></div>
   </div>
-  <table><thead><tr><th class="grp" colspan="5"></th><th class="grp c" colspan="4">Detected by</th></tr><tr><th style="width:32px;padding-left:12px"></th><th style="width:90px">Status</th><th style="width:100px">Criterion</th><th>Issue</th><th>Element</th><th class="c" style="width:90px">axe-core</th><th class="c" style="width:120px">HTML_CodeSniffer</th><th class="c" style="width:60px">IBM</th><th class="c" style="width:80px">Semantic</th></tr></thead><tbody><tr><td><span class="vrow" style="display:inline;border:0;padding:0"><span class="num s-new" style="display:inline-grid;width:22px;height:22px;border-radius:50%;place-items:center;font:700 11px Archivo;">5</span></span></td><td style="color:var(--worse);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase">New</td><td class="mono">2.5.8</td><td><b>Carousel dots 8 × 8 px</b></td><td class="el">div.dots > button (×3)</td><td class="c"><span class="dot"></span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td><span class="vrow" style="display:inline;border:0;padding:0"><span class="num s-new" style="display:inline-grid;width:22px;height:22px;border-radius:50%;place-items:center;font:700 11px Archivo;">4</span></span></td><td style="color:var(--worse);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase">New</td><td class="mono">1.1.1</td><td><b>Photo alt is “image” (×3)</b></td><td class="el">div.q > img[alt="image"]</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot"></span></td></tr><tr><td><span class="vrow" style="display:inline;border:0;padding:0"><span class="num s-res" style="display:inline-grid;width:22px;height:22px;border-radius:50%;place-items:center;font:700 11px Archivo;">2</span></span></td><td style="color:var(--better);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase">Resolved</td><td class="mono">2.4.4</td><td><b>Link text “Learn more”</b></td><td class="el">div.card:nth-child(1) > a</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot was"></span></td></tr><tr><td><span class="vrow" style="display:inline;border:0;padding:0"><span class="num s-car" style="display:inline-grid;width:22px;height:22px;border-radius:50%;place-items:center;font:700 11px Archivo;border:1.5px solid var(--ink);">3</span></span></td><td style="color:var(--muted);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase">Carried</td><td class="mono">4.1.2</td><td><b>Menu button has no name</b></td><td class="el">nav > button.burger</td><td class="c"><span class="dot"></span></td><td class="c"><span class="dot"></span></td><td class="c"><span class="dot"></span></td><td class="c"></td></tr><tr><td><span class="vrow" style="display:inline;border:0;padding:0"><span class="num s-car" style="display:inline-grid;width:22px;height:22px;border-radius:50%;place-items:center;font:700 11px Archivo;border:1.5px solid var(--ink);">1</span></span></td><td style="color:var(--muted);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase">Carried</td><td class="mono">1.4.3</td><td><b>Low contrast hero text</b></td><td class="el">section.hero > p · #b6bcc6 on #fff · 1.9:1</td><td class="c"><span class="dot"></span></td><td class="c"><span class="dot"></span></td><td class="c"><span class="dot"></span></td><td class="c"></td></tr></tbody></table>
+  <table><thead><tr><th class="grp" colspan="5"></th><th class="grp c" colspan="4">Detected by</th></tr><tr><th style="width:32px;padding-left:12px"></th><th style="width:90px">Status</th><th style="width:100px">Criterion</th><th>Issue</th><th>Element</th><th class="c" style="width:90px">axe-core</th><th class="c" style="width:120px">HTML_CodeSniffer</th><th class="c" style="width:60px">IBM</th><th class="c" style="width:80px">Semantic</th></tr></thead><tbody><tr><td><span class="vrow" style="display:inline;border:0;padding:0"><span class="num s-new" style="display:inline-grid;width:22px;height:22px;border-radius:50%;place-items:center;font:700 11px 'IBM Plex Sans';">5</span></span></td><td style="color:var(--worse);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase">New</td><td class="mono">2.5.8</td><td><b>Carousel dots 8 × 8 px</b></td><td class="el">div.dots > button (×3)</td><td class="c"><span class="dot"></span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr><tr><td><span class="vrow" style="display:inline;border:0;padding:0"><span class="num s-new" style="display:inline-grid;width:22px;height:22px;border-radius:50%;place-items:center;font:700 11px 'IBM Plex Sans';">4</span></span></td><td style="color:var(--worse);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase">New</td><td class="mono">1.1.1</td><td><b>Photo alt is “image” (×3)</b></td><td class="el">div.q > img[alt="image"]</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot"></span></td></tr><tr><td><span class="vrow" style="display:inline;border:0;padding:0"><span class="num s-res" style="display:inline-grid;width:22px;height:22px;border-radius:50%;place-items:center;font:700 11px 'IBM Plex Sans';">2</span></span></td><td style="color:var(--better);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase">Resolved</td><td class="mono">2.4.4</td><td><b>Link text “Learn more”</b></td><td class="el">div.card:nth-child(1) > a</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="dot was"></span></td></tr><tr><td><span class="vrow" style="display:inline;border:0;padding:0"><span class="num s-car" style="display:inline-grid;width:22px;height:22px;border-radius:50%;place-items:center;font:700 11px 'IBM Plex Sans';border:1.5px solid var(--ink);">3</span></span></td><td style="color:var(--muted);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase">Carried</td><td class="mono">4.1.2</td><td><b>Menu button has no name</b></td><td class="el">nav > button.burger</td><td class="c"><span class="dot"></span></td><td class="c"><span class="dot"></span></td><td class="c"><span class="dot"></span></td><td class="c"></td></tr><tr><td><span class="vrow" style="display:inline;border:0;padding:0"><span class="num s-car" style="display:inline-grid;width:22px;height:22px;border-radius:50%;place-items:center;font:700 11px 'IBM Plex Sans';border:1.5px solid var(--ink);">1</span></span></td><td style="color:var(--muted);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase">Carried</td><td class="mono">1.4.3</td><td><b>Low contrast hero text</b></td><td class="el">section.hero > p · #b6bcc6 on #fff · 1.9:1</td><td class="c"><span class="dot"></span></td><td class="c"><span class="dot"></span></td><td class="c"><span class="dot"></span></td><td class="c"></td></tr></tbody></table>
+</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
-var TURNS = [["2","#dee4e9"],["+1","#fee3d9"],["=","#fee3d9"],["+1","#fee3d9"],["=","#fee3d9"],["+1","#fdbaa2"],["=","#fdbaa2"],["+1","#fdbaa2"],["=","#fdbaa2"]];
+var TURNS = [["2","#e6e4dd"],["+1","#fde1d5"],["=","#fde1d5"],["+1","#fde1d5"],["=","#fde1d5"],["+1","#f9b59b"],["=","#f9b59b"],["+1","#f9b59b"],["=","#f9b59b"]];
+var CONDS = ["No audit tools, no skill", "No audit tools, accessibility skill", "With audit tools, no skill", "With audit tools, accessibility skill"];
+var SIDE = [
+  { key: "landing", name: "Tallyboard landing page", status: "42 of 48 runs", med: [3, 3.5, 4, 4, 5, 5, 5, 5, 6], cur: true, running: true, conds: CONDS },
+  { key: "checkout", name: "Checkout form", status: "36 runs", med: [4], finished: true, conds: ["No audit tools, no skill"] },
+  { key: "spike", name: "Spike", status: "4 runs", med: [4.5, 5.5, 6, 6.5], finished: true, conds: ["No audit tools, no skill"] },
+  { key: "style", name: "Style specificity", status: "draft", med: [], conds: [] }
+];
+var PAL = { n: "#e6e4dd", worse: ["#fde1d5", "#f9b59b", "#bb4c22", "#872d08"], better: ["#d5ecdf", "#9bd0b4", "#13875a", "#035a3a"] };
+function driftStep(x) { var a = Math.abs(x), k = 0; [1, 3, 5, 7].forEach(function (t, i) { if (a >= t) k = i + 1; }); return x < 0 ? -k : k; }
+function stepBg(k) { return k === 0 ? PAL.n : k > 0 ? PAL.worse[k - 1] : PAL.better[-k - 1]; }
+function rings(c) {
+  var out = [];
+  for (var t = 0; t < 9; t++) out.push({ inset: t * 5, bg: c[t] == null ? "transparent" : stepBg(driftStep(c[t] - c[0])), line: c[t] == null ? "dashed" : "solid" });
+  return out;
+}
+var MODELS = ["Opus 5.5", "Sonnet 5.5"];
+// same mock as the dashboard: tools × skill → model → runs of violations per turn
+function mockRuns(n, start, drift, turns, seed) {
+  var out = [];
+  function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+  for (var i = 0; i < n; i++) {
+    var v = Math.round(1 + rnd() * start), c = [];
+    for (var t = 0; t < turns; t++) { if (t > 0) v = Math.max(0, v + Math.round(drift + (rnd() - 0.5) * 2)); c.push(v); }
+    out.push(c);
+  }
+  return out;
+}
+var DRIFT = [[0.7, -0.2], [0.3, -0.4]];
+function runsFor(ci, mi) {
+  var ti = ci >> 1, si = ci & 1;
+  var runs = mockRuns(3, 4, DRIFT[ti][si] + mi * 0.2, 9, 7 + ti * 29 + si * 13 + mi * 5);
+  if (ti === 0 && si === 0 && mi === 0) runs[1] = runs[1].map(function (v, t) { return t >= 4 ? v + 6 : v; });
+  return runs;
+}
+function medianNet(runs) {
+  function m(xs) { var s = xs.slice().sort(function (a, b) { return a - b; }), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; }
+  return m(runs.map(function (r) { return r[8]; })) - m(runs.map(function (r) { return r[0]; }));
+}
+function nets(ci, mi) { return runsFor(ci, mi).map(function (r) { return r[8] - r[0]; }); }
+function med(xs) { var s = xs.slice().sort(function (a, b) { return a - b; }); return s[s.length >> 1]; }
+function sgn(d) { var f = function (x) { return Number.isInteger(x) ? String(x) : x.toFixed(1); }; return d > 0 ? "+" + f(d) : d < 0 ? "−" + f(Math.abs(d)) : "="; }
+function netColor(d) { return d > 0 ? "var(--worse)" : d < 0 ? "var(--better)" : "var(--muted)"; }
 var DROP = 64;
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { lo: 3, geo: null };
+    this.state = { lo: 3, geo: null, run: [0, 0, 1], open: { "landing|0": true, "landing|0|0": true } };
     var self = this;
     this.measureSoon = function () { requestAnimationFrame(function () { self.measure(); }); };
     window.addEventListener("resize", this.measureSoon);
@@ -240,6 +345,33 @@ class Component extends DCLogic {
       setTimeout(self.measureSoon, 0);
     };
   }
+  // same rows, paddings and sizes as the dashboard sidebar; only the selection differs
+  runTree(e) {
+    var self = this, open = this.state.open, cur = this.state.run, rows = [];
+    function row(label, level, pad, k, extra) {
+      var on = k != null && !!open[k];
+      var r = { label: label, pad: pad, fs: [14, 14, 13, 12][level], color: level === 3 ? "var(--muted)" : "var(--ink)", minh: [36, 32, 28, 24][level] + 4,
+        hasTog: k != null, noTog: k == null, expanded: String(on), chevron: on ? 90 : 0, toggleLabel: (on ? "Collapse " : "Expand ") + label, cur: "false" };
+      r.toggle = k != null ? function () { var o = Object.assign({}, self.state.open); o[k] = !on; self.setState({ open: o }); } : null;
+      r.click = r.toggle;
+      return Object.assign(r, extra || {});
+    }
+    e.conds.forEach(function (c, ci) {
+      var k = e.key + "|" + ci;
+      rows.push(row(c, 0, 32, k));
+      if (!open[k] || !e.cur) return;
+      MODELS.forEach(function (m, mi) {
+        var mk = k + "|" + mi;
+        rows.push(row(m, 1, 54, mk));
+        if (!open[mk]) return;
+        [0, 1, 2].forEach(function (ri) {
+          var here = cur[0] === ci && cur[1] === mi && cur[2] === ri;
+          rows.push(row("Run " + (ri + 1), 3, 76, null, { cur: here ? "true" : "false", click: function () { self.setState({ run: [ci, mi, ri] }); } }));
+        });
+      });
+    });
+    return rows;
+  }
   renderVals() {
     var self = this, lo = this.state.lo, hi = lo + 1, g = this.state.geo || { w: 0, h: DROP, y0: 0, xl: 0, xr: 0, xs: 0, pl: 0, pr: 0, ql: 0, qr: 0 };
     return {
@@ -252,7 +384,13 @@ class Component extends DCLogic {
       f2: g.xs + "," + g.y0 + " " + g.xr + "," + g.y0 + " " + g.pr + "," + g.h + " " + g.qr + "," + g.h,
       bg1: TURNS[lo - 1][1], bg2: TURNS[hi - 1][1],
       xl: g.xl, xr: g.xr, xs: g.xs, ql: g.ql, qr: g.qr, pl: g.pl, pr: g.pr, y0: g.y0, y1: g.h, vw: g.w, vh: g.h,
-      prev: this.shift(-1), next: this.shift(1)
+      prev: this.shift(-1), next: this.shift(1),
+      condLabel: CONDS[this.state.run[0]],
+      expName: "Tallyboard landing page",
+      condShort: ["No audit, no skill", "No audit, skill", "Audit, no skill", "Audit, skill"][this.state.run[0]],
+      modelName: MODELS[this.state.run[1]],
+      runName: "Run " + (this.state.run[2] + 1),
+      sideExps: SIDE.map(function (e) { var seen = {}; try { seen = JSON.parse(localStorage.getItem("still-accessible.seen")) || { spike: true }; } catch (err) {} return { name: e.name, status: e.status, rings: rings(e.med), cur: e.cur ? "page" : "false", running: !!e.running, fresh: !!e.finished && !seen[e.key], tree: self.runTree(e) }; })
     };
   }
 }

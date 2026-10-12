@@ -1,6 +1,6 @@
 # App design drafts (Claude Design canvas)
 
-Snapshot of the canvas **"Still accessible? App"**, last saved 2026-10-12 (canvas version 250):
+Snapshot of the canvas **"Still accessible? App"**, last saved 2026-10-12 (canvas version 278):
 https://claude.ai/artifact/S1FMJ8sqPtGBbcnajo6NBs (private)
 
 The `.dc.html` files are Claude Design artboards. They render only inside the
@@ -21,28 +21,31 @@ Colours: `../palette.css`.
 
 **Vocabulary.** Experiment → run → turn. "Iteration" is not used: it could mean a turn or a repeat.
 
+**Look ("Lab instrument", canvas v251+).** Warm paper `#f6f5f1`, sidebar `#efede7`, ink `#1b1d20`, muted `#5c5f63`, rules `#d8d5cc`. IBM Plex Serif 500 for headings and the brand ("Still accessible" + a muted "?", 22px), Plex Sans for body, Plex Mono 11px uppercase for labels and numbers. Buttons are 1px ink outlines with 4px corners; the current page's button gets a `#e6e4dd` fill. Thin connecting lines and the selection outline are `#b9b5aa`.
+
+**One sidebar everywhere.** The 300px sidebar is identical on the dashboard and the Turn view, same paddings and sizes; only the main column changes. Top to bottom: brand, New experiment, an EXPERIMENT label row, then each experiment (48px ring glyph, name, run count with a pulsing dot while running or a green **● Done** until first opened) followed by its **run tree**, then "Models and API keys" at the bottom.
+
+**Run tree: condition → model → run, three levels.** Conditions are flat (audit tools × skill): "No audit tools, no skill", "No audit tools, accessibility skill", "With audit tools, no skill", "With audit tools, accessibility skill". Each level has a chevron and steps down in row height and type size (rows 40/36/28 px, type 14/14/12); runs are grey. Runs are listed individually because a median hides outliers (the mock plants one in the baseline, Opus, Run 2).
+
 **Experiments screen**
-- Left column holds the experiment names and lines up row for row with the main panel. Under the name: the run count ("36 runs", "42 of 48 runs" with a pulsing dot while running). No cost.
-- A finished experiment shows a green **● Done** before the run count until it is first opened (stored per experiment; in the mock, browser storage).
-- Columns t1–t9, Net, Runs (n). The cell number is the change from the turn before (`+1`, `−1`, `=`); the colour is the drift since turn 1. Turn 1 shows the starting median. Medians use finished runs only.
-- **Drill-down, no experiment-level open state.** Rows, top to bottom:
-  `All runs` (grand median, answers "does it drift at all?") → `No audit tools` / `With audit tools` (open by default; each is the average over both skill settings, i.e. the main effect of tools) → `No skill` / `Accessibility skill` → model → `Run 1 of 3`… Each level has its own chevron, steps down slightly in row height and type size; runs are grey. Runs are shown individually because a median hides outliers.
-- "No audit tools › No skill" is the true baseline. "All runs" is not a baseline: interventions pull it toward flat.
-- An experiment with a single condition shows one line ("No audit tools, no skill") that opens straight into models.
-- Every label (experiment, group, skill, model, run) links to the Turn view, which always shows one run; clicking pre-fills its dropdowns (not wired in the mock).
-- The running experiment shows a progress bar and a "Now: run · model · condition · turn · phase" line. Drafts show the formula and "Start experiment", centred on the sidebar glyph.
+- The tree labels live in the sidebar and line up row for row with the cells in the main panel; the table has no label column. Columns t1–t9, Net, Runs (n).
+- The experiment's own row carries the median over all its runs (replaces the old "All runs" row). Single-condition experiments leave it empty so the same line isn't shown twice.
+- Cell number = change from the turn before (`+1`, `−1`, `=`); colour = drift since turn 1. Turn 1 shows the starting median. Medians use finished runs only.
+- Header: "Experiments" h1 (Plex Serif 34px) with the colour key on the same line, right-aligned: "Fewer ■■■■■■■■■ More violations".
+- The running experiment shows a progress bar under its rows and "42 / 48 runs · Now: run · model · condition · turn · phase". Drafts show the formula and "Start experiment". No cost anywhere.
 
 **Turn view** (`TurnA.dc.html`)
-- Header: "← Experiments", the brief name as h1, then three dropdowns (model, condition, run). Spacing 28px title → dropdowns, 64px → timeline.
-- **Timeline:** nine cells edge to edge, separated by 1px rule-grey borders, no gaps. Each cell reads `T3 (=)`: the turn and the change from the turn before, in the dashboard's drift colours. Bare ← → arrows step the window.
-- **Selection is a two-turn window** (like a D3 brush): one #b3bbc3 outline around both cells, with the seam between them in the same grey. Clicking a cell outside the window slides it there. Unselected cells and arrows sit at 75% opacity (the timeline recedes).
-- **Zoom funnel:** from the window's outer corners to the outer corners of the two pages, one seam line from the cell boundary to the page boundary, each half washed in its cell's colour at 55%. Corners are *measured* from the layout (`getBoundingClientRect`), not predicted: `innerWidth` includes the scrollbar and put every corner off. 64px drop. Everything is 1px #b3bbc3: cell outline, funnel, page borders.
-- **Pages:** the two renders sit edge to edge as one sheet, square corners, no top border (the funnel is the top), a soft shadow on the outer sides only (lifted page).
+- Same sidebar; the current experiment's tree opens to the run on screen, which gets a grey row. Clicking a run selects it (the mock changes only the title).
+- Main column: "← Experiments", then the title as the full path: `Tallyboard landing page · No audit, no skill · Opus 5.5 · Run 2` (Plex Serif 30px, separators `#b9b5aa`). 28px back link → title, 44px title → timeline.
+- **Timeline:** nine cells edge to edge, 1px rule borders, no gaps, each reading `T3 (=)` in the drift colours. Bare ← → arrows step the window.
+- **Selection is a two-turn window** (like a D3 brush): one `#b9b5aa` outline round both cells; the selected cells are taller (40px). Clicking outside the window slides it there. Unselected cells sit at 75% opacity.
+- **Zoom funnel:** from the window's outer corners to the outer corners of the two pages, one seam line from the cell boundary to the page boundary, each half washed in its cell's colour at 55%. Corners are *measured* from the layout (`getBoundingClientRect`), not predicted. 64px drop. **Still not right** (see Next time).
+- **Pages:** the two renders sit edge to edge as one sheet, square corners, no top border, soft shadow on the outer sides only.
 - Under each page: "TURN 3 PROMPT", a sum `3 + 2 − 1 = 4 violations` (+ red, − green, zeros grey), and the prompt.
-- **Violations table:** pin number, status, criterion, issue, element, then four engine columns under a "Detected by" label. A grey dot means that engine caught it, a hollow ring on resolved rows, blank when missed. Order: new (highest number first), then resolved, then carried.
-- Rejected along the way: titles above the pages, single connector lines, two separate funnels (they fan apart out of a 6px gap and strain at shallow angles), gradients in the funnel.
+- **Violations table:** pin number, status, criterion, issue, element, then four engine columns under "Detected by". A grey dot = that engine caught it, a hollow ring on resolved rows, blank when missed. Order: new (highest number first), then resolved, then carried.
+- Rejected along the way: titles above the pages, single connector lines, two separate funnels, gradients in the funnel, dropdowns under the title, dropdowns in the sidebar (replaced by the tree).
 
-**Colour.** Okabe–Ito vermilion / bluish green diverging scale on a cool blue-grey page. Both arms are lightness-matched in OKLCH and checked for colour-blind separation. Worse and better are text accents only. Earlier rejected: Gerstner pink/orange (hue jumps), indigo, ink, ochre, blue-only ramps, red/blue (blue read as a link and clashed with the warm page).
+**Colour.** Okabe–Ito vermilion / bluish green diverging scale (worse `#fde1d5 #f9b59b #bb4c22 #872d08`, better `#d5ecdf #9bd0b4 #13875a #035a3a`, steps at 1/3/5/7), neutral `#e6e4dd`. Both arms are lightness-matched in OKLCH and checked for colour-blind separation. Worse and better are text accents only. Earlier rejected: Gerstner pink/orange (hue jumps), indigo, ink, ochre, blue-only ramps, red/blue (blue read as a link and clashed with the warm page).
 
 **New experiment screen** (reworked in the second session)
 
@@ -76,9 +79,9 @@ The app is a general harness, not thesis-only: no RQ tags, no thesis-specific wo
 
 ## Next time
 
-1. Corners and fill: the Turn view went fully square; fields are still rounded and off-white. Probably make everything square.
-2. Restyle the Experiments screen to match the Turn view (thick ink borders and black buttons are the old look). Rename its board from "closed state".
-3. Turn view: wire the dashboard links to pre-fill model / condition / run; give the table a home for 1.4.10 reflow findings; decide whether a far-apart turn comparison is needed (the window only does neighbours).
+1. **The timeline → pages link.** The funnel doesn't do its job: the pages want a gap between them, and a funnel into two separated pages strains. Explore alternatives (Tufte-style: shared colour labels, small multiples, per-page locators, a split timeline).
+2. New experiment screen: give it the shared sidebar (run trees under each experiment) so all three screens match.
+3. Turn view: wire run selection to the timeline, pages and table; a home for 1.4.10 reflow findings; decide whether a far-apart turn comparison is needed (the window only does neighbours).
 4. Harness code: default effort to each model's lowest setting (currently `medium`), record thinking tokens per turn, make turns/repeats configurable.
 5. Run the spike.
 
