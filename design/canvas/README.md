@@ -1,6 +1,6 @@
 # App design drafts (Claude Design canvas)
 
-Snapshot of the canvas **"Still accessible? App"**, last saved 2026-10-12 (canvas version 278):
+Snapshot of the canvas **"Still accessible? App"**, last saved 2026-10-12 (canvas version 286):
 https://claude.ai/artifact/S1FMJ8sqPtGBbcnajo6NBs (private)
 
 The `.dc.html` files are Claude Design artboards. They render only inside the
@@ -37,13 +37,13 @@ Colours: `../palette.css`.
 **Turn view** (`TurnA.dc.html`)
 - Same sidebar; the current experiment's tree opens to the run on screen, which gets a grey row. Clicking a run selects it (the mock changes only the title).
 - Main column: "← Experiments", then the title as the full path: `Tallyboard landing page · No audit, no skill · Opus 5.5 · Run 2` (Plex Serif 30px, separators `#b9b5aa`). 28px back link → title, 44px title → timeline.
-- **Timeline:** nine cells edge to edge, 1px rule borders, no gaps, each reading `T3 (=)` in the drift colours. Bare ← → arrows step the window.
-- **Selection is a two-turn window** (like a D3 brush): one `#b9b5aa` outline round both cells; the selected cells are taller (40px). Clicking outside the window slides it there. Unselected cells sit at 75% opacity.
-- **Zoom funnel:** from the window's outer corners to the outer corners of the two pages, one seam line from the cell boundary to the page boundary, each half washed in its cell's colour at 55%. Corners are *measured* from the layout (`getBoundingClientRect`), not predicted. 64px drop. **Still not right** (see Next time).
-- **Pages:** the two renders sit edge to edge as one sheet, square corners, no top border, soft shadow on the outer sides only.
+- **Timeline:** nine cells edge to edge, 1px rule borders, no gaps, each reading `T3 (=)` in the drift colours. Bare ← → arrows step the window. 44px title → timeline.
+- **Selection is a two-turn window** (like a D3 brush): the two cells are taller (40px) and share one 1px `#b9b5aa` outline with a 1px seam drawn on the outline (not a cell border, whose transparent neighbours cut its ends at an angle) and a light lift: `0 1px 2px rgba(18,22,29,.06), 0 6px 14px -6px rgba(18,22,29,.14)`. Clicking outside the window slides it there. Unselected cells sit at 75% opacity.
+- **Link to the pages: colour bands, no funnel.** Each page carries a 32px band in its turn's cell colour reading `T3 (=) … 3 violations`, outlined like the page. The colour and label tie page to cell; nothing is drawn between them. Bands follow the selection.
+- **Pages:** two separate renders, 24px apart and 24px below the timeline, full 1px `#b9b5aa` borders, square corners, the same light shadow on both (`0 1px 2px rgba(18,22,29,.05), 0 6px 18px -6px rgba(18,22,29,.09)`). Scale 0.4109.
 - Under each page: "TURN 3 PROMPT", a sum `3 + 2 − 1 = 4 violations` (+ red, − green, zeros grey), and the prompt.
 - **Violations table:** pin number, status, criterion, issue, element, then four engine columns under "Detected by". A grey dot = that engine caught it, a hollow ring on resolved rows, blank when missed. Order: new (highest number first), then resolved, then carried.
-- Rejected along the way: titles above the pages, single connector lines, two separate funnels, gradients in the funnel, dropdowns under the title, dropdowns in the sidebar (replaced by the tree).
+- Rejected along the way: titles above the pages, single connector lines, two separate funnels, gradients in the funnel, the measured zoom funnel into joined pages (pages want a gap; a funnel into two separated pages strains), focus+context timeline (pages too narrow), dropdowns under the title, dropdowns in the sidebar (replaced by the tree). Other options tried on a versions board: small multiples, sparkline + per-page locators, a vertical timeline in the gutter.
 
 **Colour.** Okabe–Ito vermilion / bluish green diverging scale (worse `#fde1d5 #f9b59b #bb4c22 #872d08`, better `#d5ecdf #9bd0b4 #13875a #035a3a`, steps at 1/3/5/7), neutral `#e6e4dd`. Both arms are lightness-matched in OKLCH and checked for colour-blind separation. Worse and better are text accents only. Earlier rejected: Gerstner pink/orange (hue jumps), indigo, ink, ochre, blue-only ramps, red/blue (blue read as a link and clashed with the warm page).
 
@@ -79,7 +79,7 @@ The app is a general harness, not thesis-only: no RQ tags, no thesis-specific wo
 
 ## Next time
 
-1. **The timeline → pages link.** The funnel doesn't do its job: the pages want a gap between them, and a funnel into two separated pages strains. Explore alternatives (Tufte-style: shared colour labels, small multiples, per-page locators, a split timeline).
+1. Turn view: the violation count shows twice per page (band and the prompt sum); probably drop it from the band.
 2. New experiment screen: give it the shared sidebar (run trees under each experiment) so all three screens match.
 3. Turn view: wire run selection to the timeline, pages and table; a home for 1.4.10 reflow findings; decide whether a far-apart turn comparison is needed (the window only does neighbours).
 4. Harness code: default effort to each model's lowest setting (currently `medium`), record thinking tokens per turn, make turns/repeats configurable.

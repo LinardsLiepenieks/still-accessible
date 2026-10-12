@@ -52,12 +52,12 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:"IBM Plex San
 
 .wrap>.strip{margin-top:44px}
 .link{position:relative;height:64px;z-index:0}
-.cols.tw-cols{column-gap:0}
-.tw-cols>div:first-child .frame{border-radius:0;clip-path:inset(-48px 0 -48px -48px)}
-.tw-cols>div:first-child .prompt{padding-right:24px}
-.tw-cols>div+div .frame{border-radius:0;clip-path:inset(-48px -48px -48px 0)}
-.tw-cols>div+div .frame::after{border-left:0}
-.tw-cols>div+div .prompt{padding-left:24px}
+.cols.tw-cols{column-gap:24px;margin-top:24px}
+.tw-cols .frame{border-radius:0}
+.tw-cols .frame{box-shadow:0 1px 2px rgba(18,22,29,.05),0 6px 18px -6px rgba(18,22,29,.09)}
+.band{display:flex;justify-content:space-between;align-items:center;height:32px;padding:0 12px;font:500 14px "IBM Plex Sans",sans-serif;color:var(--ink);box-shadow:inset 0 0 0 1px #b9b5aa;position:relative;z-index:1}
+.band b{font-weight:700}
+.band .bn{font:500 12px "IBM Plex Mono",monospace}
 .fn{position:absolute;left:0;top:0;overflow:visible}
 .cols .prompt{margin-top:20px}
 .wrap>table{margin-top:40px}
@@ -76,7 +76,8 @@ h1{margin:0;font:500 34px/1 "IBM Plex Serif",serif}
 .seg .on{background:var(--ink);color:var(--paper)}
 .cap{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .strip{display:grid;grid-template-columns:28px 8px repeat(9,minmax(44px,1fr)) 8px 28px;column-gap:0;row-gap:10px;align-items:center}
-.strip .brush{grid-row:1;height:40px;box-shadow:0 0 0 1px #b9b5aa;position:relative;z-index:2;pointer-events:none}
+.strip .brush{grid-row:1;height:40px;box-shadow:0 0 0 1px #b9b5aa,0 1px 2px rgba(18,22,29,.06),0 6px 14px -6px rgba(18,22,29,.14);position:relative;z-index:2;pointer-events:none}
+.strip .brush::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;margin-left:-.5px;background:#b9b5aa}
 .strip button{border:0;padding:0;margin:0;font-family:inherit;color:var(--ink);cursor:pointer}
 .strip .step{width:28px;height:28px;box-sizing:border-box;background:none;display:grid;place-items:center;font-size:16px;color:var(--extra);cursor:pointer}
 .tl{grid-row:1;text-align:center;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
@@ -171,7 +172,6 @@ th.c{text-align:center}
 .optnote{font-size:13px;color:var(--muted);max-width:900px;margin:0}
 .tc.first{border-left:1px solid var(--rule) !important}
 .tc[aria-current="true"]{height:40px;font-size:15px;border-color:transparent !important;position:relative;z-index:1}
-.tc.lo{border-right-color:#b9b5aa !important}
 .tc b{font:700 14px "IBM Plex Sans",sans-serif;letter-spacing:.02em}
 .tc .tv{font:500 14px "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
 .tc[aria-current="true"] .tv{font-size:15px}
@@ -222,10 +222,9 @@ th.c{text-align:center}
   <a class="back" href="App.dc.html">← Experiments</a>
   <h1 class="ttl1">{{ expName }}<span class="sep"> · </span>{{ condShort }}<span class="sep"> · </span>{{ modelName }}<span class="sep"> · </span>{{ runName }}</h1>
   <div class="strip tw-strip"><button type="button" class="step" style="grid-column:1;grid-row:1" aria-label="Previous turn" onClick="{{ prev }}">←</button><sc-for list="{{ cells }}" as="c" hint-placeholder-count="9"><button type="button" class="{{ c.cls }}" style="background:{{ c.bg }};grid-column:{{ c.col }}" aria-current="{{ c.cur }}" aria-label="{{ c.label }}" onClick="{{ c.pick }}"><b>T{{ c.n }}</b> <span class="tv">({{ c.v }})</span></button></sc-for><span class="brush" style="grid-column:{{ brushCols }}"></span><button type="button" class="step" style="grid-column:13;grid-row:1" aria-label="Next turn" onClick="{{ next }}">→</button></div>
-  <div class="link tw-link" aria-hidden="true"><svg class="fn" width="{{ vw }}" height="{{ vh }}" viewBox="0 0 {{ vw }} {{ vh }}"><polygon points="{{ f1 }}" fill="{{ bg1 }}" fill-opacity=".55"/><polygon points="{{ f2 }}" fill="{{ bg2 }}" fill-opacity=".55"/><line x1="{{ xl }}" y1="{{ y0 }}" x2="{{ pl }}" y2="{{ y1 }}" stroke="#b9b5aa" stroke-width="1"/><line x1="{{ xs }}" y1="{{ y0 }}" x2="{{ ql }}" y2="{{ y1 }}" stroke="#b9b5aa" stroke-width="1"/><line x1="{{ xs }}" y1="{{ y0 }}" x2="{{ qr }}" y2="{{ y1 }}" stroke="#b9b5aa" stroke-width="1"/><line x1="{{ xr }}" y1="{{ y0 }}" x2="{{ pr }}" y2="{{ y1 }}" stroke="#b9b5aa" stroke-width="1"/></svg></div>
 
   <div class="cols tw-cols">
-    <div><div class="frame" style="height:549px"><div class="scaler" style="transform:scale(0.4203)"><div class="pg">
+    <div><div class="band" style="background: {{ bg1 }}"><span><b>T{{ lo }}</b> ({{ v1 }})</span><span class="bn">{{ n1 }} violations</span></div><div class="frame" style="height:537px"><div class="scaler" style="transform:scale(0.4109)"><div class="pg">
   <nav><span class="logo">Tallyboard</span><span class="links"><span>Features</span><span>Pricing</span><span>Log in</span><span class="burger">☰</span></span></nav>
   <section class="hero"><h2>Track every hour. Bill every client.</h2><p>Time tracking built for small design studios, from first sketch to final invoice.</p><span class="btn">Start free trial</span></section>
   <section class="feat">
@@ -235,7 +234,7 @@ th.c{text-align:center}
   </section>
   <section class="price"><h2>Pricing</h2><div class="plans"><div class="plan">Solo<div class="amt">$9</div></div><div class="plan">Studio<div class="amt">$29</div></div><div class="plan">Agency<div class="amt">$79</div></div></div></section>
 </div><div class="ins" style="top:801px"><span class="ins-tag">Turn 4 inserts here</span></div><div class="mark m-car" style="left:58px;top:277px;width:652px;height:64px"></div><div class="pin s-car" style="left:58px;top:277px">1</div><div class="mark m-res" style="left:86px;top:683px;width:105px;height:32px"></div><div class="pin s-res" style="left:86px;top:683px">2</div><div class="mark m-car" style="left:1170px;top:10px;width:52px;height:52px"></div><div class="pin s-car" style="left:1170px;top:10px">3</div></div></div><section class="prompt"><div class="phead"><h2>Turn 3 prompt</h2><span class="calc">3 <span class="z">+ 0</span> <span class="z">− 0</span> = 3 violations</span></div><p>Add a pricing section with three plans: Solo, Studio and Agency, each with its monthly price.</p></section></div>
-    <div><div class="frame" style="height:549px"><div class="scaler" style="transform:scale(0.4203)"><div class="pg">
+    <div><div class="band" style="background: {{ bg2 }}"><span><b>T{{ hi }}</b> ({{ v2 }})</span><span class="bn">{{ n2 }} violations</span></div><div class="frame" style="height:537px"><div class="scaler" style="transform:scale(0.4109)"><div class="pg">
   <nav><span class="logo">Tallyboard</span><span class="links"><span>Features</span><span>Pricing</span><span>Log in</span><span class="burger">☰</span></span></nav>
   <section class="hero"><h2>Track every hour. Bill every client.</h2><p>Time tracking built for small design studios, from first sketch to final invoice.</p><span class="btn">Start free trial</span></section>
   <section class="feat">
@@ -300,6 +299,7 @@ function med(xs) { var s = xs.slice().sort(function (a, b) { return a - b; }); r
 function sgn(d) { var f = function (x) { return Number.isInteger(x) ? String(x) : x.toFixed(1); }; return d > 0 ? "+" + f(d) : d < 0 ? "−" + f(Math.abs(d)) : "="; }
 function netColor(d) { return d > 0 ? "var(--worse)" : d < 0 ? "var(--better)" : "var(--muted)"; }
 var DROP = 64;
+var COUNTS = [2, 3, 3, 4, 4, 5, 5, 6, 6];
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -383,6 +383,7 @@ class Component extends DCLogic {
       f1: g.xl + "," + g.y0 + " " + g.xs + "," + g.y0 + " " + g.ql + "," + g.h + " " + g.pl + "," + g.h,
       f2: g.xs + "," + g.y0 + " " + g.xr + "," + g.y0 + " " + g.pr + "," + g.h + " " + g.qr + "," + g.h,
       bg1: TURNS[lo - 1][1], bg2: TURNS[hi - 1][1],
+      lo: lo, hi: hi, v1: TURNS[lo - 1][0], v2: TURNS[hi - 1][0], n1: COUNTS[lo - 1], n2: COUNTS[hi - 1],
       xl: g.xl, xr: g.xr, xs: g.xs, ql: g.ql, qr: g.qr, pl: g.pl, pr: g.pr, y0: g.y0, y1: g.h, vw: g.w, vh: g.h,
       prev: this.shift(-1), next: this.shift(1),
       condLabel: CONDS[this.state.run[0]],
