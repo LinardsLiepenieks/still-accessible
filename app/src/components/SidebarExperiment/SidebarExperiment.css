@@ -1,0 +1,10 @@
+.sbexp { display: flex; align-items: center; gap: 12px; padding: 16px 32px 8px; }
+.sbexp-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sbexp-name { font-weight: 700; font-size: 15px; line-height: 1.25; text-decoration: none; overflow-wrap: anywhere; }
+.sbexp-name[aria-current="page"] { text-decoration: underline; text-underline-offset: 3px; }
+.sbexp-status { display: flex; align-items: center; gap: 6px; font: 400 12px/16px var(--mono); color: var(--muted); }
+.sbexp-live { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); flex: none; animation: sbexp-pulse 1.6s ease-in-out infinite; }
+@keyframes sbexp-pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .sbexp-live { animation: none; } }
+.sbexp-fresh { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/16px var(--sans); color: var(--better); }
+.sbexp-fresh span { width: 8px; height: 8px; border-radius: 50%; background: var(--better); }

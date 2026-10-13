@@ -1,0 +1,2 @@
+.shell { display: flex; align-items: stretch; min-height: 100vh; }
+.shell-main { flex: 1; min-width: 0; padding: 40px 32px 64px; }

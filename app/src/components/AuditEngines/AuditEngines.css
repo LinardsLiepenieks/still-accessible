@@ -1,0 +1,13 @@
+.aud { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.aud-card { display: grid; grid-template-columns: 20px 40px minmax(0, 1fr); gap: 4px 14px; align-items: center; padding: 12px 14px; border: 1px solid var(--rule); background: #fff; }
+.aud-card[data-off] { background: transparent; border-style: dashed; }
+.aud-card[data-off] .aud-txt, .aud-card[data-off] .aud-ico { opacity: .45; }
+.aud-btn { width: 20px; height: 20px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.aud-btn:hover { color: var(--worse); }
+.aud-card[data-off] .aud-btn:hover { color: var(--better); }
+.aud-btn path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: square; }
+.aud-ico { width: 40px; height: 40px; display: grid; place-items: center; background: var(--side); }
+.aud-txt { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.aud-txt strong { font-weight: 600; }
+.aud-txt span { font-size: 12px; color: var(--muted); }
+fieldset:disabled .aud-btn { visibility: hidden; }

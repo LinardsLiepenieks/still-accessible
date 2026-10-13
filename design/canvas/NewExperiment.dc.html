@@ -57,10 +57,8 @@ a{color:inherit}a:hover{color:var(--worse)}
 .ghost-add{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;font:600 14px "IBM Plex Sans",sans-serif;color:var(--muted);background:transparent;border:0;cursor:pointer}
 .ghost-add:hover{color:var(--ink)}
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.item{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 6px 0 14px;border:1px solid var(--rule);background:#fff;font-size:14px;box-sizing:border-box}
+.item{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 14px;border:1px solid var(--rule);background:#fff;font-size:14px;box-sizing:border-box}
 .item .meta{font:400 12px "IBM Plex Mono",monospace;color:var(--muted)}
-.x{margin-left:auto;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--muted);cursor:pointer;flex:none}
-.x:hover{color:var(--worse)}
 .add{display:inline-flex;align-items:center;gap:8px;font:600 14px "IBM Plex Sans",sans-serif;color:var(--ink);background:transparent;border:1px dashed var(--ink);padding:0 16px;min-height:44px;cursor:pointer}
 .menu{display:flex;flex-direction:column;min-width:260px;background:#fff;border:1px solid var(--ink);box-shadow:4px 4px 0 var(--rule)}
 .menu button,.menu a,.menu label{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;font:500 14px "IBM Plex Sans",sans-serif;color:var(--ink);background:transparent;border:0;border-top:1px solid var(--rule);text-align:left;cursor:pointer;text-decoration:none}
@@ -141,6 +139,7 @@ form>.sec:first-child{border-top:0}
 .sec.no-rule{border-top:0}
 input[type=text].title-input{font:inherit;font-family:"IBM Plex Serif",serif;font-weight:500;font-size:38px;letter-spacing:0;line-height:1.05;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:0 0 4px;margin:0;width:100%;min-height:0;box-sizing:border-box}
 .title-input::placeholder{color:var(--muted);opacity:1}
+.back{display:inline-block;font-size:13px;color:var(--extra);text-decoration:none;margin:0 0 28px}
 input[type=text].title-input:focus-visible{outline:none;border-bottom:3px solid var(--worse);padding-bottom:3px}
 .field label{font-weight:600;font-size:13px}
 .hint{font-size:12px;color:var(--muted)}
@@ -190,9 +189,9 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 
   <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 40px 32px 64px; position: relative">
     <h1 class="sr">New experiment</h1>
+    <a class="back" href="App.dc.html">← Experiments</a>
     <div class="title-field">
-      <label for="nm" class="cap" style="color: var(--ink); font-weight: 700">Title</label>
-      <input id="nm" class="title-input" type="text" value="{{ name }}" onChange="{{ setName }}" placeholder="Untitled">
+      <input id="nm" class="title-input" type="text" aria-label="Title" value="{{ name }}" onChange="{{ setName }}" placeholder="Title">
     </div>
 
     <form style="display: flex; flex-direction: column">
@@ -255,10 +254,9 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
           <ul class="list">
             <sc-for list="{{ skills }}" as="s" hint-placeholder-count="1">
               <li class="item">
-                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.8 4.2 4.5.4-3.4 3 1 4.4L8 11.2l-3.9 2.3 1-4.4-3.4-3 4.5-.4z" fill="none" stroke="currentColor" stroke-width="1.2"></path></svg>
+                <button type="button" class="eng-btn" aria-label="{{ s.removeLabel }}" onClick="{{ s.remove }}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8"></path></svg></button>
                 <span style="font-weight: 600">{{ s.label }}</span>
                 <span class="meta">{{ s.meta }}</span>
-                <button type="button" class="x" aria-label="{{ s.removeLabel }}" onClick="{{ s.remove }}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.8"></path></svg></button>
               </li>
             </sc-for>
           </ul>

@@ -1,0 +1,29 @@
+/* Shared tokens and base styles, from the design canvas (design/canvas/). */
+:root {
+  --paper: #f6f5f1;
+  --side: #efede7;
+  --ink: #1b1d20;
+  --muted: #5c5f63;
+  --extra: #6b6e72;
+  --rule: #d8d5cc;
+  --field: #fdfcfa;
+  --neutral: #e6e4dd;
+  --sel: #b9b5aa;
+  --worse: #a83902;
+  --better: #11734b;
+  --hair: inset 0 0 0 1px var(--rule);
+  --serif: "IBM Plex Serif", Georgia, serif;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+a { color: inherit; }
+a:hover { color: var(--worse); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:where(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid var(--worse); outline-offset: 2px; }
+
+.mono { font-family: var(--mono); }
+.cap { font: 500 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

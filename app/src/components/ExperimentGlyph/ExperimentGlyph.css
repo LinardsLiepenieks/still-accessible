@@ -1,0 +1,2 @@
+.glyph { position: relative; display: block; flex: none; }
+.glyph-ring { position: absolute; border-style: solid; outline: .5px solid var(--ink); }

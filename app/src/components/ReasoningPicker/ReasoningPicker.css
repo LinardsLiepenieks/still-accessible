@@ -1,0 +1,8 @@
+.rseg { display: inline-flex; align-self: flex-start; justify-self: start; border: 1px solid var(--ink); }
+.rseg-o { position: relative; cursor: pointer; }
+.rseg-o span { display: flex; align-items: center; min-height: 40px; padding: 0 16px; font: 600 13px var(--sans); border-left: 1px solid var(--ink); }
+.rseg-o:first-child span { border-left: 0; }
+.rseg-o input:checked + span { background: var(--ink); color: var(--paper); }
+.rseg-o:hover input:not(:checked) + span { background: var(--side); }
+.rseg-o input:focus-visible + span { outline: 3px solid var(--worse); outline-offset: 2px; }
+fieldset:disabled .rseg-o { cursor: default; opacity: .7; }

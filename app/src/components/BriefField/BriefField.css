@@ -1,0 +1,15 @@
+.brief-wrap { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.brief-box { margin: 0 -14px; background: var(--field); border-radius: 6px; box-shadow: var(--hair); }
+.brief-box:focus-within { box-shadow: inset 0 0 0 1.5px var(--extra); }
+.brief-box.brief-flag { box-shadow: inset 0 0 0 2px var(--worse); }
+.brief-ta { display: block; width: 100%; background: transparent; border: 0; padding: 12px 14px; font-size: 14px; line-height: 1.6; color: #2a2c30; resize: none; field-sizing: content; min-height: 4.8em; }
+.brief-ta:focus-visible { outline: none; }
+.brief-cnt { align-self: flex-end; font: 400 12px var(--mono); color: var(--muted); }
+.brief-up { position: relative; font: 500 13px var(--sans); color: var(--extra); cursor: pointer; }
+.brief-up:hover { color: var(--ink); }
+.brief-up:focus-within { outline: 3px solid var(--worse); outline-offset: 2px; }
+.brief-file { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--extra); }
+.brief-x { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; background: transparent; color: var(--extra); cursor: pointer; }
+.brief-x:hover { color: var(--worse); }
+.brief-x path { fill: none; stroke: currentColor; stroke-width: 1.6; }
+.brief-warn { font-size: 12px; color: var(--worse); font-weight: 600; }

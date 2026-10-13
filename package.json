@@ -11,16 +11,32 @@
     "gen": "node --env-file-if-exists=.env src/generate.ts",
     "audit": "node src/audit.ts",
     "serve": "node src/serve.ts",
-    "typecheck": "tsc",
-    "test": "node --test"
+    "smoke": "node src/smoke.ts",
+    "typecheck": "tsc && tsc -p app",
+    "test": "node --test",
+    "dev": "vite --config app/vite.config.ts",
+    "build": "vite build --config app/vite.config.ts",
+    "start": "node src/server/main.ts",
+    "storybook": "storybook dev -p 6006 -c app/.storybook --no-open",
+    "build-storybook": "storybook build -c app/.storybook -o storybook-static"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.131.0",
     "@axe-core/playwright": "^4.13.0",
-    "playwright": "^1.63.0"
+    "openai": "^7.32.0",
+    "playwright": "^1.63.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-router": "^8.4.0"
   },
   "devDependencies": {
+    "@storybook/react-vite": "^10.6.2",
     "@types/node": "^26.6.4",
-    "typescript": "^7.0.2"
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "storybook": "^10.6.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4"
   }
 }

@@ -1,0 +1,7 @@
+.fsec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px 0; border-top: 1px solid var(--rule); }
+.fsec-head { display: flex; align-items: center; gap: 8px; min-height: 20px; }
+.fsec-head h2 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.fsec-dot { color: var(--extra); font-size: 13px; }
+.fsec-count { font: 400 11px var(--mono); color: var(--extra); }
+.fsec-action { font: 500 13px var(--sans); color: var(--extra); background: transparent; border: 0; padding: 0 2px; min-height: 32px; cursor: pointer; }
+.fsec-action:hover { color: var(--ink); }

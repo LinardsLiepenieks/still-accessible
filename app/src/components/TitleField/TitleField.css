@@ -1,0 +1,5 @@
+.tfield { display: flex; flex-direction: column; gap: 10px; margin: 0 0 16px; }
+.tfield-input { font: 500 38px/1.05 var(--serif); color: var(--ink); background: transparent; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: 0 0 4px; margin: 0; width: 100%; }
+.tfield-input::placeholder { color: var(--muted); opacity: 1; }
+.tfield-input:focus-visible { outline: none; border-bottom: 3px solid var(--worse); padding-bottom: 3px; }
+.tfield-input:disabled { border-bottom-color: var(--rule); }

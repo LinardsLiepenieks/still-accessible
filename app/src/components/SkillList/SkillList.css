@@ -1,0 +1,25 @@
+.skl { display: flex; flex-direction: column; gap: 8px; }
+.skl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.skl-item { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 14px; border: 1px solid var(--rule); background: #fff; font-size: 14px; }
+.skl-item strong { font-weight: 600; }
+.skl-meta { font-size: 12px; color: var(--muted); }
+.skl-x { flex: none; width: 20px; height: 20px; display: grid; place-items: center; padding: 0; background: transparent; border: 0; color: var(--muted); cursor: pointer; }
+.skl-x path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: square; }
+.skl-x:hover { color: var(--worse); }
+.skl-editor { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--ink); background: #fff; }
+.skl-field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 13px; }
+.skl-field input, .skl-field textarea { font-size: 14px; font-weight: 400; background: var(--field); border: 0; border-radius: 4px; box-shadow: var(--hair); padding: 9px 11px; }
+.skl-actions { display: flex; gap: 8px; }
+.skl-btn { font: 600 14px var(--sans); min-height: 40px; padding: 0 16px; border: 1px solid var(--ink); border-radius: 4px; background: transparent; cursor: pointer; }
+.skl-btn-solid { background: var(--ink); color: var(--paper); }
+.skl-btn:disabled { opacity: .5; cursor: not-allowed; }
+.skl-add-wrap { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.skl-add { display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--sans); background: transparent; border: 1px dashed var(--ink); padding: 0 16px; min-height: 44px; cursor: pointer; }
+.skl-menu { display: flex; flex-direction: column; min-width: 260px; background: #fff; border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--rule); }
+.skl-menu > button, .skl-menu > label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; font: 500 14px var(--sans); background: transparent; border: 0; border-top: 1px solid var(--rule); text-align: left; cursor: pointer; }
+.skl-menu > :first-child { border-top: 0; }
+.skl-menu > button:hover, .skl-menu > label:hover { background: var(--side); }
+.skl-menu > label:focus-within { outline: 3px solid var(--worse); outline-offset: -3px; }
+.skl-hint { margin-left: auto; font-size: 11px; color: var(--muted); }
+fieldset:disabled .skl-add-wrap { display: none; }
+fieldset:disabled .skl-x { visibility: hidden; }

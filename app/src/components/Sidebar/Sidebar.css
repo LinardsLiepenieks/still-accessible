@@ -1,0 +1,7 @@
+.sb { width: 300px; flex: none; display: flex; flex-direction: column; background: var(--side); border-right: 1px solid var(--rule); min-height: 100vh; }
+.sb-label { border-top: 1px solid var(--rule); padding: 10px 32px; color: var(--muted); }
+.sb-list { list-style: none; margin: 0; padding: 0; }
+.sb-list > li { border-top: 1px solid var(--rule); }
+.sb-gap { height: 14px; }
+.sb-lib { margin-top: auto; border-top: 1px solid var(--rule); padding: 24px 32px; font-size: 14px; }
+.sb-lib a[aria-current="page"] { font-weight: 600; }
