@@ -5,6 +5,7 @@
 // container that scrolls or clips on its own don't make the page scroll.
 
 import type { Finding } from "../../shared/types.ts";
+import { installElementPath } from "./element.ts";
 import type { Rendered } from "./render.ts";
 
 export const REFLOW_VIEWPORT = { width: 320, height: 256 };
@@ -16,20 +17,13 @@ interface Offender {
 }
 
 export async function reflowFindings({ page }: Rendered): Promise<Finding[]> {
+  await installElementPath(page);
   const result = await page.evaluate((): { scrollWidth: number; width: number; offenders: Offender[] } => {
     const width = document.documentElement.clientWidth;
     const scrollWidth = document.documentElement.scrollWidth;
     if (scrollWidth <= width + 1) return { scrollWidth, width, offenders: [] };
 
-    const selectorOf = (el: Element): string => {
-      if (el.id && document.querySelectorAll(`#${CSS.escape(el.id)}`).length === 1) return `#${CSS.escape(el.id)}`;
-      const parent = el.parentElement;
-      const tag = el.tagName.toLowerCase();
-      if (!parent || tag === "html" || tag === "body") return tag;
-      const same = [...parent.children].filter((c) => c.tagName === el.tagName);
-      const nth = same.length > 1 ? `:nth-of-type(${same.indexOf(el) + 1})` : "";
-      return `${selectorOf(parent)} > ${tag}${nth}`;
-    };
+    const selectorOf = (el: Element) => (window as unknown as { __saPath: (n: Node) => string }).__saPath(el);
     const sticksOut = (el: Element) => {
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0 && r.right > width + 1;
@@ -48,7 +42,7 @@ export async function reflowFindings({ page }: Rendered): Promise<Finding[]> {
       if (el.parentElement && el.parentElement !== document.body && sticksOut(el.parentElement)) continue;
       offenders.push({ selector: selectorOf(el), html: el.outerHTML.slice(0, 300), right: Math.round(el.getBoundingClientRect().right) });
     }
-    if (offenders.length === 0) offenders.push({ selector: "body", html: "<body>", right: scrollWidth });
+    if (offenders.length === 0) offenders.push({ selector: "html > body", html: "<body>", right: scrollWidth });
     return { scrollWidth, width, offenders };
   });
 
@@ -58,6 +52,7 @@ export async function reflowFindings({ page }: Rendered): Promise<Finding[]> {
     criterion: "1.4.10",
     kind: "violation",
     element: o.selector,
+    engineRef: o.selector,
     html: o.html,
     message: `At ${result.width}px wide the page scrolls sideways to ${result.scrollWidth}px; this element reaches ${o.right}px.`,
     impact: null,

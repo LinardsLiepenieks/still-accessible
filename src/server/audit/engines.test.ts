@@ -46,7 +46,7 @@ test("reflow at 320px flags the element that makes the page scroll sideways, and
   const wide = await ENGINES.semantic.run!(browser, page(`<h1>Hi</h1><div class="row" style="width:900px">wide</div><div style="overflow-x:auto"><table style="width:900px"><tr><td>ok to scroll in a box</td></tr></table></div>`));
   assert.deepEqual(
     wide.findings.map((f) => [f.criterion, f.element]),
-    [["1.4.10", "body > main > div:nth-of-type(1)"]],
+    [["1.4.10", "html > body > main > div:nth-of-type(1)"]],
   );
   const fits = await ENGINES.semantic.run!(browser, page(`<h1>Hi</h1><p style="max-width:100%">fits</p>`));
   assert.deepEqual(fits.findings, []);

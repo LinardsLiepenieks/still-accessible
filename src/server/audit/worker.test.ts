@@ -17,6 +17,7 @@ const finding = (criterion: string | null, element: string, over: Partial<Findin
   criterion,
   kind: criterion ? "violation" : "best-practice",
   element,
+  engineRef: element,
   html: "<x>",
   message: "m",
   impact: null,

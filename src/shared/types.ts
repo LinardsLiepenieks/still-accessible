@@ -233,18 +233,20 @@ export interface RunRecord {
 
 /**
  * One finding, normalised across engines to a WCAG success criterion plus the
- * element it's on. Only "violation" findings with a criterion are counted;
- * "review" (the engine couldn't decide) and "best-practice" (no criterion) are
- * kept for reading.
+ * element it's on. Only "violation" findings are counted. Kept for reading:
+ * "review" (the engine couldn't decide), "best-practice" (no criterion), and
+ * "out-of-scope" (a failure on a criterion outside WCAG 2.2 A/AA).
  */
 export interface Finding {
   engine: EngineId;
   rule: string;
   /** "1.4.3"; null for rules not mapped to a success criterion. */
   criterion: string | null;
-  kind: "violation" | "review" | "best-practice";
-  /** CSS selector of the element. */
+  kind: "violation" | "review" | "best-practice" | "out-of-scope";
+  /** The element, named the same way for every engine (src/server/audit/element.ts), so engines' findings on it match. */
   element: string;
+  /** The engine's own reference to it: axe's selector, IBM's XPath. */
+  engineRef: string;
   /** The element's markup, shortened. */
   html: string;
   message: string;
@@ -270,6 +272,8 @@ export interface EngineAudit {
   externalRequests: string[];
   pageErrors: string[];
   findings: Finding[];
+  /** HTML_CodeSniffer's "check this manually" notices, counted but not stored. */
+  notices?: number;
   auditedAt: string;
   ms: number;
 }

@@ -28,7 +28,7 @@ export interface Engine {
 /** The harness's own rule-based checks. Bump the version when a check changes. */
 const semanticEngine: Engine = {
   id: "semantic",
-  version: "1",
+  version: "2",
   config: { checks: ["reflow-320"] },
   viewport: REFLOW_VIEWPORT,
   run: (browser, html) =>

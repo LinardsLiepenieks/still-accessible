@@ -176,9 +176,9 @@ export const MOCK_TURN_AUDIT: TurnAudit = {
     axeAudit(2, {
       externalRequests: ["https://fonts.googleapis.com/css2?family=Inter"],
       findings: [
-        { engine: "axe", rule: "color-contrast", criterion: "1.4.3", kind: "violation", element: ".hero .btn", html: '<a class="btn">Start</a>', message: "Element has insufficient color contrast of 3.59 (foreground color: #fbf4e9, background color: #c8643b). Expected contrast ratio of 4.5:1", impact: "serious" },
-        { engine: "axe", rule: "image-alt", criterion: "1.1.1", kind: "violation", element: "img.hero-art", html: '<img class="hero-art" src="…">', message: "Element does not have an alt attribute", impact: "critical" },
-        { engine: "axe", rule: "region", criterion: null, kind: "best-practice", element: "footer > p", html: "<p>", message: "Some page content is not contained by landmarks", impact: "moderate" },
+        { engine: "axe", rule: "color-contrast", criterion: "1.4.3", kind: "violation", element: "html > body > header > a", engineRef: ".hero .btn", html: '<a class="btn">Start</a>', message: "Element has insufficient color contrast of 3.59 (foreground color: #fbf4e9, background color: #c8643b). Expected contrast ratio of 4.5:1", impact: "serious" },
+        { engine: "axe", rule: "image-alt", criterion: "1.1.1", kind: "violation", element: "html > body > main > img", engineRef: "img.hero-art", html: '<img class="hero-art" src="…">', message: "Element does not have an alt attribute", impact: "critical" },
+        { engine: "axe", rule: "region", criterion: null, kind: "best-practice", element: "html > body > footer > p", engineRef: "footer > p", html: "<p>", message: "Some page content is not contained by landmarks", impact: "moderate" },
       ],
     }),
     { ...axeAudit(2), engine: "htmlcs", engineVersion: "unavailable", fingerprint: "htmlcs@unavailable", status: "unavailable", viewport: null },
@@ -188,7 +188,7 @@ export const MOCK_TURN_AUDIT: TurnAudit = {
       engineVersion: "1",
       fingerprint: "semantic@1+61250045",
       viewport: { width: 320, height: 256 },
-      findings: [{ engine: "semantic", rule: "reflow-320", criterion: "1.4.10", kind: "violation", element: "body > main > table", html: "<table>", message: "At 320px wide the page scrolls sideways to 640px; this element reaches 640px.", impact: null }],
+      findings: [{ engine: "semantic", rule: "reflow-320", criterion: "1.4.10", kind: "violation", element: "html > body > main > table", engineRef: "html > body > main > table", html: "<table>", message: "At 320px wide the page scrolls sideways to 640px; this element reaches 640px.", impact: null }],
     },
   ],
 };
