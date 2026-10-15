@@ -23,6 +23,7 @@ npm run dev                      # the app with the runner and audit queue, http
 npm run build && npm start       # the same, built, http://127.0.0.1:4310
 npm test                         # unit tests, plus the audit engines in real Chromium
 npm run control1                 # semantic checks against WCAG's examples → fixtures/control-1/REPORT.md
+npm run control3                 # identity matcher against scripted edits → fixtures/control-3/REPORT.md
 ```
 
 Create an experiment (brief, follow-ups, models, skills, engines), run it, and read each run turn by turn. Every saved page is audited in the background.
