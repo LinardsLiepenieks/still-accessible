@@ -27,10 +27,13 @@ export function RunPage() {
     [id, runId],
   );
   const [exp, run] = data ?? [null, null];
-  // Polled until every page has its audits and the run has finished.
+  // Polled until every page has its audits and its comparison with the turn before, and the run has finished.
   const { data: audits } = usePolling(
     () => api.runAudit(id, runId),
-    (as) => as.length === 0 || as.some((a) => a.cell === null && a.engines.length === 0 && run?.turns[a.turn - 1]?.file) || run?.status === "running",
+    (as) =>
+      as.length === 0 ||
+      as.some((a) => (a.cell === null && a.engines.length === 0 && run?.turns[a.turn - 1]?.file) || (a.turn > 1 && typeof a.cell === "number" && a.identity === null)) ||
+      run?.status === "running",
     [id, runId, run?.turns.length],
   );
   const values = (audits ?? []).map((a) => a.cell);
