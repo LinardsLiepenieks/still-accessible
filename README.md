@@ -33,10 +33,10 @@ Create an experiment (brief, follow-ups, models, skills, engines), run it, and r
 |---|---|
 | `briefs/` | Hand-authored design briefs, one per file |
 | `followups/` | Scripted follow-up requests, identical for every model and condition |
-| `.still-accessible/experiments/<id>/` | `experiment.json`, brief and skills, and per run `run.json`, `transcript.json`, `turn-N.html` and `audit/<engine>@<version>+<config>/turn-N.json` |
+| `.still-accessible/experiments/<id>/` | `experiment.json`, brief and skills, and per run `run.json`, `transcript.json`, `turn-N.html` `audit/<engine>@<version>+<config>/turn-N.json`, page snapshots in `dom/` and turn-to-turn comparisons in `identity/` |
 | `src/server/runner/` | Queued experiments → runs → turns |
 | `src/server/models/` | Model providers (Anthropic, OpenAI, Claude Code) |
-| `src/server/audit/` | Playwright render, audit engines, the audit queue |
+| `src/server/audit/` | Playwright render, audit engines, the audit queue, violation identity across turns |
 | `app/` | The React UI |
 
 ## Method notes
