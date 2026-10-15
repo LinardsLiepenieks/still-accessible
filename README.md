@@ -13,18 +13,18 @@ Node 24+.
 ```sh
 npm install
 npx playwright install chromium
-cp .env.example .env   # add ANTHROPIC_API_KEY
+cp .env.example .env   # API keys, or set them on the Models page
 ```
 
 ## Use
 
 ```sh
-npm run gen -- --brief briefs/01-landing.md --turns 4   # generate turns → runs/<run>/<brief>/turn-N.html
-npm run audit                                          # render + audit every unaudited turn
-npm run serve                                          # gallery at http://localhost:4173
+npm run dev                      # the app with the runner and audit queue, http://127.0.0.1:5173
+npm run build && npm start       # the same, built, http://127.0.0.1:4310
+npm test                         # unit tests, plus the audit engines in real Chromium
 ```
 
-`gen` options: `--model` (default `claude-opus-5-5`), `--effort` (default `medium`), `--followups`, `--run`.
+Create an experiment (brief, follow-ups, models, skills, engines), run it, and read each run turn by turn. Every saved page is audited in the background.
 
 ## Layout
 
@@ -32,14 +32,16 @@ npm run serve                                          # gallery at http://local
 |---|---|
 | `briefs/` | Hand-authored design briefs, one per file |
 | `followups/` | Scripted follow-up requests, identical for every model and condition |
-| `runs/<run>/<brief>/` | `turn-N.html`, `turn-N.audit.json`, `meta.json` (model, prompts, usage), `transcript.json` |
-| `src/generate.ts` | Multi-turn generation |
-| `src/audit.ts` | Playwright render + audit engines |
-| `src/serve.ts` | Static server for the gallery |
-| `gallery/` | Violations by turn, preview, per-turn list |
+| `.still-accessible/experiments/<id>/` | `experiment.json`, brief and skills, and per run `run.json`, `transcript.json`, `turn-N.html` and `audit/<engine>@<version>+<config>/turn-N.json` |
+| `src/server/runner/` | Queued experiments → runs → turns |
+| `src/server/models/` | Model providers (Anthropic, OpenAI, Claude Code) |
+| `src/server/audit/` | Playwright render, audit engines, the audit queue |
+| `app/` | The React UI |
 
 ## Method notes
 
 - Pages must be single self-contained HTML files. During audit, external requests are blocked and recorded. `placehold.co` images are served locally at their requested size.
-- axe-core runs with `target-size` (WCAG 2.2 SC 2.5.8) **enabled**. axe ships that rule off by default.
+- axe-core runs at 1280px with `target-size` (WCAG 2.2 SC 2.5.8) **enabled**. axe ships that rule off by default.
+- 1.4.10 Reflow is checked at 320px: the page must not scroll sideways.
+- Findings are normalised to success criterion + element. A turn's count is the number of distinct pairs across engines; best-practice rules (no criterion) and "needs review" results are kept but not counted.
 - Refusal fallbacks are deliberately off, because a fallback would swap the model under test.

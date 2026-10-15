@@ -8,9 +8,6 @@
     "node": ">=24"
   },
   "scripts": {
-    "gen": "node --env-file-if-exists=.env src/generate.ts",
-    "audit": "node src/audit.ts",
-    "serve": "node src/serve.ts",
     "smoke": "node src/smoke.ts",
     "typecheck": "tsc && tsc -p app",
     "test": "node --test",

@@ -27,8 +27,6 @@ A local web app: a Node server on 127.0.0.1 does the work (files, Playwright, mo
 - **API keys** live in `.env` under the standard names (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`). Never send a key to the browser; only a masked hint.
 - `npm run typecheck` checks both sides. `npm test` runs `node --test`.
 
-The old spike tools (`src/generate.ts`, `src/audit.ts`, `src/serve.ts`, `gallery/`) stay until the runner replaces them.
-
 ### UI components: one folder each, always in Storybook
 
 Every UI component lives in its own folder, never inline in a page:
@@ -47,6 +45,8 @@ app/src/components/Sidebar/
 
 ## Status
 
+2026-10-15 (audit, slice 1): `src/server/audit/` renders each saved page in real Chromium (`render.ts`: loaded from memory, placehold.co drawn locally, every other outside request blocked and recorded, page script errors recorded) and runs the engines the experiment selected. axe-core (`axe.ts`) at 1280px with target-size on; the harness's own checks (`semantic`, so far only `reflow.ts`: 1.4.10 at 320px). Findings are normalised to `{criterion, element, engine, rule, kind}`; a turn's count is distinct criterion × element violations across engines (best practice and "needs review" kept, not counted). The audit queue (`worker.ts`) runs in the runner's process: woken after each turn and on start-up, it audits pages missing a current audit, two at a time, and writes `runs/<run>/audit/<engine>@<version>+<config hash>/turn-N.json`; a new version or config (including the normaliser's version) audits again into a new folder, old results stay. A failed audit is saved as an error; engines the harness doesn't have yet (HTML_CodeSniffer, IBM) are saved as unavailable. Each run summary carries `audit` cells, which the dashboard and Turn view colour by drift (turn 1 = count, then change from the turn before; groups = median of finished runs; Net). `GET …/runs/:runId/audit` serves a run's audits; the Turn view lists each turn's violations (`FindingList`). The spike tools (generate, audit, serve, gallery) are gone.
+
 2026-10-14 (dashboard runs): the Experiments screen lists each started experiment's runs as in the design, condition → model → run (`ExperimentRuns`), each row lined up with its turn cells (t1–t9, wider if an experiment has more turns). Until the audit, a cell is a neutral patch for a turn that exists, dashed for one still to come, blank past a run's end; a run's cells link to that turn in the Turn view. A running experiment shows a progress bar and what is generating now. `ExperimentSummary.runs` carries the runs. There is no separate runs page: the dashboard is the way into runs. Open branches are shared by the dashboard and the sidebar tree (`lib/branches.ts`, sessionStorage), and the Turn view's back link returns to the page you came from.
 
 2026-10-14 (Turn view): `/experiments/:id/runs/:runId` is the canvas Turn view: sidebar run tree (`RunTree`, condition → model → run, opened to the current run), title path, turn timeline (`TurnTimeline`, two-turn window, `?turn=N` in the URL), two turns side by side (`TurnColumn`: band, the page laid out at 1280px and scaled to the column, prompt, reply parts), and "How this run was produced" (`RunMeta`). Bands and cells are neutral until the audit gives them colours and counts; both components already take them as props.
@@ -61,8 +61,8 @@ app/src/components/Sidebar/
 
 2026-10-05:
 
-Built for the spike: generation (Anthropic only), axe-core audit, and the gallery. Not built yet: HTML_CodeSniffer and IBM Equal Access engines, normalisation to criterion + element, semantic rules with fixture tests (Control 1), the 320px reflow viewport, violation identity tracking, other model providers, and the style and condition arms.
+Built for the spike: generation (Anthropic only), axe-core audit, and the gallery.
 
 ## Design
 
-App UI design lives on a Claude Design canvas ("Still accessible? App"). The palette is in `design/palette.css`: vermilion / bluish green diverging on cool blue-grey, colour = drift since turn 1. Use these tokens for the gallery and for thesis charts so both read the same. Screen drafts, decisions so far and the next design steps: `design/canvas/README.md`.
+App UI design lives on a Claude Design canvas ("Still accessible? App"). The palette is in `design/palette.css`: vermilion / bluish green diverging on cool blue-grey, colour = drift since turn 1. Use these tokens for the app and for thesis charts so both read the same. Screen drafts, decisions so far and the next design steps: `design/canvas/README.md`.
