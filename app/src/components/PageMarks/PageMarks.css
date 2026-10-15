@@ -5,7 +5,7 @@
 .pmarks-mark[data-kind="carried"], .pmarks-mark[data-kind="plain"] { border-color: rgba(27, 29, 32, .55); }
 .pmarks-mark[data-kind="fixed-next"] { border: 2px dashed var(--better); }
 .pmarks-mark[data-kind="removed-next"] { border: 2px dashed var(--extra); }
-.pmarks-pin { position: absolute; left: -9px; top: -9px; min-width: 18px; height: 18px; padding: 0 3px; box-sizing: border-box; border-radius: 9px; display: grid; place-items: center; font: 700 10px/1 var(--sans); background: #fff; color: var(--ink); border: 1.5px solid var(--ink); box-shadow: 0 0 0 2px #fff; }
+.pmarks-pin { position: absolute; min-width: 18px; height: 18px; padding: 0 3px; box-sizing: border-box; border-radius: 9px; display: grid; place-items: center; font: 700 10px/1 var(--sans); background: #fff; color: var(--ink); border: 1.5px solid var(--ink); box-shadow: 0 0 0 2px #fff; }
 .pmarks-mark[data-kind="new"] .pmarks-pin, .pmarks-tipn[data-kind="new"] { background: var(--worse); border-color: var(--worse); color: #fff; }
 .pmarks-mark[data-kind="regression"] .pmarks-pin, .pmarks-tipn[data-kind="regression"] { background: #872d08; border-color: #872d08; color: #fff; }
 .pmarks-mark[data-kind="fixed-next"] .pmarks-pin, .pmarks-tipn[data-kind="fixed-next"] { background: var(--better); border-color: var(--better); color: #fff; }

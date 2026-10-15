@@ -15,6 +15,9 @@ export interface Mark {
   href: string;
 }
 
+/** How far a pin hangs out from its mark's corner, in screen pixels (half its 18px size). */
+const PIN_OFFSET = -9;
+
 export const MARK_NAMES: Record<MarkKind, string> = {
   new: "new",
   regression: "new on an existing element",
@@ -59,7 +62,8 @@ export function PageMarks({ marks, scale }: { marks: Mark[]; scale: number }) {
           onMouseLeave={() => setTip(null)}
           onBlur={() => setTip(null)}
         >
-          <span className="pmarks-pin" aria-hidden="true">
+          {/* The pin hangs off the top-left corner, except where that would leave the frame: at the page's top or left edge it tucks inside. */}
+          <span className="pmarks-pin" aria-hidden="true" style={{ left: Math.max(PIN_OFFSET, -m.box.x * scale), top: Math.max(PIN_OFFSET, -m.box.y * scale) }}>
             {m.n}
           </span>
         </a>
