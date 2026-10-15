@@ -25,7 +25,7 @@ const ENGINES: { id: EngineId; name: string; hint: string; icon: ReactNode }[] =
   {
     id: "semantic",
     name: "Semantic checks",
-    hint: "Rule-based · 1.1.1 alt text · 1.3.1 placeholder-as-label · 2.4.4 link text · 4.1.2 names",
+    hint: "Rule-based · 1.4.10 reflow at 320px · next: 1.1.1 alt text · 1.3.1 placeholder-as-label · 2.4.4 link text · 4.1.2 names",
     icon: <text x="11" y="15.5" textAnchor="middle" fontFamily="IBM Plex Sans, sans-serif" fontSize="12" fontWeight="700" fill="currentColor">Aa</text>,
   },
 ];

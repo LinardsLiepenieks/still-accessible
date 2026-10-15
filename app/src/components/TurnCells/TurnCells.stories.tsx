@@ -11,7 +11,7 @@ const meta: Meta<typeof TurnCells> = {
 export default meta;
 type Story = StoryObj<typeof TurnCells>;
 
-/** Every turn made, each a link; the last two columns are past the run's end. */
+/** Audited: 4, then +2, then −3, coloured by drift since turn 1; each a link. The last two columns are past the run's end. */
 export const Done: Story = { args: { runs: [MOCK_RUNS[0]], turnHref: (t) => `?turn=${t}`, runLabel: "Run 1" } };
 /** One turn made, the rest still to come. */
 export const Running: Story = { args: { runs: [MOCK_RUNS[1]] } };
@@ -19,3 +19,7 @@ export const Running: Story = { args: { runs: [MOCK_RUNS[1]] } };
 export const Failed: Story = { args: { runs: [MOCK_RUNS[3]] } };
 /** A group: made where any run made the turn. */
 export const Group: Story = { args: { runs: MOCK_RUNS } };
+/** Made but not audited yet. */
+export const NotAudited: Story = { args: { runs: [{ ...MOCK_RUNS[0], audit: undefined }] } };
+/** An audit that failed on turn 2. */
+export const AuditError: Story = { args: { runs: [{ ...MOCK_RUNS[0], audit: [4, "error", 3] }] } };

@@ -4,7 +4,7 @@
 .tcol-band b { font-weight: 700; }
 .tcol-note { font-size: 12px; color: var(--muted); }
 .tcol-nopage { margin: 0; padding: 24px 12px; font-size: 14px; color: var(--muted); border: 1px solid var(--sel); border-top: 0; }
-.tcol-prompt, .tcol-reply { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
+.tcol-findings, .tcol-prompt, .tcol-reply { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
 .tcol h3 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .tcol-prompt p { margin: 0; font-size: 15px; line-height: 1.5; color: #2a2c30; }
 .tcol-meta { font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }

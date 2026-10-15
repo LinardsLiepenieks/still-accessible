@@ -1,6 +1,6 @@
 // Mock data for stories only. Never imported by pages.
 
-import type { ExperimentSummary, ProviderInfo, RunRecord, RunSummary } from "../../../src/shared/types.ts";
+import type { EngineAudit, ExperimentSummary, ProviderInfo, RunRecord, RunSummary, TurnAudit } from "../../../src/shared/types.ts";
 
 const t = "2026-10-13T09:00:00.000Z";
 
@@ -19,7 +19,7 @@ const run = (over: Partial<RunSummary>): RunSummary => ({
 });
 
 export const MOCK_RUNS: RunSummary[] = [
-  run({}),
+  run({ audit: [4, 6, 3] }),
   run({ id: "claude-code-sonnet-5-5__baseline__r1", model: "claude-code-sonnet-5-5", order: 2, status: "running", turnsDone: 1, ended: null }),
   run({ id: "claude-code-haiku-5-5__minimal__r1", condition: "minimal", order: 3, status: "done", turnsDone: 1, ended: "no_html" }),
   run({ id: "claude-code-sonnet-5-5__minimal__r1", model: "claude-code-sonnet-5-5", condition: "minimal", order: 4, status: "failed", turnsDone: 0, ended: "error", error: "Usage limit reached." }),
@@ -29,7 +29,9 @@ export const MOCK_RUNS: RunSummary[] = [
 /** A finished nine-turn experiment: two models × baseline + one skill × 2 repeats; one run stopped early, one failed. */
 const DONE_RUNS: RunSummary[] = ["baseline", "minimal"].flatMap((condition) =>
   ["claude-opus-5-5", "claude-sonnet-5-5"].flatMap((model) =>
-    [1, 2].map((repeat) => run({ id: `${model}__${condition}__r${repeat}`, model, condition, repeat, turnsDone: 9, turnsTotal: 9 })),
+    [1, 2].map((repeat) =>
+      run({ id: `${model}__${condition}__r${repeat}`, model, condition, repeat, turnsDone: 9, turnsTotal: 9, audit: Array.from({ length: 9 }, (_, t) => Math.max(0, 3 + (condition === "baseline" ? t : -t >> 1) + repeat)) }),
+    ),
   ),
 ).map((r, i) => ({ ...r, order: i + 1, ...(i === 5 ? { turnsDone: 6, ended: "no_html" as const } : i === 6 ? { status: "failed" as const, turnsDone: 4, ended: "error" as const, error: "Usage limit reached." } : {}) }));
 
@@ -143,6 +145,50 @@ export const MOCK_RUN: RunRecord = {
       startedAt: t,
       ms: 9100,
       historyLength: 6,
+    },
+  ],
+};
+
+const axeAudit = (turn: number, over: Partial<EngineAudit> = {}): EngineAudit => ({
+  schema: 1,
+  engine: "axe",
+  engineVersion: "4.13.0",
+  fingerprint: "axe@4.13.0+ee257779",
+  config: {},
+  turn,
+  file: `turn-${turn}.html`,
+  pageSha256: "",
+  status: "ok",
+  error: null,
+  viewport: { width: 1280, height: 800 },
+  externalRequests: [],
+  pageErrors: [],
+  findings: [],
+  auditedAt: t,
+  ms: 300,
+  ...over,
+});
+
+export const MOCK_TURN_AUDIT: TurnAudit = {
+  turn: 2,
+  cell: 3,
+  engines: [
+    axeAudit(2, {
+      externalRequests: ["https://fonts.googleapis.com/css2?family=Inter"],
+      findings: [
+        { engine: "axe", rule: "color-contrast", criterion: "1.4.3", kind: "violation", element: ".hero .btn", html: '<a class="btn">Start</a>', message: "Element has insufficient color contrast of 3.59 (foreground color: #fbf4e9, background color: #c8643b). Expected contrast ratio of 4.5:1", impact: "serious" },
+        { engine: "axe", rule: "image-alt", criterion: "1.1.1", kind: "violation", element: "img.hero-art", html: '<img class="hero-art" src="…">', message: "Element does not have an alt attribute", impact: "critical" },
+        { engine: "axe", rule: "region", criterion: null, kind: "best-practice", element: "footer > p", html: "<p>", message: "Some page content is not contained by landmarks", impact: "moderate" },
+      ],
+    }),
+    { ...axeAudit(2), engine: "htmlcs", engineVersion: "unavailable", fingerprint: "htmlcs@unavailable", status: "unavailable", viewport: null },
+    {
+      ...axeAudit(2),
+      engine: "semantic",
+      engineVersion: "1",
+      fingerprint: "semantic@1+61250045",
+      viewport: { width: 320, height: 256 },
+      findings: [{ engine: "semantic", rule: "reflow-320", criterion: "1.4.10", kind: "violation", element: "body > main > table", html: "<table>", message: "At 320px wide the page scrolls sideways to 640px; this element reaches 640px.", impact: null }],
     },
   ],
 };

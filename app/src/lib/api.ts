@@ -1,6 +1,6 @@
 // Every API call carries the header the server requires (see src/server/api.ts).
 
-import type { DraftInput, Experiment, ExperimentSummary, ExperimentView, KeyCheck, Problem, ProviderId, ProviderInfo, RunRecord } from "../../../src/shared/types.ts";
+import type { DraftInput, Experiment, ExperimentSummary, ExperimentView, KeyCheck, Problem, ProviderId, ProviderInfo, RunRecord, TurnAudit } from "../../../src/shared/types.ts";
 
 export class ApiError extends Error {
   status: number;
@@ -32,6 +32,7 @@ export const api = {
   queue: (id: string, d: DraftInput) => call<Experiment>("POST", `/experiments/${id}/queue`, d),
   remove: (id: string) => call<void>("DELETE", `/experiments/${id}`),
   run: (id: string, runId: string) => call<RunRecord>("GET", `/experiments/${id}/runs/${encodeURIComponent(runId)}`),
+  runAudit: (id: string, runId: string) => call<TurnAudit[]>("GET", `/experiments/${id}/runs/${encodeURIComponent(runId)}/audit`),
   providers: () => call<ProviderInfo[]>("GET", "/providers"),
   setKey: (provider: ProviderId, key: string) => call<ProviderInfo>("PUT", `/providers/${provider}/key`, { key }),
   checkKey: (provider: ProviderId) => call<KeyCheck>("GET", `/providers/${provider}/check`),

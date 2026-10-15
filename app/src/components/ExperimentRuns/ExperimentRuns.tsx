@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { conditionLabel } from "../../../../src/shared/plan.ts";
 import type { RunSummary } from "../../../../src/shared/types.ts";
 import { useOpenBranches } from "../../lib/branches.ts";
-import { TurnCells } from "../TurnCells/TurnCells.tsx";
+import { TurnCells, TurnNet } from "../TurnCells/TurnCells.tsx";
 import "./ExperimentRuns.css";
 
 interface Props {
@@ -24,7 +24,12 @@ const runHref = (experimentId: string, r: RunSummary, turn?: number) =>
  */
 export function ExperimentRuns({ experimentId, runs, columns, modelLabel = (id) => id }: Props) {
   const { open, toggle } = useOpenBranches(experimentId);
-  const groupCells = (group: RunSummary[]) => <TurnCells runs={group} columns={columns} />;
+  const groupCells = (group: RunSummary[]) => (
+    <>
+      <TurnCells runs={group} columns={columns} />
+      <TurnNet runs={group} columns={columns} />
+    </>
+  );
 
   const conditions = [...new Set(runs.map((r) => r.condition))];
   return (
@@ -66,7 +71,7 @@ export function ExperimentRuns({ experimentId, runs, columns, modelLabel = (id) 
                               </span>
                               <span className="xruns-main xruns-cols">
                                 <TurnCells runs={[r]} columns={columns} turnHref={(t) => runHref(experimentId, r, t)} runLabel={`Run ${r.repeat}`} />
-                                <span />
+                                <TurnNet runs={[r]} columns={columns} />
                                 <span />
                               </span>
                             </li>
@@ -98,7 +103,6 @@ function Line({ level, label, expanded, onToggle, n, children }: { level: 0 | 1;
       </span>
       <span className="xruns-main xruns-cols">
         {children}
-        <span />
         <span className="xruns-n mono">n = {n}</span>
       </span>
     </div>

@@ -4,3 +4,8 @@
 a.tcell-made:hover { outline: 1px solid var(--ink); color: var(--ink); }
 .tcell-waiting { outline: 1px dashed var(--rule); outline-offset: -1px; }
 .tcell-failed { outline: 1px dashed var(--worse); outline-offset: -1px; color: var(--worse); }
+.tcell-audited { font-size: 12px; }
+.tcell-error { outline: 1px dashed var(--worse); outline-offset: -1px; color: var(--worse); }
+.tnet { text-align: right; font-weight: 600; font-size: 13px; }
+.tnet[data-dir="worse"] { color: var(--worse); }
+.tnet[data-dir="better"] { color: var(--better); }

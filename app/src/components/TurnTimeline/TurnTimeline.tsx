@@ -10,13 +10,15 @@ interface Props {
   background?: (turn: number) => string;
   /** Per-turn label after "T3", e.g. "(+1)"; empty until the audit. */
   value?: (turn: number) => string;
+  /** Per-turn text colour; the darkest drift colours take white. */
+  foreground?: (turn: number) => string | undefined;
 }
 
 /**
  * The run's turns, edge to edge, with a two-turn window like a brush. Clicking
  * a turn outside the window slides the window there; the arrows step it.
  */
-export function TurnTimeline({ turns, lo, onPick, background = () => "var(--neutral)", value = () => "" }: Props) {
+export function TurnTimeline({ turns, lo, onPick, background = () => "var(--neutral)", value = () => "", foreground = () => undefined }: Props) {
   const width = Math.min(2, turns);
   const hi = lo + width - 1;
   const clamp = (n: number) => Math.max(1, Math.min(turns - width + 1, n));
@@ -34,7 +36,7 @@ export function TurnTimeline({ turns, lo, onPick, background = () => "var(--neut
             key={n}
             type="button"
             className={`ttl-cell${n === 1 ? " ttl-first" : ""}`}
-            style={{ gridColumn: n + 2, background: background(n) }}
+            style={{ gridColumn: n + 2, background: background(n), color: foreground(n) }}
             aria-current={on ? "true" : "false"}
             aria-label={`Turn ${n}${v ? `: ${v}` : ""}`}
             onClick={() => pick(n)}
