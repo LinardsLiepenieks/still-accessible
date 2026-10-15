@@ -23,7 +23,8 @@ export function PageFrame({ src, title, height = 720, pageWidth, openLink = true
   useEffect(() => {
     if (!pageWidth || !box.current) return;
     const el = box.current;
-    const ro = new ResizeObserver(() => setScale(Math.min(1, el.clientWidth / pageWidth)));
+    // A column with no width yet (mid-layout) keeps the last scale rather than dividing by zero.
+    const ro = new ResizeObserver(() => el.clientWidth > 0 && setScale(Math.min(1, el.clientWidth / pageWidth)));
     ro.observe(el);
     return () => ro.disconnect();
   }, [pageWidth]);
