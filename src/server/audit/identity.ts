@@ -20,7 +20,7 @@ import { createHash } from "node:crypto";
 import type { DomNode, ElementMatch, ViolationChange } from "../../shared/types.ts";
 
 export const MATCHER = {
-  version: "1",
+  version: "2",
   /** Similo's weights (Nass et al. 2023, Table 1): 1.5 for the parameters it found stable, 0.5 for the rest. */
   weights: { tag: 1.5, id: 1.5, name: 1.5, visibleText: 1.5, neighbourText: 1.5, isButton: 0.5, class: 0.5, href: 0.5, alt: 0.5, xpath: 0.5, idXpath: 0.5, location: 0.5, area: 0.5, shape: 0.5 },
   /** Pairs scoring under this share of their possible score stay unmatched. Similo has none; 0.5 is Design2Code's cut-off. Varied in Control 3. */
@@ -158,7 +158,8 @@ function featuresOf(tree: Tree, cfg: MatcherConfig): Features[] {
     const cls = attr(n, "class");
     // Similo's IsButton: from tag, type and class.
     const isButton = n.tag === "button" || (n.tag === "input" && ["button", "submit", "reset"].includes(type)) || attr(n, "role") === "button" || /\bbtn\b|button/i.test(cls);
-    return { tag: n.tag, id: attr(n, "id"), name: attr(n, "name"), visibleText: n.visibleText, neighbourText, isButton: String(isButton), class: cls, href: attr(n, "href"), alt: attr(n, "alt"), xpath: n.path, idXpath, box: n.box };
+    // Visible text is rendered text, so CSS text-transform changes its case; compared without case.
+    return { tag: n.tag, id: attr(n, "id"), name: attr(n, "name"), visibleText: n.visibleText.toLowerCase(), neighbourText, isButton: String(isButton), class: cls, href: attr(n, "href"), alt: attr(n, "alt"), xpath: n.path, idXpath, box: n.box };
   });
 }
 
