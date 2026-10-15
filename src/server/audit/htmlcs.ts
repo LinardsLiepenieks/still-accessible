@@ -1,0 +1,84 @@
+// Engine 2: HTML_CodeSniffer, Pa11y's default runner: an independent
+// implementation of the WCAG techniques, run against its WCAG2AA standard at
+// a desktop width. Each message code carries its criterion
+// ("…Guideline1_1.1_1_1.H37" is 1.1.1, technique H37). Errors count, warnings
+// are review, and notices ("check this manually") are only tallied.
+
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import type { Finding } from "../../shared/types.ts";
+import { installElementPath } from "./element.ts";
+import type { Engine } from "./engines.ts";
+import { kindOf, shortHtml } from "./finding.ts";
+import { withPage } from "./render.ts";
+
+const require = createRequire(import.meta.url);
+const ROOT = dirname(require.resolve("html_codesniffer/package.json"));
+const VERSION: string = require("html_codesniffer/package.json").version;
+const SCRIPT = readFileSync(join(ROOT, "build/HTMLCS.js"), "utf8");
+const STANDARD = "WCAG2AA";
+const VIEWPORT = { width: 1280, height: 800 };
+/** Bump when normaliseHtmlcs changes what it saves. */
+const NORMALISE = 1;
+
+/** One HTML_CodeSniffer message, with its element already named in the page. */
+export interface HtmlcsMessage {
+  /** 1 error, 2 warning, 3 notice. */
+  type: number;
+  code: string;
+  msg: string;
+  element: string;
+  html: string;
+}
+
+/** "WCAG2AA.Principle1.Guideline1_1.1_1_1.H37" → { criterion: "1.1.1", rule: "H37" }. */
+export function parseCode(code: string): { criterion: string | null; rule: string } {
+  const m = /Guideline\d+_\d+\.(\d+)_(\d+)_(\d+)\.(.+)$/.exec(code);
+  return m ? { criterion: `${m[1]}.${m[2]}.${m[3]}`, rule: m[4] } : { criterion: null, rule: code };
+}
+
+export function normaliseHtmlcs(messages: HtmlcsMessage[]): { findings: Finding[]; notices: number } {
+  const findings = messages
+    .filter((m) => m.type === 1 || m.type === 2)
+    .map((m): Finding => {
+      const { criterion, rule } = parseCode(m.code);
+      return { engine: "htmlcs", rule, criterion, kind: kindOf(criterion, m.type === 1 ? "fail" : "review"), element: m.element, engineRef: m.element, html: shortHtml(m.html), message: m.msg, impact: null };
+    });
+  return { findings, notices: messages.filter((m) => m.type === 3).length };
+}
+
+export const htmlcsEngine: Engine = {
+  id: "htmlcs",
+  version: VERSION,
+  config: { standard: STANDARD, normalise: NORMALISE },
+  viewport: VIEWPORT,
+  run: (browser, html) =>
+    withPage(browser, html, VIEWPORT, async ({ page, externalRequests, pageErrors }) => {
+      await installElementPath(page);
+      await page.addScriptTag({ content: SCRIPT });
+      const messages = await page.evaluate(
+        (standard) =>
+          new Promise<HtmlcsMessage[]>((done) => {
+            const w = window as unknown as {
+              HTMLCS: { process: (s: string, d: Document, cb: () => void) => void; getMessages: () => { type: number; code: string; msg: string; element: Node }[] };
+              __saPath: (n: Node) => string | null;
+            };
+            w.HTMLCS.process(standard, document, () =>
+              done(
+                w.HTMLCS.getMessages().map((m) => ({
+                  type: m.type,
+                  code: m.code,
+                  msg: m.msg,
+                  element: w.__saPath(m.element) ?? "html",
+                  html: m.element instanceof Element ? m.element.outerHTML : m.element.nodeName,
+                })),
+              ),
+            );
+          }),
+        STANDARD,
+      );
+      const { findings, notices } = normaliseHtmlcs(messages);
+      return { findings, notices, externalRequests, pageErrors };
+    }),
+};

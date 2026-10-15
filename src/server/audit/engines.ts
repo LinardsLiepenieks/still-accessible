@@ -1,18 +1,21 @@
 // The audit engines, by the ids an experiment selects them with. Each has a
 // version and a configuration; together they make its fingerprint, the folder
 // its results go in, so a new version or rule change means a fresh audit and
-// the old results stay. Engines the harness doesn't have yet are listed with
-// no `run`, and an experiment that selected one gets that recorded per page.
+// the old results stay. An engine listed with no `run` isn't in the harness
+// yet; an experiment that selected one gets that recorded per page.
 
 import type { Browser } from "playwright";
 import type { EngineId, Finding } from "../../shared/types.ts";
 import { sha256 } from "../storage.ts";
 import { axeEngine } from "./axe.ts";
+import { htmlcsEngine } from "./htmlcs.ts";
+import { ibmEngine } from "./ibm.ts";
 import { REFLOW_VIEWPORT, reflowFindings } from "./reflow.ts";
 import { withPage } from "./render.ts";
 
 export interface EngineRun {
   findings: Finding[];
+  notices?: number;
   externalRequests: string[];
   pageErrors: string[];
 }
@@ -35,12 +38,10 @@ const semanticEngine: Engine = {
     withPage(browser, html, REFLOW_VIEWPORT, async (r) => ({ findings: await reflowFindings(r), externalRequests: r.externalRequests, pageErrors: r.pageErrors })),
 };
 
-const unavailable = (id: EngineId): Engine => ({ id, version: "unavailable", config: null, viewport: null, run: null });
-
 export const ENGINES: Record<EngineId, Engine> = {
   axe: axeEngine,
-  htmlcs: unavailable("htmlcs"),
-  ibm: unavailable("ibm"),
+  htmlcs: htmlcsEngine,
+  ibm: ibmEngine,
   semantic: semanticEngine,
 };
 
