@@ -56,10 +56,12 @@ interface Options {
   store: Store;
   models: ModelService;
   lanes?: Lanes;
+  /** Called after each saved turn, so the audit queue picks up the new page. */
+  onTurn?: () => void;
   log?: (msg: string) => void;
 }
 
-export function createRunner({ store, models, lanes = createLanes(), log = (m) => console.log(`[runner] ${m}`) }: Options) {
+export function createRunner({ store, models, lanes = createLanes(), onTurn, log = (m) => console.log(`[runner] ${m}`) }: Options) {
   let busy = false;
   let again = false;
   let harness: Harness | null = null;
@@ -146,6 +148,7 @@ export function createRunner({ store, models, lanes = createLanes(), log = (m) =
         };
         store.saveTurn(exp.id, summary.id, html ? { file: file!, html } : null, history, record);
         setRun({ turnsDone: record.turns.length });
+        onTurn?.();
         const ended = endOf(turn.stop, html !== null);
         if (ended) return finish("done", ended);
       } catch (err) {

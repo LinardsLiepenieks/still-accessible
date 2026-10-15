@@ -7,6 +7,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize, resolve } from "node:path";
 import type { AddressInfo } from "node:net";
 import { createApi, createPages } from "./api.ts";
+import { createAuditor } from "./audit/worker.ts";
 import { createModelService } from "./models/service.ts";
 import { acquireRunnerLock } from "./runner/lock.ts";
 import { createRunner, type Runner } from "./runner/runner.ts";
@@ -38,7 +39,9 @@ const runners = new Map<string, Runner>();
  * The runner for this data folder, started once per process (Vite may load
  * the server code again on a config change) and only in the process holding
  * the folder's lock. It also looks for work every few seconds, so an
- * experiment queued from another process's UI still gets picked up.
+ * experiment queued from another process's UI still gets picked up. The audit
+ * queue starts with it: woken after every turn, and on start-up for pages
+ * that are missing an audit.
  */
 export function startRunner(store: Store, p = paths()): Runner | null {
   const existing = runners.get(p.data);
@@ -47,9 +50,11 @@ export function startRunner(store: Store, p = paths()): Runner | null {
     console.log("[runner] another process is running experiments for this folder; this one only serves the UI.");
     return null;
   }
-  const runner = createRunner({ store, models: createModelService({ envPath: p.env }) });
+  const auditor = createAuditor({ store });
+  const runner = createRunner({ store, models: createModelService({ envPath: p.env }), onTurn: () => void auditor.kick() });
   runners.set(p.data, runner);
   void runner.kick();
+  void auditor.kick();
   setInterval(() => void runner.kick(), 5000).unref();
   return runner;
 }

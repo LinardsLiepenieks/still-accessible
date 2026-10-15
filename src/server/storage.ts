@@ -1,6 +1,7 @@
 // Experiment folders on disk. One self-describing experiment.json per
 // experiment, plus the brief and skill files it points to, and one folder per
-// run (run.json, transcript.json, turn-N.html). This is the only module that
+// run (run.json, transcript.json, turn-N.html, and audit/<engine fingerprint>/turn-N.json).
+// This is the only module that
 // knows the layout; the server is the only writer, and every write is atomic
 // (temp file + rename), so a crash leaves the old file or the new one, never
 // half of each.
@@ -8,7 +9,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { DraftInput, Experiment, ExperimentSummary, ExperimentView, RunRecord, RunSummary, SkillRef } from "../shared/types.ts";
+import type { AuditCell, DraftInput, EngineAudit, Experiment, ExperimentSummary, ExperimentView, RunRecord, RunSummary, SkillRef } from "../shared/types.ts";
 import { planCounts, trimFollowups } from "../shared/plan.ts";
 
 export class StorageError extends Error {
@@ -86,6 +87,11 @@ export function createStore(root: string) {
   function runDirOf(id: string, runId: string): string {
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(runId)) throw new StorageError(400, "Bad run id.");
     return join(dirOf(id), "runs", runId);
+  }
+
+  function auditFileOf(id: string, runId: string, fingerprint: string, turn: number): string {
+    if (!/^[a-z]+@[A-Za-z0-9.+_-]+$/.test(fingerprint)) throw new StorageError(400, "Bad audit fingerprint.");
+    return join(runDirOf(id, runId), "audit", fingerprint, `turn-${turn}.json`);
   }
 
   /** Writes the brief and skill files and returns the setup that points to them. */
@@ -262,11 +268,37 @@ export function createStore(root: string) {
       return exp;
     },
 
-    /** Replaces one run's summary. */
+    /** Updates one run's summary. Fields it leaves out are kept, so the runner's progress and the audit's cells don't overwrite each other. */
     setRun(id: string, run: RunSummary): void {
       const old = read(id);
-      const exp: Experiment = { ...old, updatedAt: new Date().toISOString(), runs: old.runs.map((r) => (r.id === run.id ? run : r)) };
+      const exp: Experiment = { ...old, updatedAt: new Date().toISOString(), runs: old.runs.map((r) => (r.id === run.id ? { ...r, ...run } : r)) };
       write(exp);
+    },
+
+    /** Sets one turn's audit cell in its run's summary. */
+    setAuditCell(id: string, runId: string, turn: number, cell: AuditCell): void {
+      const old = read(id);
+      const runs = old.runs.map((r) => {
+        if (r.id !== runId) return r;
+        const audit = [...(r.audit ?? [])];
+        while (audit.length < turn) audit.push(null);
+        audit[turn - 1] = cell;
+        return { ...r, audit };
+      });
+      write({ ...old, runs });
+    },
+
+    hasAudit(id: string, runId: string, fingerprint: string, turn: number): boolean {
+      return existsSync(auditFileOf(id, runId, fingerprint, turn));
+    },
+
+    readAudit(id: string, runId: string, fingerprint: string, turn: number): EngineAudit | null {
+      return readJson<EngineAudit>(auditFileOf(id, runId, fingerprint, turn));
+    },
+
+    /** Saves one engine's audit of one page. A new fingerprint is a new folder; nothing is overwritten by a re-audit. */
+    saveAudit(id: string, runId: string, audit: EngineAudit): void {
+      writeJson(auditFileOf(id, runId, audit.fingerprint, audit.turn), audit);
     },
 
     /** running → done, once every run has finished. */

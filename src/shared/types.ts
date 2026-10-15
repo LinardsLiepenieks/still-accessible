@@ -61,7 +61,15 @@ export interface RunSummary {
   turnsTotal: number;
   ended: RunEnd | null;
   error: string | null;
+  /** One cell per turn, index 0 = turn 1, once audited; written by the audit worker. */
+  audit?: AuditCell[];
 }
+
+/**
+ * A turn's audit result as the dashboard shows it: its violation count, "error"
+ * when an engine couldn't audit the page, or null while not audited (or no page).
+ */
+export type AuditCell = number | "error" | null;
 
 /** experiment.json: one self-describing document per experiment. */
 export interface Experiment {
@@ -221,4 +229,54 @@ export interface RunRecord {
   startedAt: string;
   finishedAt: string | null;
   turns: TurnRecord[];
+}
+
+/**
+ * One finding, normalised across engines to a WCAG success criterion plus the
+ * element it's on. Only "violation" findings with a criterion are counted;
+ * "review" (the engine couldn't decide) and "best-practice" (no criterion) are
+ * kept for reading.
+ */
+export interface Finding {
+  engine: EngineId;
+  rule: string;
+  /** "1.4.3"; null for rules not mapped to a success criterion. */
+  criterion: string | null;
+  kind: "violation" | "review" | "best-practice";
+  /** CSS selector of the element. */
+  element: string;
+  /** The element's markup, shortened. */
+  html: string;
+  message: string;
+  impact: string | null;
+}
+
+/** runs/<run>/audit/<engine>@<version>+<config hash>/turn-N.json: one engine's audit of one page. */
+export interface EngineAudit {
+  schema: 1;
+  engine: EngineId;
+  engineVersion: string;
+  /** The folder name: engine, version and a hash of its configuration. A new one means a re-audit. */
+  fingerprint: string;
+  config: unknown;
+  turn: number;
+  file: string;
+  pageSha256: string;
+  /** "unavailable": the experiment selected an engine the harness doesn't have yet. */
+  status: "ok" | "error" | "unavailable";
+  error: string | null;
+  viewport: { width: number; height: number } | null;
+  /** Addresses outside the page it tried to load, each once; blocked, apart from placeholder images. */
+  externalRequests: string[];
+  pageErrors: string[];
+  findings: Finding[];
+  auditedAt: string;
+  ms: number;
+}
+
+/** A turn's audit as the Turn view reads it: the current audit of each selected engine, and the merged count. */
+export interface TurnAudit {
+  turn: number;
+  cell: AuditCell;
+  engines: EngineAudit[];
 }

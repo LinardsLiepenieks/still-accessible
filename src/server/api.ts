@@ -5,6 +5,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { DraftInput, EngineId, Reasoning } from "../shared/types.ts";
 import { preflight } from "../shared/plan.ts";
 import { setEnvVar } from "./env.ts";
+import { turnAudits } from "./audit/summarize.ts";
 import { createModelService, type ModelService } from "./models/service.ts";
 import { availableModels, envKeyOf, isProvider, listProviders } from "./providers.ts";
 import { StorageError, type Store } from "./storage.ts";
@@ -92,6 +93,7 @@ export function createApi(store: Store, envPath: string, { models = createModelS
         if (id && !parts[2] && method === "PUT") return send(res, 200, store.update(id, parseDraft(await readJson(req)))), true;
         if (id && !parts[2] && method === "DELETE") return store.remove(id), send(res, 204, undefined), true;
         if (id && parts[2] === "runs" && parts[3] && !parts[4] && method === "GET") return send(res, 200, store.readRun(id, parts[3])), true;
+        if (id && parts[2] === "runs" && parts[3] && parts[4] === "audit" && !parts[5] && method === "GET") return send(res, 200, turnAudits(store, id, parts[3])), true;
         if (id && parts[2] === "queue" && method === "POST") {
           // Save what's in the form, then check it, then freeze it.
           const draft = parseDraft(await readJson(req));
