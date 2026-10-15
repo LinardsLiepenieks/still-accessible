@@ -1,7 +1,7 @@
 .flist { display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
 .flist-muted { margin: 0; font-size: 13px; color: var(--muted); }
 .flist-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.flist-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.flist-row { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
 .flist-row:last-child { border-bottom: 1px solid var(--rule); }
 .flist-crit { font-size: 13px; font-weight: 600; padding-top: 1px; }
 .flist-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -20,3 +20,6 @@
 .flist-state[data-state="fixed"] { color: var(--better); font-weight: 600; }
 .flist-gone { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .flist-gone li { font-size: 12px; overflow-wrap: anywhere; }
+.flist-lead { display: flex; align-items: flex-start; gap: 8px; }
+.flist-n { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; box-sizing: border-box; font: 700 11px var(--sans); border: 1.5px solid var(--ink); color: var(--ink); background: #fff; }
+.flist-n[data-kind="new"], .flist-n[data-kind="regression"] { background: var(--worse); border-color: var(--worse); color: #fff; }

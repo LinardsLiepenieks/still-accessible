@@ -3,6 +3,7 @@ import { conditionLabel } from "../../../src/shared/plan.ts";
 import { AppShell } from "../components/AppShell/AppShell.tsx";
 import { BackLink } from "../components/BackLink/BackLink.tsx";
 import { FindingList } from "../components/FindingList/FindingList.tsx";
+import { MarkKey, PageMarks } from "../components/PageMarks/PageMarks.tsx";
 import { RunMeta } from "../components/RunMeta/RunMeta.tsx";
 import { RunTree } from "../components/RunTree/RunTree.tsx";
 import { Sidebar } from "../components/Sidebar/Sidebar.tsx";
@@ -13,6 +14,7 @@ import { cellLook } from "../lib/drift.ts";
 import { useExperiments } from "../lib/experiments.tsx";
 import { useModelLabels } from "../lib/models.ts";
 import { usePolling } from "../lib/polling.ts";
+import { marksOf, violationRows } from "../lib/violations.ts";
 import "./pages.css";
 
 /** The Turn view: one run's turns on a timeline, two at a time side by side. */
@@ -56,13 +58,7 @@ export function RunPage() {
   const sep = <span className="turnview-sep"> · </span>;
   return (
     <AppShell
-      sidebar={
-        <Sidebar
-          experiments={experiments}
-          currentId={id}
-          currentTree={exp && <RunTree key={runId} experimentId={id} runs={exp.runs} currentRunId={runId} modelLabel={label.short} />}
-        />
-      }
+      sidebar={<Sidebar experiments={experiments} currentId={id} currentTree={exp && <RunTree key={runId} experimentId={id} runs={exp.runs} currentRunId={runId} modelLabel={label.short} />} />}
     >
       <BackLink to="/" back>
         Experiments
@@ -79,24 +75,41 @@ export function RunPage() {
           </>
         )}
       </h1>
-      {error && <p role="alert" className="page-error">{error}</p>}
+      {error && (
+        <p role="alert" className="page-error">
+          {error}
+        </p>
+      )}
       {run && turns === 0 && <p className="page-muted">{run.status === "running" ? "Turn 1 is running…" : "No turns recorded."}</p>}
       {run && turns > 0 && (
         <>
           <TurnTimeline turns={turns} lo={lo} onPick={pick} background={(n) => look(n)?.bg ?? "var(--neutral)"} value={(n) => look(n)?.label ?? ""} foreground={(n) => look(n)?.fg} />
-          {run.status === "running" && <p className="page-muted turnview-live" aria-live="polite">Turn {turns + 1} is running…</p>}
+          {run.status === "running" && (
+            <p className="page-muted turnview-live" aria-live="polite">
+              Turn {turns + 1} is running…
+            </p>
+          )}
           <div className="turnview-pair" data-count={pair.length}>
-            {pair.map((t) => (
-              <TurnColumn
-                key={t.turn}
-                turn={t}
-                pageHref={(file) => pageUrl(id, runId, file)}
-                background={look(t.turn)?.bg}
-                foreground={look(t.turn)?.fg}
-                note={note(t.turn)}
-                findings={audits?.[t.turn - 1] && <FindingList audit={audits[t.turn - 1]} />}
-              />
-            ))}
+            {pair.map((t, i) => {
+              const audit = audits?.[t.turn - 1];
+              // The left page also shows what the right one fixed or dropped.
+              const rows = audit ? violationRows(audit, i === 0 && pair.length > 1 ? audits?.[t.turn] : undefined) : [];
+              const marks = audit ? marksOf(rows, audit) : [];
+              return (
+                <TurnColumn
+                  key={t.turn}
+                  turn={t}
+                  pageHref={(file) => pageUrl(id, runId, file)}
+                  background={look(t.turn)?.bg}
+                  foreground={look(t.turn)?.fg}
+                  note={note(t.turn)}
+                  findings={audit && <FindingList audit={audit} rows={rows} />}
+                  pageHeight={audit?.layout?.height}
+                  overlay={(scale) => <PageMarks marks={marks} scale={scale} />}
+                  marksKey={<MarkKey kinds={marks.map((m) => m.kind)} />}
+                />
+              );
+            })}
           </div>
           <details className="turnview-details">
             <summary>How this run was produced</summary>

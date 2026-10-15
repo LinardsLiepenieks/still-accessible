@@ -2,4 +2,7 @@
 .pframe-frame { width: 100%; border: 1px solid var(--sel); background: #fff; box-shadow: 0 1px 2px rgba(18, 22, 29, .05), 0 6px 18px -6px rgba(18, 22, 29, .09); }
 .pframe-box { position: relative; overflow: hidden; background: #fff; border: 1px solid var(--sel); border-top: 0; box-shadow: 0 1px 2px rgba(18, 22, 29, .05), 0 6px 18px -6px rgba(18, 22, 29, .09); }
 .pframe-box .pframe-frame { position: absolute; left: 0; top: 0; border: 0; box-shadow: none; transform-origin: 0 0; }
-.pframe-open { align-self: flex-end; font-size: 12px; color: var(--muted); }
+.pframe-foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.pframe-open { margin-left: auto; flex: none; font-size: 12px; color: var(--muted); }
+.pframe-box[data-scrolls="true"] { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
+.pframe-layer { position: relative; pointer-events: none; }

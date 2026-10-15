@@ -1,4 +1,5 @@
-import type { EngineAudit, EngineId, Finding, TurnAudit, ViolationChange } from "../../../../src/shared/types.ts";
+import type { EngineAudit, EngineId, Finding, TurnAudit } from "../../../../src/shared/types.ts";
+import { markKind, stateLabel, violationRows, type ViolationRow } from "../../lib/violations.ts";
 import "./FindingList.css";
 
 export const ENGINE_NAMES: Record<EngineId, string> = {
@@ -8,42 +9,6 @@ export const ENGINE_NAMES: Record<EngineId, string> = {
   semantic: "Semantic checks",
 };
 
-interface Row {
-  criterion: string;
-  element: string;
-  html: string;
-  messages: string[];
-  rules: string[];
-  engines: EngineId[];
-}
-
-/** Counted violations, one row per criterion × element, with every engine and rule that found it. */
-function rowsOf(audits: EngineAudit[]): Row[] {
-  const rows = new Map<string, Row>();
-  for (const f of audits.flatMap((a) => a.findings)) {
-    if (f.kind !== "violation" || f.criterion === null) continue;
-    const key = `${f.criterion}|${f.element}`;
-    const row = rows.get(key) ?? { criterion: f.criterion, element: f.element, html: f.html, messages: [], rules: [], engines: [] };
-    if (!row.rules.includes(f.rule)) row.rules.push(f.rule);
-    if (!row.engines.includes(f.engine)) row.engines.push(f.engine);
-    if (!row.messages.includes(f.message)) row.messages.push(f.message);
-    rows.set(key, row);
-  }
-  const num = (c: string) => c.split(".").map(Number);
-  return [...rows.values()].sort((a, b) => {
-    const [x, y] = [num(a.criterion), num(b.criterion)];
-    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || a.element.localeCompare(b.element);
-  });
-}
-
-/** What a violation is compared with the turn before. */
-function stateLabel(c: ViolationChange): string {
-  if (c.state === "unchanged") return `carried from turn ${c.since}`;
-  if (c.state === "new-element") return "new, on a new element";
-  if (c.state === "new-existing") return "new, on an element that was there";
-  return c.state === "fixed" ? "fixed" : "gone with its element";
-}
-
 const notCounted = (audits: EngineAudit[], kind: Finding["kind"]) => audits.flatMap((a) => a.findings).filter((f) => f.kind === kind).length;
 
 /**
@@ -52,10 +17,9 @@ const notCounted = (audits: EngineAudit[], kind: Finding["kind"]) => audits.flat
  * then what went since the turn before, what wasn't counted, what the page
  * tried to load from outside, its script errors, and which engines ran.
  */
-export function FindingList({ audit }: { audit: TurnAudit }) {
+export function FindingList({ audit, rows = violationRows(audit) }: { audit: TurnAudit; rows?: ViolationRow[] }) {
   const ran = audit.engines;
   if (ran.length === 0) return <p className="flist-muted">Waiting for the audit.</p>;
-  const rows = rowsOf(ran.filter((a) => a.status === "ok"));
   const review = notCounted(ran, "review");
   const best = notCounted(ran, "best-practice");
   const outside = notCounted(ran, "out-of-scope");
@@ -63,7 +27,6 @@ export function FindingList({ audit }: { audit: TurnAudit }) {
   const external = [...new Set(ran.flatMap((a) => a.externalRequests))];
   const errors = [...new Set(ran.flatMap((a) => a.pageErrors))];
   const identity = audit.identity?.status === "ok" ? audit.identity : null;
-  const stateOf = new Map((identity?.violations ?? []).filter((c) => c.state !== "fixed" && c.state !== "removed").map((c) => [`${c.criterion}|${c.element}`, c]));
   const gone = (identity?.violations ?? []).filter((c) => c.state === "fixed" || c.state === "removed");
   const prev = audit.turn - 1;
 
@@ -73,10 +36,15 @@ export function FindingList({ audit }: { audit: TurnAudit }) {
       {rows.length > 0 && (
         <ul className="flist-rows">
           {rows.map((r) => {
-            const change = stateOf.get(`${r.criterion}|${r.element}`);
+            const change = r.change;
             return (
-              <li key={`${r.criterion}|${r.element}`} className="flist-row">
-                <span className="flist-crit mono">{r.criterion}</span>
+              <li key={`${r.criterion}|${r.element}`} id={`v-${audit.turn}-${r.n}`} className="flist-row">
+                <span className="flist-lead">
+                  <span className="flist-n" data-kind={markKind({ ...r, goes: undefined })}>
+                    {r.n}
+                  </span>
+                  <span className="flist-crit mono">{r.criterion}</span>
+                </span>
                 <span className="flist-body">
                   {change && (
                     <span className="flist-state" data-state={change.state}>

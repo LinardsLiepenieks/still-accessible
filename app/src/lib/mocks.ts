@@ -210,4 +210,13 @@ export const MOCK_TURN_AUDIT: TurnAudit = {
     matchedAt: t,
     ms: 4,
   },
+  layout: {
+    width: 1280,
+    height: 1400,
+    boxes: {
+      "html > body > header > a": { x: 1040, y: 20, w: 160, h: 44 },
+      "html > body > main > img": { x: 64, y: 160, w: 560, h: 360 },
+      "html > body > main > table": { x: 64, y: 600, w: 1300, h: 240 },
+    },
+  },
 };
