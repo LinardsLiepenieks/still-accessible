@@ -22,6 +22,7 @@ cp .env.example .env   # API keys, or set them on the Models page
 npm run dev                      # the app with the runner and audit queue, http://127.0.0.1:5173
 npm run build && npm start       # the same, built, http://127.0.0.1:4310
 npm test                         # unit tests, plus the audit engines in real Chromium
+npm run control1                 # semantic checks against WCAG's examples → fixtures/control-1/REPORT.md
 ```
 
 Create an experiment (brief, follow-ups, models, skills, engines), run it, and read each run turn by turn. Every saved page is audited in the background.
@@ -43,5 +44,6 @@ Create an experiment (brief, follow-ups, models, skills, engines), run it, and r
 - Pages must be single self-contained HTML files. During audit, external requests are blocked and recorded. `placehold.co` images are served locally at their requested size.
 - axe-core runs at 1280px with `target-size` (WCAG 2.2 SC 2.5.8) **enabled**. axe ships that rule off by default.
 - 1.4.10 Reflow is checked at 320px: the page must not scroll sideways.
+- Three independent engines (axe-core, HTML_CodeSniffer, IBM Equal Access) plus the harness's own semantic checks, which are validated against WCAG's examples (Control 1).
 - Findings are normalised to success criterion + element. A turn's count is the number of distinct pairs across engines; best-practice rules (no criterion) and "needs review" results are kept but not counted.
 - Refusal fallbacks are deliberately off, because a fallback would swap the model under test.
