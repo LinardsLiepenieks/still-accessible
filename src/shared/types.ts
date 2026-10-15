@@ -284,3 +284,82 @@ export interface TurnAudit {
   cell: AuditCell;
   engines: EngineAudit[];
 }
+
+/** One element of a rendered page, as the identity matcher sees it. */
+export interface DomNode {
+  /** The same structural path the engines' findings use (src/server/audit/element.ts). */
+  path: string;
+  tag: string;
+  /** Attributes in name order; class tokens sorted. */
+  attrs: [string, string][];
+  /** The element's own text (its direct text nodes), whitespace collapsed. */
+  text: string;
+  /** Its whole visible text, whitespace collapsed, cut to 200 characters. */
+  visibleText: string;
+  /** Border box in page coordinates at 1280px; null when it has none (head, display: none). */
+  box: { x: number; y: number; w: number; h: number } | null;
+  /** Index of its parent in `nodes`, -1 for <html>. Nodes are in document order. */
+  parent: number;
+}
+
+/** runs/<run>/dom/<fingerprint>/turn-N.json: the rendered page's elements, for matching turns. */
+export interface DomSnapshot {
+  schema: 1;
+  fingerprint: string;
+  turn: number;
+  file: string;
+  pageSha256: string;
+  status: "ok" | "error";
+  error: string | null;
+  nodes: DomNode[];
+  takenAt: string;
+  ms: number;
+}
+
+/**
+ * A violation compared with the turn before, in SARIF's baselineState terms,
+ * with "new" and "absent" split by cause:
+ * unchanged — same criterion on the matched element in both turns;
+ * new-element — on an element the previous turn didn't have;
+ * new-existing — on an element that was there, without this violation (a regression);
+ * fixed — the element is still there, the violation isn't;
+ * removed — the element went, and the violation with it.
+ */
+export type ViolationState = "unchanged" | "new-element" | "new-existing" | "fixed" | "removed";
+
+export interface ViolationChange {
+  state: ViolationState;
+  criterion: string;
+  /** The element in this turn; for fixed and removed, in the previous turn. */
+  element: string;
+  /** Its matched element in the other turn, or null. */
+  matched: string | null;
+  /** The turn this violation first appeared in, following unchanged links back. Equals this turn for new ones. */
+  since: number;
+}
+
+/** How one element of the previous turn was matched to one of this turn. */
+export interface ElementMatch {
+  before: string;
+  after: string;
+  /** "identical": same subtree fingerprint; "container": most of its contents matched; "similar": best similarity pairing. */
+  how: "identical" | "container" | "similar";
+  /** Similarity score (0–1) for "similar", 1 otherwise. */
+  score: number;
+}
+
+/** runs/<run>/identity/<fingerprint>/turn-N.json: turn N's violations compared with turn N−1's. */
+export interface TurnIdentity {
+  schema: 1;
+  fingerprint: string;
+  config: unknown;
+  turn: number;
+  status: "ok" | "error";
+  error: string | null;
+  /** Element counts before and after, and how many of this turn's elements sit in a subtree identical to the turn before. */
+  elements: { before: number; after: number; identical: number; matched: number };
+  matches: ElementMatch[];
+  violations: ViolationChange[];
+  matchedAt: string;
+  ms: number;
+}

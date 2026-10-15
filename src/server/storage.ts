@@ -1,6 +1,7 @@
 // Experiment folders on disk. One self-describing experiment.json per
 // experiment, plus the brief and skill files it points to, and one folder per
-// run (run.json, transcript.json, turn-N.html, and audit/<engine fingerprint>/turn-N.json).
+// run (run.json, transcript.json, turn-N.html, and <fingerprint>/turn-N.json
+// under audit/, dom/ and identity/).
 // This is the only module that
 // knows the layout; the server is the only writer, and every write is atomic
 // (temp file + rename), so a crash leaves the old file or the new one, never
@@ -9,7 +10,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { AuditCell, DraftInput, EngineAudit, Experiment, ExperimentSummary, ExperimentView, RunRecord, RunSummary, SkillRef } from "../shared/types.ts";
+import type { AuditCell, DomSnapshot, DraftInput, EngineAudit, Experiment, ExperimentSummary, ExperimentView, RunRecord, RunSummary, SkillRef, TurnIdentity } from "../shared/types.ts";
 import { planCounts, trimFollowups } from "../shared/plan.ts";
 
 export class StorageError extends Error {
@@ -92,6 +93,12 @@ export function createStore(root: string) {
   function auditFileOf(id: string, runId: string, fingerprint: string, turn: number): string {
     if (!/^[a-z]+@[A-Za-z0-9.+_-]+$/.test(fingerprint)) throw new StorageError(400, "Bad audit fingerprint.");
     return join(runDirOf(id, runId), "audit", fingerprint, `turn-${turn}.json`);
+  }
+
+  /** dom/ (page snapshots) and identity/ (turn-to-turn comparisons) are kept per fingerprint, like audits. */
+  function derivedFileOf(kind: "dom" | "identity", id: string, runId: string, fingerprint: string, turn: number): string {
+    if (!/^[a-z]+@[A-Za-z0-9.+_-]+$/.test(fingerprint)) throw new StorageError(400, "Bad fingerprint.");
+    return join(runDirOf(id, runId), kind, fingerprint, `turn-${turn}.json`);
   }
 
   /** Writes the brief and skill files and returns the setup that points to them. */
@@ -299,6 +306,22 @@ export function createStore(root: string) {
     /** Saves one engine's audit of one page. A new fingerprint is a new folder; nothing is overwritten by a re-audit. */
     saveAudit(id: string, runId: string, audit: EngineAudit): void {
       writeJson(auditFileOf(id, runId, audit.fingerprint, audit.turn), audit);
+    },
+
+    readSnapshot(id: string, runId: string, fingerprint: string, turn: number): DomSnapshot | null {
+      return readJson<DomSnapshot>(derivedFileOf("dom", id, runId, fingerprint, turn));
+    },
+
+    saveSnapshot(id: string, runId: string, snapshot: DomSnapshot): void {
+      writeJson(derivedFileOf("dom", id, runId, snapshot.fingerprint, snapshot.turn), snapshot);
+    },
+
+    readIdentity(id: string, runId: string, fingerprint: string, turn: number): TurnIdentity | null {
+      return readJson<TurnIdentity>(derivedFileOf("identity", id, runId, fingerprint, turn));
+    },
+
+    saveIdentity(id: string, runId: string, identity: TurnIdentity): void {
+      writeJson(derivedFileOf("identity", id, runId, identity.fingerprint, identity.turn), identity);
     },
 
     /** running → done, once every run has finished. */
