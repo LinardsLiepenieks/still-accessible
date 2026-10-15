@@ -4,11 +4,12 @@ import { mkdtempSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Browser } from "playwright";
-import type { EngineId, Finding, RunRecord } from "../../shared/types.ts";
+import type { DomNode, EngineId, Finding, RunRecord } from "../../shared/types.ts";
 import { expandRuns } from "../runner/expand.ts";
 import { createStore } from "../storage.ts";
 import { fingerprint, type Engine } from "./engines.ts";
-import { cellOf } from "./summarize.ts";
+import type { Snapshotter } from "./snapshot.ts";
+import { cellOf, identityFingerprint } from "./summarize.ts";
 import { createAuditor } from "./worker.ts";
 
 const finding = (criterion: string | null, element: string, over: Partial<Finding> = {}): Finding => ({
@@ -61,6 +62,15 @@ function experiment(pages: (string | null)[], engines: EngineId[] = ["axe", "htm
 }
 
 const launch = async () => ({ close: async () => {} }) as unknown as Browser;
+
+/** A snapshot of the fake pages: <html> and one element per <p>, named as the fake engine names them. */
+const snapshotter: Snapshotter = {
+  fingerprint: "dom@test",
+  take: async (_b, html) => [
+    { path: "html", tag: "html", attrs: [], text: "", visibleText: "", box: null, parent: -1 },
+    ...[...html.matchAll(/<p>([^<]*)<\/p>/g)].map((m, i): DomNode => ({ path: `p:nth-of-type(${i + 1})`, tag: "p", attrs: [], text: m[1], visibleText: m[1], box: null, parent: 0 })),
+  ],
+};
 const quiet = () => {};
 
 test("cellOf counts distinct criterion × element violations across engines, not best practice or review", () => {
@@ -75,7 +85,7 @@ test("audits each page once per engine, records unavailable engines, and fills t
   const { store, id, runId } = experiment(["<p>one</p>", "<p>two</p><p>more</p>", null]);
   const axe = fakeEngine("axe", "1", (html) => [...html.matchAll(/<p>/g)].map((_, i) => finding("1.3.1", `p:nth-of-type(${i + 1})`)));
   const engines = { axe: axe.engine, htmlcs: unavailable("htmlcs"), ibm: unavailable("ibm"), semantic: unavailable("semantic") };
-  const auditor = createAuditor({ store, engines, launch, log: quiet });
+  const auditor = createAuditor({ store, engines, launch, snapshotter, log: quiet });
 
   await auditor.kick();
   assert.equal(axe.calls.length, 2, "turn 3 has no page");
@@ -91,9 +101,9 @@ test("audits each page once per engine, records unavailable engines, and fills t
 test("a new engine version audits again into a new folder and keeps the old results", async () => {
   const { store, id, runId } = experiment(["<p>one</p>"], ["axe"]);
   const v1 = fakeEngine("axe", "1");
-  await createAuditor({ store, engines: { axe: v1.engine, htmlcs: unavailable("htmlcs"), ibm: unavailable("ibm"), semantic: unavailable("semantic") }, launch, log: quiet }).kick();
+  await createAuditor({ store, engines: { axe: v1.engine, htmlcs: unavailable("htmlcs"), ibm: unavailable("ibm"), semantic: unavailable("semantic") }, launch, snapshotter, log: quiet }).kick();
   const v2 = fakeEngine("axe", "2", () => []);
-  await createAuditor({ store, engines: { axe: v2.engine, htmlcs: unavailable("htmlcs"), ibm: unavailable("ibm"), semantic: unavailable("semantic") }, launch, log: quiet }).kick();
+  await createAuditor({ store, engines: { axe: v2.engine, htmlcs: unavailable("htmlcs"), ibm: unavailable("ibm"), semantic: unavailable("semantic") }, launch, snapshotter, log: quiet }).kick();
   assert.equal(v2.calls.length, 1);
   assert.equal(readdirSync(join(store.runDir(id, runId), "audit")).length, 2);
   assert.deepEqual(store.list()[0].runs[0].audit, [0]);
@@ -102,7 +112,7 @@ test("a new engine version audits again into a new folder and keeps the old resu
 test("an engine that fails on a page is saved as an error, not dropped or retried", async () => {
   const { store, id, runId } = experiment(["<p>ok</p>", "CRASH"], ["axe"]);
   const axe = fakeEngine("axe");
-  const auditor = createAuditor({ store, engines: { axe: axe.engine, htmlcs: unavailable("htmlcs"), ibm: unavailable("ibm"), semantic: unavailable("semantic") }, launch, log: quiet });
+  const auditor = createAuditor({ store, engines: { axe: axe.engine, htmlcs: unavailable("htmlcs"), ibm: unavailable("ibm"), semantic: unavailable("semantic") }, launch, snapshotter, log: quiet });
   await auditor.kick();
   await auditor.kick();
   assert.equal(axe.calls.length, 2);
@@ -117,4 +127,25 @@ test("the runner's progress updates keep the audit cells", () => {
   const { audit: _, ...withoutAudit } = run;
   store.setRun(id, { ...withoutAudit, turnsDone: 1 });
   assert.deepEqual(store.list()[0].runs[0].audit, [3]);
+});
+
+test("compares each turn's violations with the turn before, following carried ones back to their first turn", async () => {
+  const pages = ["<p>one</p>", "<p>one</p><p>two</p>", "<p>two</p>"];
+  const { store, id, runId } = experiment(pages, ["axe"]);
+  // A violation on every paragraph: "one" from turn 1, "two" from turn 2, and "one" goes in turn 3.
+  const axe = fakeEngine("axe", "1", (html) => [...html.matchAll(/<p>/g)].map((_, i) => finding("1.3.1", `p:nth-of-type(${i + 1})`)));
+  const engines = { axe: axe.engine, htmlcs: unavailable("htmlcs"), ibm: unavailable("ibm"), semantic: unavailable("semantic") };
+  await createAuditor({ store, engines, launch, snapshotter, log: quiet }).kick();
+  const fp = identityFingerprint([axe.engine]);
+  assert.equal(store.readIdentity(id, runId, fp, 1), null, "turn 1 has nothing before it");
+  const states = (turn: number) => store.readIdentity(id, runId, fp, turn)?.violations.map((v) => [v.state, v.element, v.since]);
+  assert.deepEqual(states(2), [
+    ["unchanged", "p:nth-of-type(1)", 1],
+    ["new-element", "p:nth-of-type(2)", 2],
+  ]);
+  // Turn 3's only paragraph is "two", which was p 2 at turn 2.
+  assert.deepEqual(states(3), [
+    ["unchanged", "p:nth-of-type(1)", 2],
+    ["removed", "p:nth-of-type(1)", 1],
+  ]);
 });

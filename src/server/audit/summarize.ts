@@ -1,9 +1,11 @@
-// From engine audits to what the UI shows: a turn's cell (its violation count)
-// and the audits behind it.
+// From engine audits to what the UI shows: a turn's cell (its violation count),
+// the audits behind it, and how its violations compare with the turn before.
 
 import type { AuditCell, EngineAudit, EngineId, TurnAudit } from "../../shared/types.ts";
-import type { Store } from "../storage.ts";
+import { sha256, type Store } from "../storage.ts";
 import { ENGINES, fingerprint, type Engine } from "./engines.ts";
+import { MATCHER, type Violation } from "./identity.ts";
+import { snapshotFingerprint } from "./snapshot.ts";
 
 /** A violation's identity within one page: criterion plus element. The same pair from two engines counts once. */
 export const violationKey = (f: { criterion: string | null; element: string }) => `${f.criterion}|${f.element}`;
@@ -16,8 +18,26 @@ export const violationKey = (f: { criterion: string | null; element: string }) =
 export function cellOf(audits: (EngineAudit | null)[]): AuditCell {
   if (audits.length === 0 || audits.some((a) => a === null)) return null;
   if (audits.some((a) => a!.status === "error")) return "error";
-  const keys = new Set(audits.flatMap((a) => a!.findings.filter((f) => f.kind === "violation" && f.criterion !== null).map(violationKey)));
-  return keys.size;
+  return violationsOf(audits as EngineAudit[]).length;
+}
+
+/** A page's counted violations: distinct criterion × element across engines, as cellOf counts them. */
+export function violationsOf(audits: EngineAudit[]): Violation[] {
+  const seen = new Map<string, Violation>();
+  for (const f of audits.flatMap((a) => a.findings)) {
+    if (f.kind === "violation" && f.criterion !== null) seen.set(violationKey(f), { criterion: f.criterion, element: f.element });
+  }
+  return [...seen.values()];
+}
+
+/**
+ * "match@1+1a2b3c4d": the folder a run's turn comparisons go in. It covers the
+ * matcher's settings, the snapshots and the engine results it compares, so a
+ * change to any of them compares again.
+ */
+export function identityFingerprint(selected: Engine[]): string {
+  const inputs = { matcher: MATCHER, snapshot: snapshotFingerprint(), engines: selected.filter((e) => e.run !== null).map(fingerprint) };
+  return `match@${MATCHER.version}+${sha256(JSON.stringify(inputs)).slice(0, 8)}`;
 }
 
 /** The engines an experiment selected, in the order the registry lists them. */
@@ -29,12 +49,13 @@ export function selectedEngines(ids: EngineId[], engines: Record<EngineId, Engin
 export function turnAudits(store: Store, id: string, runId: string, engines: Record<EngineId, Engine> = ENGINES): TurnAudit[] {
   const selected = selectedEngines(store.get(id).setup.audit.engines, engines);
   return store.readRun(id, runId).turns.map((t) => {
-    if (!t.file) return { turn: t.turn, cell: null, engines: [] };
+    if (!t.file) return { turn: t.turn, cell: null, engines: [], identity: null };
     const audits = selected.map((e) => store.readAudit(id, runId, fingerprint(e), t.turn));
     return {
       turn: t.turn,
       cell: cellOf(audits.filter((_, i) => selected[i].run !== null)),
       engines: audits.filter((a): a is EngineAudit => a !== null),
+      identity: t.turn > 1 ? store.readIdentity(id, runId, identityFingerprint(selected), t.turn) : null,
     };
   });
 }

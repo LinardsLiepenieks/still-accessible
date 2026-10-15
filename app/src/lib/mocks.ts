@@ -191,4 +191,23 @@ export const MOCK_TURN_AUDIT: TurnAudit = {
       findings: [{ engine: "semantic", rule: "reflow-320", criterion: "1.4.10", kind: "violation", element: "html > body > main > table", engineRef: "html > body > main > table", html: "<table>", message: "At 320px wide the page scrolls sideways to 640px; this element reaches 640px.", impact: null }],
     },
   ],
+  identity: {
+    schema: 1,
+    fingerprint: "match@1+0c1d2e3f",
+    config: {},
+    turn: 2,
+    status: "ok",
+    error: null,
+    elements: { before: 141, after: 169, identical: 133, matched: 141 },
+    matches: [],
+    violations: [
+      { state: "unchanged", criterion: "1.1.1", element: "html > body > main > img", matched: "html > body > main > img", since: 1 },
+      { state: "new-existing", criterion: "1.4.3", element: "html > body > header > a", matched: "html > body > header > a", since: 2 },
+      { state: "new-element", criterion: "1.4.10", element: "html > body > main > table", matched: null, since: 2 },
+      { state: "fixed", criterion: "4.1.2", element: "html > body > main > button", matched: "html > body > main > button", since: 1 },
+      { state: "removed", criterion: "2.4.4", element: "html > body > main > section:nth-of-type(2) > a", matched: null, since: 1 },
+    ],
+    matchedAt: t,
+    ms: 4,
+  },
 };

@@ -283,6 +283,8 @@ export interface TurnAudit {
   turn: number;
   cell: AuditCell;
   engines: EngineAudit[];
+  /** This turn's violations compared with the turn before; null for turn 1 or until it's computed. */
+  identity: TurnIdentity | null;
 }
 
 /** One element of a rendered page, as the identity matcher sees it. */
