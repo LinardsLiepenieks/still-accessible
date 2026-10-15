@@ -11,15 +11,6 @@
       "x": 0,
       "y": 0
     },
-    "NewExperiment.dc.html": {
-      "expand": "fill",
-      "h": 1900,
-      "is_interactive": true,
-      "title": "New experiment",
-      "w": 1440,
-      "x": 1520,
-      "y": 0
-    },
     "Checkbox.dc.html": {
       "expand": "fill",
       "h": 1000,
@@ -29,6 +20,15 @@
       "x": 3040,
       "y": 0
     },
+    "NewExperiment.dc.html": {
+      "expand": "fill",
+      "h": 1900,
+      "is_interactive": true,
+      "title": "New experiment",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
     "TurnA.dc.html": {
       "expand": "fill",
       "h": 1600,
@@ -36,7 +36,7 @@
       "title": "Turn view",
       "w": 1440,
       "x": 0,
-      "y": 2100
+      "y": 1189
     }
   },
   "createdOnFiles": {
