@@ -285,6 +285,15 @@ export interface TurnAudit {
   engines: EngineAudit[];
   /** This turn's violations compared with the turn before; null for turn 1 or until it's computed. */
   identity: TurnIdentity | null;
+  /** Where its violating elements sit on the page at 1280px, from the page snapshot; null until it's taken. */
+  layout: PageLayout | null;
+}
+
+/** The page's height and its violating elements' boxes, keyed by element path, in page pixels at 1280px wide. */
+export interface PageLayout {
+  width: number;
+  height: number;
+  boxes: Record<string, NonNullable<DomNode["box"]>>;
 }
 
 /** One element of a rendered page, as the identity matcher sees it. */
