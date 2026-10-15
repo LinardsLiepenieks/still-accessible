@@ -49,6 +49,8 @@ export function FindingList({ audit }: { audit: TurnAudit }) {
   const rows = rowsOf(ran.filter((a) => a.status === "ok"));
   const review = notCounted(ran, "review");
   const best = notCounted(ran, "best-practice");
+  const outside = notCounted(ran, "out-of-scope");
+  const notices = ran.reduce((n, a) => n + (a.notices ?? 0), 0);
   const external = [...new Set(ran.flatMap((a) => a.externalRequests))];
   const errors = [...new Set(ran.flatMap((a) => a.pageErrors))];
 
@@ -73,9 +75,18 @@ export function FindingList({ audit }: { audit: TurnAudit }) {
           ))}
         </ul>
       )}
-      {(review > 0 || best > 0) && (
+      {(review > 0 || best > 0 || outside > 0 || notices > 0) && (
         <p className="flist-muted">
-          Not counted: {[review && `${review} for manual review`, best && `${best} best practice, no success criterion`].filter(Boolean).join(" · ")}.
+          Not counted:{" "}
+          {[
+            review && `${review} for manual review`,
+            best && `${best} best practice, no success criterion`,
+            outside && `${outside} outside WCAG 2.2 A/AA`,
+            notices && `${notices} HTML_CodeSniffer notices`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          .
         </p>
       )}
       {external.length > 0 && (
