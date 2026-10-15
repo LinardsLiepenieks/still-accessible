@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tallyboard — Time tracking for small design studios</title>
+<style>
+  :root {
+    --cream: #fbf4e9;
+    --sand: #f1e2cb;
+    --clay: #c8643b;
+    --clay-dark: #a64e2b;
+    --terracotta: #e08a5f;
+    --olive: #6b7a3a;
+    --bark: #3d2b1f;
+    --umber: #6e5444;
+    --radius: 28px;
+    --radius-sm: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: var(--cream);
+    color: var(--bark);
+    line-height: 1.6;
+  }
+  h1, h2, h3 { line-height: 1.15; letter-spacing: -0.01em; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  .sans { font-family: "Trebuchet MS", "Segoe UI", Helvetica, Arial, sans-serif; }
+
+  /* Header */
+  header { padding: 20px 0; }
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--sand); border-radius: 999px; padding: 12px 14px 12px 24px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.3rem; }
+  .logo-mark {
+    width: 34px; height: 34px; border-radius: 12px; background: var(--clay);
+    display: grid; place-items: center; color: var(--cream);
+  }
+  nav ul { list-style: none; display: flex; gap: 28px; align-items: center; }
+  nav a.link { font-family: "Trebuchet MS", sans-serif; font-size: 0.95rem; color: var(--umber); }
+  nav a.link:hover { color: var(--clay); }
+  .btn {
+    display: inline-block; font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    background: var(--clay); color: var(--cream); padding: 12px 24px;
+    border-radius: 999px; font-weight: bold; border: 2px solid var(--clay);
+    transition: background .2s, transform .2s; cursor: pointer; font-size: 1rem;
+  }
+  .btn:hover { background: var(--clay-dark); border-color: var(--clay-dark); transform: translateY(-2px); }
+  .btn.ghost { background: transparent; color: var(--clay); }
+  .btn.ghost:hover { background: var(--clay); color: var(--cream); }
+
+  /* Hero */
+  .hero { padding: 64px 0 80px; }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+  .eyebrow {
+    display: inline-block; background: var(--sand); color: var(--olive);
+    padding: 6px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: bold; margin-bottom: 20px;
+  }
+  .hero h1 { font-size: clamp(2.4rem, 5vw, 3.9rem); margin-bottom: 20px; }
+  .hero h1 em { color: var(--clay); font-style: italic; }
+  .hero p { font-size: 1.15rem; color: var(--umber); max-width: 30em; margin-bottom: 32px; }
+  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+  .hero-img {
+    border-radius: 48px; overflow: hidden; background: var(--terracotta);
+    box-shadow: 14px 14px 0 var(--sand);
+  }
+  .hero-img img { display: block; width: 100%; height: auto; }
+
+  /* Features */
+  .section { padding: 80px 0; }
+  .section-head { text-align: center; max-width: 620px; margin: 0 auto 48px; }
+  .section-head h2 { font-size: clamp(1.9rem, 3.5vw, 2.7rem); margin-bottom: 12px; }
+  .section-head p { color: var(--umber); }
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .card {
+    background: #fff9f0; border: 2px solid var(--sand); border-radius: var(--radius); padding: 32px;
+  }
+  .icon {
+    width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; margin-bottom: 20px;
+  }
+  .icon svg { width: 32px; height: 32px; stroke: var(--cream); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .i1 { background: var(--clay); } .i2 { background: var(--olive); } .i3 { background: var(--terracotta); }
+  .card h3 { font-size: 1.35rem; margin-bottom: 10px; }
+  .card p { color: var(--umber); }
+
+  /* Testimonials */
+  .quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .quote {
+    background: #fff9f0; border: 2px solid var(--sand); border-radius: var(--radius);
+    padding: 32px; display: flex; flex-direction: column; margin: 0;
+  }
+  .quote:nth-child(2) { background: var(--sand); border-color: var(--sand); }
+  .quote-mark {
+    font-size: 3.5rem; line-height: 0.8; color: var(--clay); height: 28px; margin-bottom: 8px;
+  }
+  .quote blockquote { font-size: 1.1rem; font-style: italic; flex: 1; margin-bottom: 24px; }
+  .person { display: flex; align-items: center; gap: 14px; }
+  .person img {
+    width: 56px; height: 56px; border-radius: 50%; object-fit: cover; display: block;
+    border: 3px solid var(--terracotta); background: var(--terracotta);
+  }
+  .person strong { display: block; font-family: "Trebuchet MS", sans-serif; }
+  .person span { font-family: "Trebuchet MS", sans-serif; font-size: 0.9rem; color: var(--umber); }
+
+  /* Pricing */
+  .pricing-band { background: var(--sand); border-radius: 56px; margin: 0 16px; }
+  .section-head.tight { margin-bottom: 28px; }
+
+  .billing { display: flex; justify-content: center; margin-bottom: 44px; }
+  .toggle {
+    display: inline-flex; position: relative; background: var(--cream);
+    border-radius: 999px; padding: 6px; gap: 0;
+  }
+  .toggle button {
+    position: relative; z-index: 1; border: 0; background: transparent; cursor: pointer;
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-size: 0.98rem; font-weight: bold;
+    color: var(--umber); padding: 10px 24px; border-radius: 999px; transition: color .25s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .toggle button[aria-checked="true"] { color: var(--cream); }
+  .toggle button:focus-visible { outline: 3px solid var(--olive); outline-offset: 2px; }
+  .toggle .pill {
+    position: absolute; top: 6px; bottom: 6px; left: 6px; border-radius: 999px;
+    background: var(--clay); transition: transform .3s ease, width .3s ease; z-index: 0;
+  }
+  .save {
+    font-size: 0.72rem; background: var(--olive); color: var(--cream);
+    padding: 2px 9px; border-radius: 999px;
+  }
+
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: stretch; }
+  .plan {
+    background: var(--cream); border-radius: var(--radius); padding: 36px 32px;
+    display: flex; flex-direction: column; border: 2px solid transparent;
+  }
+  .plan.featured { background: var(--bark); color: var(--cream); transform: translateY(-12px); }
+  .plan .tag {
+    align-self: flex-start; background: var(--terracotta); color: var(--bark);
+    font-size: 0.75rem; font-weight: bold; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px;
+  }
+  .plan h3 { font-size: 1.4rem; }
+  .price { font-size: 3rem; font-weight: bold; margin: 12px 0 0; }
+  .price span { font-size: 1rem; font-weight: normal; color: var(--umber); }
+  .billed {
+    font-family: "Trebuchet MS", sans-serif; font-size: 0.85rem; color: var(--umber);
+    min-height: 1.4em; margin-bottom: 4px;
+  }
+  .plan.featured .price span, .plan.featured .desc, .plan.featured .billed { color: var(--sand); }
+  .desc { color: var(--umber); margin-bottom: 20px; }
+  .plan ul { list-style: none; margin-bottom: 28px; flex: 1; font-family: "Trebuchet MS", sans-serif; font-size: 0.95rem; }
+  .plan li { padding: 8px 0 8px 30px; position: relative; }
+  .plan li::before {
+    content: "✓"; position: absolute; left: 0; top: 8px; width: 20px; height: 20px;
+    border-radius: 50%; background: var(--olive); color: var(--cream); font-size: 0.7rem;
+    display: grid; place-items: center;
+  }
+  .plan .btn { text-align: center; }
+
+  /* Footer */
+  footer { padding: 64px 0 40px; }
+  .foot-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 32px; margin-bottom: 40px; }
+  .foot-grid h4 { font-family: "Trebuchet MS", sans-serif; margin-bottom: 12px; font-size: 0.95rem; }
+  .foot-grid ul { list-style: none; font-family: "Trebuchet MS", sans-serif; font-size: 0.92rem; }
+  .foot-grid li { margin-bottom: 8px; }
+  .foot-grid a { color: var(--umber); }
+  .foot-grid a:hover { color: var(--clay); }
+  .foot-grid p { color: var(--umber); margin-top: 12px; max-width: 18em; font-size: 0.95rem; }
+  .copy {
+    border-top: 2px solid var(--sand); padding-top: 24px; color: var(--umber);
+    font-family: "Trebuchet MS", sans-serif; font-size: 0.85rem; text-align: center;
+  }
+
+  @media (max-width: 860px) {
+    .hero-grid, .features, .quotes, .plans, .foot-grid { grid-template-columns: 1fr; }
+    .plan.featured { transform: none; }
+    nav ul li:not(:last-child) { display: none; }
+    .pricing-band { border-radius: 36px; margin: 0 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="nav">
+      <a href="#" class="logo">
+        <span class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 5v14M10 5v14M15 5v14M20 5v14M3 17L22 7"/></svg>
+        </span>
+        Tallyboard
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a class="link" href="#features">Features</a></li>
+          <li><a class="link" href="#testimonials">Customers</a></li>
+          <li><a class="link" href="#pricing">Pricing</a></li>
+          <li><a class="link" href="#footer">Contact</a></li>
+          <li><a class="btn" href="#pricing">Sign up</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow sans">Made for studios of 2–20 people</span>
+        <h1>Know where every <em>hour</em> of the project went.</h1>
+        <p>Tallyboard is the gentle, no-fuss time tracker for small design studios. Track work, keep projects on budget and send invoices that clients actually understand.</p>
+        <div class="hero-actions">
+          <a href="#pricing" class="btn">Start your free trial</a>
+          <a href="#features" class="btn ghost">See how it works</a>
+        </div>
+      </div>
+      <div class="hero-img">
+        <img src="https://placehold.co/600x520" alt="Tallyboard dashboard preview showing a weekly timesheet">
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Everything a studio needs, nothing it doesn't</h2>
+        <p class="sans">Built around the way creative teams really work: lots of projects, lots of switching, and very little patience for admin.</p>
+      </div>
+      <div class="features">
+        <article class="card">
+          <div class="icon i1">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>
+          </div>
+          <h3>One-tap timers</h3>
+          <p class="sans">Start, pause and switch between projects in a single tap, from your browser or your phone. Forgot to stop? We'll nudge you.</p>
+        </article>
+        <article class="card">
+          <div class="icon i2">
+            <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          </div>
+          <h3>Budgets at a glance</h3>
+          <p class="sans">See burn rate against every project budget in real time, so scope creep gets spotted long before the invoice goes out.</p>
+        </article>
+        <article class="card">
+          <div class="icon i3">
+            <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg>
+          </div>
+          <h3>Friendly invoicing</h3>
+          <p class="sans">Turn tracked hours into tidy, branded invoices in a few clicks. Clients get clear line items; you get paid sooner.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="testimonials" style="padding-top: 0;">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Loved by studios who'd rather be designing</h2>
+        <p class="sans">Here's what a few of our customers have to say.</p>
+      </div>
+      <div class="quotes">
+        <figure class="quote">
+          <div class="quote-mark" aria-hidden="true">“</div>
+          <blockquote>We used to guess our hours on Friday afternoons. Now every project's budget is honest, and our retainers finally make sense.</blockquote>
+          <figcaption class="person">
+            <img src="https://placehold.co/112x112" alt="Portrait of Maya Okafor" width="56" height="56">
+            <div>
+              <strong>Maya Okafor</strong>
+              <span>Founder, Fernhill Studio</span>
+            </div>
+          </figcaption>
+        </figure>
+        <figure class="quote">
+          <div class="quote-mark" aria-hidden="true">“</div>
+          <blockquote>The timers are so quick that the whole team actually uses them. It's the first tracker that hasn't felt like homework.</blockquote>
+          <figcaption class="person">
+            <img src="https://placehold.co/112x112" alt="Portrait of Tomás Herrera" width="56" height="56">
+            <div>
+              <strong>Tomás Herrera</strong>
+              <span>Creative Director, Marigold &amp; Co.</span>
+            </div>
+          </figcaption>
+        </figure>
+        <figure class="quote">
+          <div class="quote-mark" aria-hidden="true">“</div>
+          <blockquote>Our clients comment on how clear the invoices are. We get paid faster and have far fewer awkward emails about line items.</blockquote>
+          <figcaption class="person">
+            <img src="https://placehold.co/112x112" alt="Portrait of Priya Nair" width="56" height="56">
+            <div>
+              <strong>Priya Nair</strong>
+              <span>Partner, Kiln Design House</span>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section pricing-band" id="pricing">
+    <div class="wrap">
+      <div class="section-head tight">
+        <h2>Simple pricing that grows with your studio</h2>
+        <p class="sans">Every plan starts with a 14-day free trial. No card required.</p>
+      </div>
+
+      <div class="billing">
+        <div class="toggle" role="radiogroup" aria-label="Billing period">
+          <span class="pill" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="true" data-period="monthly">Monthly</button>
+          <button type="button" role="radio" aria-checked="false" data-period="annual">Annual <span class="save">Save 20%</span></button>
+        </div>
+      </div>
+
+      <div class="plans">
+        <article class="plan">
+          <h3>Solo</h3>
+          <div class="price"><b data-monthly="8" data-annual="6.40">$8</b><span> / month</span></div>
+          <p class="billed" aria-live="polite" data-monthly="Billed monthly" data-annual="$76.80 billed yearly">Billed monthly</p>
+          <p class="desc sans">For freelancers going it alone.</p>
+          <ul>
+            <li>1 user</li>
+            <li>Unlimited projects</li>
+            <li>Basic reports</li>
+            <li>PDF invoices</li>
+          </ul>
+          <a href="#" class="btn ghost">Start free trial</a>
+        </article>
+        <article class="plan featured">
+          <span class="tag sans">Most popular</span>
+          <h3>Studio</h3>
+          <div class="price"><b data-monthly="24" data-annual="19.20">$24</b><span> / month</span></div>
+          <p class="billed" aria-live="polite" data-monthly="Billed monthly" data-annual="$230.40 billed yearly">Billed monthly</p>
+          <p class="desc sans">For small teams of up to 10.</p>
+          <ul>
+            <li>Up to 10 users</li>
+            <li>Project budgets &amp; alerts</li>
+            <li>Team workload view</li>
+            <li>Branded invoices</li>
+          </ul>
+          <a href="#" class="btn">Start free trial</a>
+        </article>
+        <article class="plan">
+          <h3>Collective</h3>
+          <div class="price"><b data-monthly="59" data-annual="47.20">$59</b><span> / month</span></div>
+          <p class="billed" aria-live="polite" data-monthly="Billed monthly" data-annual="$566.40 billed yearly">Billed monthly</p>
+          <p class="desc sans">For growing studios with bigger needs.</p>
+          <ul>
+            <li>Up to 25 users</li>
+            <li>Advanced profit reports</li>
+            <li>Accounting integrations</li>
+            <li>Priority support</li>
+          </ul>
+          <a href="#" class="btn ghost">Start free trial</a>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="#" class="logo">
+          <span class="logo-mark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 5v14M10 5v14M15 5v14M20 5v14M3 17L22 7"/></svg>
+          </span>
+          Tallyboard
+        </a>
+        <p>Time tracking that respects your creative flow.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#">Changelog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Help centre</a></li>
+          <li><a href="#">Contact us</a></li>
+          <li><a href="#">Privacy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="copy">© 2026 Tallyboard. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var toggle = document.querySelector('.toggle');
+    var buttons = toggle.querySelectorAll('button');
+    var pill = toggle.querySelector('.pill');
+    var amounts = document.querySelectorAll('.price b');
+    var notes = document.querySelectorAll('.billed');
+
+    function format(n) {
+      return '$' + (Number.isInteger(n) ? n : n.toFixed(2));
+    }
+
+    function movePill() {
+      var active = toggle.querySelector('[aria-checked="true"]');
+      pill.style.width = active.offsetWidth + 'px';
+      pill.style.transform = 'translateX(' + (active.offsetLeft - 6) + 'px)';
+    }
+
+    function setPeriod(period) {
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-checked', String(b.dataset.period === period));
+      });
+      amounts.forEach(function (el) {
+        el.textContent = format(parseFloat(el.dataset[period]));
+      });
+      notes.forEach(function (el) {
+        el.textContent = el.dataset[period];
+      });
+      movePill();
+    }
+
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { setPeriod(b.dataset.period); });
+    });
+
+    toggle.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        var next = toggle.querySelector('[aria-checked="false"]');
+        next.focus();
+        setPeriod(next.dataset.period);
+        e.preventDefault();
+      }
+    });
+
+    window.addEventListener('resize', movePill);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(movePill);
+    setPeriod('monthly');
+  })();
+</script>
+
+</body>
+</html>

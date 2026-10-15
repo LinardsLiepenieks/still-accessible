@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tallyboard — Time tracking for design studios</title>
+<style>
+  :root {
+    --ink: #1d1b2e;
+    --muted: #5d5a70;
+    --bg: #faf8f5;
+    --card: #ffffff;
+    --accent: #e8594c;
+    --accent-dark: #c9463a;
+    --teal: #2a9d8f;
+    --line: #e7e2da;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+  }
+  a { color: inherit; text-decoration: none; }
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(250, 248, 245, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 72px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.2rem; }
+  .logo-mark {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--accent);
+    display: grid; place-items: center;
+  }
+  .logo-mark svg { width: 18px; height: 18px; }
+  nav ul { display: flex; gap: 28px; list-style: none; }
+  nav a { color: var(--muted); font-weight: 500; transition: color .2s; }
+  nav a:hover { color: var(--ink); }
+  .btn {
+    display: inline-block; padding: 12px 22px; border-radius: 999px;
+    font-weight: 600; font-size: 0.98rem; border: none; cursor: pointer;
+    background: var(--accent); color: #fff; transition: background .2s, transform .1s;
+  }
+  .btn:hover { background: var(--accent-dark); }
+  .btn:active { transform: translateY(1px); }
+  .btn-ghost {
+    background: transparent; color: var(--ink); border: 1px solid var(--line);
+  }
+  .btn-ghost:hover { background: var(--card); }
+
+  /* Hero */
+  .hero { padding: 96px 0 72px; text-align: center; }
+  .eyebrow {
+    display: inline-block; font-size: 0.85rem; font-weight: 600;
+    color: var(--teal); background: rgba(42,157,143,0.1);
+    padding: 6px 14px; border-radius: 999px; margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(2.4rem, 5.5vw, 4rem);
+    line-height: 1.1; letter-spacing: -0.02em;
+    max-width: 860px; margin: 0 auto 20px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    font-size: 1.15rem; color: var(--muted);
+    max-width: 580px; margin: 0 auto 36px;
+  }
+  .signup {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+  }
+  .signup input {
+    padding: 14px 20px; border-radius: 999px; border: 1px solid var(--line);
+    font: inherit; min-width: 260px; background: var(--card);
+  }
+  .signup input:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+  .signup .btn { padding: 14px 26px; }
+  .fine-print { font-size: 0.85rem; color: var(--muted); margin-top: 14px; }
+
+  /* Features */
+  section { padding: 80px 0; }
+  .section-head { text-align: center; margin-bottom: 56px; }
+  .section-head h2 {
+    font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+    letter-spacing: -0.02em; margin-bottom: 12px;
+  }
+  .section-head p { color: var(--muted); max-width: 560px; margin: 0 auto; }
+  .features {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+  }
+  .feature {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 32px;
+  }
+  .icon {
+    width: 52px; height: 52px; border-radius: 12px;
+    display: grid; place-items: center; margin-bottom: 20px;
+  }
+  .icon svg { width: 26px; height: 26px; }
+  .icon.coral { background: rgba(232,89,76,0.12); color: var(--accent); }
+  .icon.teal { background: rgba(42,157,143,0.12); color: var(--teal); }
+  .icon.sand { background: rgba(214,160,60,0.15); color: #b7801e; }
+  .feature h3 { font-size: 1.25rem; margin-bottom: 10px; }
+  .feature p { color: var(--muted); font-size: 0.98rem; }
+
+  /* Pricing */
+  .pricing { background: #f2eee8; }
+  .plans {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px; align-items: stretch;
+  }
+  .plan {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 36px 30px;
+    display: flex; flex-direction: column;
+  }
+  .plan.featured { border: 2px solid var(--accent); position: relative; }
+  .badge {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #fff; font-size: 0.8rem; font-weight: 600;
+    padding: 4px 14px; border-radius: 999px;
+  }
+  .plan h3 { font-size: 1.2rem; }
+  .plan .desc { color: var(--muted); font-size: 0.95rem; margin: 6px 0 20px; }
+  .price { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.02em; }
+  .price small { font-size: 1rem; font-weight: 500; color: var(--muted); }
+  .plan ul { list-style: none; margin: 24px 0 32px; flex: 1; }
+  .plan li {
+    padding: 8px 0 8px 28px; position: relative; color: var(--ink); font-size: 0.97rem;
+  }
+  .plan li::before {
+    content: ""; position: absolute; left: 0; top: 15px;
+    width: 14px; height: 8px; border-left: 2px solid var(--teal); border-bottom: 2px solid var(--teal);
+    transform: rotate(-45deg);
+  }
+  .plan .btn { text-align: center; }
+  .plan .btn-ghost { width: 100%; }
+  .plan .btn-solid { width: 100%; }
+
+  /* Footer */
+  footer { background: var(--ink); color: #c9c6d6; padding: 64px 0 32px; }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 40px;
+    margin-bottom: 48px;
+  }
+  footer .logo { color: #fff; margin-bottom: 14px; }
+  footer .tagline { font-size: 0.95rem; max-width: 280px; }
+  footer h4 { color: #fff; font-size: 0.95rem; margin-bottom: 14px; }
+  footer ul { list-style: none; }
+  footer li { margin-bottom: 10px; }
+  footer li a { font-size: 0.95rem; transition: color .2s; }
+  footer li a:hover { color: #fff; }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.12); padding-top: 24px;
+    font-size: 0.88rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+
+  @media (max-width: 760px) {
+    nav ul { display: none; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .hero { padding: 64px 0 56px; }
+    section { padding: 60px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="#" class="logo">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </span>
+      Tallyboard
+    </a>
+    <nav>
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#login">Log in</a></li>
+      </ul>
+    </nav>
+    <a href="#signup" class="btn">Start free</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="signup">
+    <div class="container">
+      <span class="eyebrow">Built for small design studios</span>
+      <h1>Track every hour. <span>Bill every project</span> without the spreadsheet.</h1>
+      <p>Tallyboard gives your studio simple timers, clear project budgets and invoice-ready reports, so you spend less time counting hours and more time designing.</p>
+      <form class="signup" onsubmit="event.preventDefault(); this.querySelector('button').textContent='You\'re on the list!';">
+        <input type="email" placeholder="you@studio.com" required aria-label="Work email">
+        <button type="submit" class="btn">Sign up free</button>
+      </form>
+      <p class="fine-print">Free for up to 3 team members. No credit card required.</p>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="container">
+      <div class="section-head">
+        <h2>Everything your studio needs, nothing it doesn't</h2>
+        <p>Tallyboard keeps time tracking light so your team actually uses it.</p>
+      </div>
+      <div class="features">
+        <article class="feature">
+          <div class="icon coral">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
+          </div>
+          <h3>One-click timers</h3>
+          <p>Start a timer from the menu bar, a browser tab or your phone. Switch projects in a single tap and never lose a minute.</p>
+        </article>
+        <article class="feature">
+          <div class="icon teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+          </div>
+          <h3>Live project budgets</h3>
+          <p>See hours against each client's budget in real time. Get a nudge before a project runs over and a scope conversation gets awkward.</p>
+        </article>
+        <article class="feature">
+          <div class="icon sand">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          </div>
+          <h3>Invoice-ready reports</h3>
+          <p>Turn approved hours into clean, client-friendly invoices and CSV exports in a few clicks, with rates and notes already attached.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing" id="pricing">
+    <div class="container">
+      <div class="section-head">
+        <h2>Simple pricing that grows with your studio</h2>
+        <p>Start free and upgrade when your team is ready. Cancel anytime.</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3>Starter</h3>
+          <p class="desc">For freelancers and two-person studios.</p>
+          <div class="price">$0 <small>/ month</small></div>
+          <ul>
+            <li>Up to 3 team members</li>
+            <li>Unlimited projects</li>
+            <li>Manual and timer tracking</li>
+            <li>CSV export</li>
+          </ul>
+          <a href="#signup" class="btn btn-ghost">Start free</a>
+        </div>
+        <div class="plan featured">
+          <span class="badge">Most popular</span>
+          <h3>Studio</h3>
+          <p class="desc">For growing studios with multiple clients.</p>
+          <div class="price">$12 <small>/ user / month</small></div>
+          <ul>
+            <li>Unlimited team members</li>
+            <li>Project budgets and alerts</li>
+            <li>Invoice generation</li>
+            <li>Client access portal</li>
+            <li>Priority email support</li>
+          </ul>
+          <a href="#signup" class="btn">Start 14-day trial</a>
+        </div>
+        <div class="plan">
+          <h3>Agency</h3>
+          <p class="desc">For established studios with complex billing.</p>
+          <div class="price">$24 <small>/ user / month</small></div>
+          <ul>
+            <li>Everything in Studio</li>
+            <li>Multiple billing rates per client</li>
+            <li>Team utilisation reports</li>
+            <li>Accounting integrations</li>
+            <li>Dedicated onboarding</li>
+          </ul>
+          <a href="#signup" class="btn btn-ghost">Contact sales</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="login">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="#" class="logo">
+          <span class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </span>
+          Tallyboard
+        </a>
+        <p class="tagline">Time tracking and invoicing made for small design studios.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#">Changelog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#">Help centre</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">Log in</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Tallyboard. All rights reserved.</span>
+      <span><a href="#">Privacy</a> · <a href="#">Terms</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tallyboard | Time tracking for small design studios</title>
+<style>
+  :root {
+    --cream: #fbf6ee;
+    --sand: #f1e6d4;
+    --clay: #c26a43;
+    --clay-dark: #a4522f;
+    --olive: #5d6b3a;
+    --olive-light: #dfe5c9;
+    --bark: #3b2c22;
+    --muted: #7a6656;
+    --white: #ffffff;
+    --radius-lg: 28px;
+    --radius-md: 20px;
+    --radius-sm: 999px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    background: var(--cream);
+    color: var(--bark);
+    line-height: 1.6;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  .container {
+    width: min(1120px, 92%);
+    margin: 0 auto;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(251, 246, 238, 0.95);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--sand);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0;
+    gap: 1rem;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: bold;
+    font-size: 1.3rem;
+  }
+
+  .logo-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: var(--clay);
+    display: grid;
+    place-items: center;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 1.8rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.98rem;
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--bark); }
+
+  .nav-toggle {
+    display: none;
+    background: var(--sand);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.9rem;
+    font: inherit;
+    cursor: pointer;
+    color: var(--bark);
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--clay);
+    color: var(--white);
+    padding: 0.85rem 1.7rem;
+    border-radius: var(--radius-sm);
+    border: none;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .btn:hover { background: var(--clay-dark); transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--bark);
+    border: 2px solid var(--sand);
+  }
+
+  .btn-ghost:hover { background: var(--sand); }
+
+  /* Hero */
+  .hero {
+    padding: 5rem 0 4rem;
+    background:
+      radial-gradient(circle at 85% 20%, var(--olive-light) 0, transparent 35%),
+      var(--cream);
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    background: var(--sand);
+    color: var(--olive);
+    padding: 0.35rem 0.9rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    margin-bottom: 1.2rem;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    line-height: 1.1;
+    margin-bottom: 1.2rem;
+  }
+
+  h1 span { color: var(--clay); font-style: italic; }
+
+  .hero p.pitch {
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 34rem;
+    margin-bottom: 2rem;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .hero-note {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .hero-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 1.8rem;
+    box-shadow: 0 20px 50px rgba(59, 44, 34, 0.12);
+  }
+
+  .hero-card img {
+    width: 100%;
+    border-radius: var(--radius-md);
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .timer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--sand);
+    border-radius: var(--radius-md);
+    padding: 0.9rem 1.1rem;
+    font-size: 0.95rem;
+  }
+
+  .timer-row strong { color: var(--olive); }
+
+  /* Sections */
+  section { padding: 5rem 0; }
+
+  .section-head {
+    text-align: center;
+    max-width: 40rem;
+    margin: 0 auto 3rem;
+  }
+
+  .section-head h2 {
+    font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+    margin-bottom: 0.8rem;
+  }
+
+  .section-head p { color: var(--muted); }
+
+  /* Features */
+  .features { background: var(--sand); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .feature-card {
+    background: var(--cream);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+  }
+
+  .icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 1.2rem;
+  }
+
+  .icon.clay { background: #f3d9c9; color: var(--clay-dark); }
+  .icon.olive { background: var(--olive-light); color: var(--olive); }
+  .icon.bark { background: #e6d9c9; color: var(--bark); }
+
+  .feature-card h3 { font-size: 1.25rem; margin-bottom: 0.6rem; }
+  .feature-card p { color: var(--muted); font-size: 0.98rem; }
+
+  /* Pricing */
+  .billing-toggle {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.9rem;
+    margin: -1.5rem auto 3rem;
+    font-size: 1rem;
+  }
+
+  .billing-toggle .label {
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+
+  .billing-toggle .label.active { color: var(--bark); font-weight: bold; }
+
+  .switch {
+    position: relative;
+    width: 60px;
+    height: 34px;
+    background: var(--sand);
+    border: 2px solid #e2d3bc;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.2s;
+  }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--clay);
+    transition: transform 0.25s ease;
+  }
+
+  .switch[aria-checked="true"] { background: var(--olive-light); border-color: #c9d3ad; }
+  .switch[aria-checked="true"]::after { transform: translateX(26px); background: var(--olive); }
+
+  .switch:focus-visible { outline: 3px solid var(--clay); outline-offset: 3px; }
+
+  .save-chip {
+    background: var(--clay);
+    color: var(--white);
+    font-size: 0.8rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--radius-sm);
+    margin-left: 0.2rem;
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
+  .plan {
+    background: var(--white);
+    border: 1px solid var(--sand);
+    border-radius: var(--radius-lg);
+    padding: 2.2rem 2rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .plan.featured {
+    background: var(--bark);
+    color: var(--cream);
+    border-color: var(--bark);
+    transform: translateY(-10px);
+  }
+
+  .plan h3 { font-size: 1.3rem; margin-bottom: 0.4rem; }
+
+  .plan .desc { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.5rem; }
+  .plan.featured .desc { color: #cdbfae; }
+
+  .price {
+    font-size: 2.8rem;
+    font-weight: bold;
+    margin-bottom: 0.3rem;
+  }
+
+  .price small {
+    font-size: 1rem;
+    font-weight: normal;
+    color: var(--muted);
+  }
+  .plan.featured .price small { color: #cdbfae; }
+
+  .billing-note {
+    font-size: 0.85rem;
+    color: var(--muted);
+    min-height: 1.4em;
+    margin-bottom: 1.5rem;
+  }
+  .plan.featured .billing-note { color: #cdbfae; }
+
+  .plan ul {
+    list-style: none;
+    margin-bottom: 2rem;
+    flex-grow: 1;
+  }
+
+  .plan li {
+    padding: 0.45rem 0 0.45rem 1.6rem;
+    position: relative;
+    font-size: 0.97rem;
+  }
+
+  .plan li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.9rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--olive);
+  }
+
+  .plan.featured li::before { background: var(--clay); }
+
+  .plan .btn { text-align: center; }
+
+  .plan .btn-ghost { text-align: center; }
+
+  .badge {
+    display: inline-block;
+    background: var(--clay);
+    color: var(--white);
+    font-size: 0.8rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-sm);
+    margin-bottom: 1rem;
+    align-self: flex-start;
+  }
+
+  /* Testimonials */
+  .testimonials { padding-bottom: 4rem; }
+
+  .testimonial-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .testimonial {
+    background: var(--white);
+    border: 1px solid var(--sand);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .quote-mark {
+    font-size: 3rem;
+    line-height: 1;
+    color: var(--clay);
+    margin-bottom: 0.5rem;
+  }
+
+  .testimonial blockquote {
+    font-size: 1.02rem;
+    color: var(--bark);
+    flex-grow: 1;
+    margin-bottom: 1.6rem;
+    font-style: italic;
+  }
+
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--sand);
+  }
+
+  .author img {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--sand);
+  }
+
+  .author-name { font-weight: bold; font-size: 0.98rem; }
+
+  .author-studio { font-size: 0.88rem; color: var(--muted); }
+
+  /* Footer */
+  footer {
+    background: var(--bark);
+    color: #d9cbb9;
+    padding: 4rem 0 2rem;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 2.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .footer-grid h4 {
+    color: var(--cream);
+    margin-bottom: 1rem;
+    font-size: 1rem;
+  }
+
+  .footer-grid ul { list-style: none; }
+  .footer-grid li { margin-bottom: 0.6rem; }
+  .footer-grid a { font-size: 0.95rem; transition: color 0.2s; }
+  .footer-grid a:hover { color: var(--white); }
+
+  .footer-brand p {
+    margin-top: 0.8rem;
+    font-size: 0.95rem;
+    max-width: 22rem;
+    color: #b9a895;
+  }
+
+  .footer-bottom {
+    border-top: 1px solid #5a4739;
+    padding-top: 1.5rem;
+    font-size: 0.875rem;
+    color: #b9a895;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .feature-grid, .pricing-grid, .testimonial-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
+    .plan.featured { transform: none; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 720px) {
+    .nav-toggle { display: block; }
+    .nav-links {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      gap: 0;
+      background: var(--cream);
+      border-bottom: 1px solid var(--sand);
+      padding: 0.5rem 4%;
+    }
+    .nav-links.open { display: flex; }
+    .nav-links li a { display: block; padding: 0.8rem 0; }
+    .nav { position: relative; }
+    .nav .btn { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="#" class="logo">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+      </span>
+      Tallyboard
+    </a>
+
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#testimonials">Stories</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#login">Log in</a></li>
+    </ul>
+
+    <a href="#signup" class="btn">Start free</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container hero-inner">
+      <div>
+        <span class="eyebrow">Built for small design studios</span>
+        <h1>Track every hour, <span>without the fuss.</span></h1>
+        <p class="pitch">Tallyboard keeps your studio's time honest. Start a timer with one click, tie hours to client projects, and turn logged work into invoices your clients actually understand.</p>
+        <div class="hero-cta">
+          <a href="#signup" class="btn">Sign up free</a>
+          <a href="#features" class="btn btn-ghost">See how it works</a>
+        </div>
+        <p class="hero-note">Free for three seats. No credit card required.</p>
+      </div>
+
+      <div class="hero-card" aria-label="Tallyboard preview">
+        <img src="https://placehold.co/560x340" alt="Placeholder preview of the Tallyboard timesheet">
+        <div class="timer-row">
+          <span>Logo refresh · Brightside Co.</span>
+          <strong>01:42:17</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="container">
+      <div class="section-head">
+        <h2>Less admin, more making</h2>
+        <p>Everything a small studio needs to know where its hours went, and nothing it doesn't.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="icon clay">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+          </div>
+          <h3>One-click timers</h3>
+          <p>Start, pause and switch between projects from the menu bar or your phone. Forgotten timers get flagged before they ruin your week.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="icon olive">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v4H4zM4 12h7v8H4zM13 12h7v8h-7z"/></svg>
+          </div>
+          <h3>Project boards</h3>
+          <p>See budgets, hours and deadlines for every client job on a single calm board. Know which projects are running hot before they do.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="icon bark">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h5"/></svg>
+          </div>
+          <h3>Invoices in a click</h3>
+          <p>Turn approved hours into clean, branded invoices. Send them to clients with a link they can pay from, no spreadsheet required.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing" id="pricing">
+    <div class="container">
+      <div class="section-head">
+        <h2>Simple pricing for studios of any size</h2>
+        <p>Start free and upgrade when your team grows. Cancel any time.</p>
+      </div>
+
+      <div class="billing-toggle">
+        <span class="label active" id="label-monthly">Monthly</span>
+        <button class="switch" role="switch" aria-checked="false" aria-labelledby="label-monthly label-annual" id="billing-switch"></button>
+        <span class="label" id="label-annual">Annual</span>
+        <span class="save-chip">Save 20%</span>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="plan">
+          <h3>Sketch</h3>
+          <p class="desc">For freelancers and two-person studios getting started.</p>
+          <div class="price">$0 <small>/ month</small></div>
+          <p class="billing-note">Free forever</p>
+          <ul>
+            <li>Up to 3 team members</li>
+            <li>Unlimited time entries</li>
+            <li>Two active projects</li>
+            <li>Weekly summary emails</li>
+          </ul>
+          <a href="#signup" class="btn btn-ghost">Start free</a>
+        </div>
+
+        <div class="plan featured">
+          <span class="badge">Most popular</span>
+          <h3>Studio</h3>
+          <p class="desc">For growing studios that bill clients by the hour.</p>
+          <div class="price">
+            <span class="price-amount" data-monthly="18" data-annual="14.40">$18</span>
+            <small>/ seat / month</small>
+          </div>
+          <p class="billing-note price-note" data-monthly="Billed monthly" data-annual="Billed annually at $172.80 per seat">Billed monthly</p>
+          <ul>
+            <li>Unlimited team members</li>
+            <li>Unlimited projects and clients</li>
+            <li>Branded invoices and payment links</li>
+            <li>Budget alerts and utilisation reports</li>
+          </ul>
+          <a href="#signup" class="btn">Start 30-day trial</a>
+        </div>
+
+        <div class="plan">
+          <h3>Atelier</h3>
+          <p class="desc">For established studios with complex billing needs.</p>
+          <div class="price">
+            <span class="price-amount" data-monthly="34" data-annual="27.20">$34</span>
+            <small>/ seat / month</small>
+          </div>
+          <p class="billing-note price-note" data-monthly="Billed monthly" data-annual="Billed annually at $326.40 per seat">Billed monthly</p>
+          <ul>
+            <li>Everything in Studio</li>
+            <li>Multiple currencies and tax rules</li>
+            <li>Xero and QuickBooks sync</li>
+            <li>Priority email support</li>
+          </ul>
+          <a href="#contact" class="btn btn-ghost">Talk to us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="testimonials" id="testimonials">
+    <div class="container">
+      <div class="section-head">
+        <h2>Loved by studios like yours</h2>
+        <p>Hear from designers who swapped spreadsheets for a calmer way to track their work.</p>
+      </div>
+
+      <div class="testimonial-grid">
+        <figure class="testimonial">
+          <div class="quote-mark" aria-hidden="true">&ldquo;</div>
+          <blockquote>Tallyboard finally gave us an honest picture of where our hours go. We priced our next three projects with confidence instead of guessing.</blockquote>
+          <figcaption class="author">
+            <img src="https://placehold.co/104x104" alt="Portrait of Amara Okafor">
+            <div>
+              <div class="author-name">Amara Okafor</div>
+              <div class="author-studio">Founder, Hollow Oak Studio</div>
+            </div>
+          </figcaption>
+        </figure>
+
+        <figure class="testimonial">
+          <div class="quote-mark" aria-hidden="true">&ldquo;</div>
+          <blockquote>Invoices used to take me an entire Friday. Now they go out in a few clicks, and clients actually understand what they're paying for.</blockquote>
+          <figcaption class="author">
+            <img src="https://placehold.co/104x104" alt="Portrait of Tomas Lindqvist">
+            <div>
+              <div class="author-name">Tomas Lindqvist</div>
+              <div class="author-studio">Principal, Field &amp; Form</div>
+            </div>
+          </figcaption>
+        </figure>
+
+        <figure class="testimonial">
+          <div class="quote-mark" aria-hidden="true">&ldquo;</div>
+          <blockquote>The one-click timer is so simple that everyone on our team actually uses it. Our utilisation numbers have never been this clean.</blockquote>
+          <figcaption class="author">
+            <img src="https://placehold.co/104x104" alt="Portrait of Priya Raman">
+            <div>
+              <div class="author-name">Priya Raman</div>
+              <div class="author-studio">Creative Director, Juniper &amp; Co.</div>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="about">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="logo" style="color: var(--cream);">
+          <span class="logo-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+          </span>
+          Tallyboard
+        </a>
+        <p>Time tracking and invoicing made for small design studios that would rather be designing.</p>
+      </div>
+
+      <div>
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#changelog">Changelog</a></li>
+          <li><a href="#integrations">Integrations</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#blog">Blog</a></li>
+          <li><a href="#careers">Careers</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#help">Help centre</a></li>
+          <li><a href="#privacy">Privacy</a></li>
+          <li><a href="#terms">Terms</a></li>
+          <li><a href="#status">Status</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 Tallyboard. All rights reserved.</span>
+      <span>Made for studios, by studios.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    // Mobile navigation
+    var toggle = document.querySelector('.nav-toggle');
+    var links = document.getElementById('nav-links');
+
+    toggle.addEventListener('click', function () {
+      var open = links.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    links.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        links.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // Monthly / annual pricing toggle
+    var sw = document.getElementById('billing-switch');
+    var labelMonthly = document.getElementById('label-monthly');
+    var labelAnnual = document.getElementById('label-annual');
+    var amounts = document.querySelectorAll('.price-amount');
+    var notes = document.querySelectorAll('.price-note');
+
+    function formatPrice(value) {
+      return '$' + (Number.isInteger(value) ? value : value.toFixed(2));
+    }
+
+    function setBilling(annual) {
+      sw.setAttribute('aria-checked', annual ? 'true' : 'false');
+      labelMonthly.classList.toggle('active', !annual);
+      labelAnnual.classList.toggle('active', annual);
+
+      amounts.forEach(function (el) {
+        var value = parseFloat(annual ? el.dataset.annual : el.dataset.monthly);
+        el.textContent = formatPrice(value);
+      });
+
+      notes.forEach(function (el) {
+        el.textContent = annual ? el.dataset.annual : el.dataset.monthly;
+      });
+    }
+
+    sw.addEventListener('click', function () {
+      var annual = sw.getAttribute('aria-checked') !== 'true';
+      setBilling(annual);
+    });
+
+    setBilling(false);
+  })();
+</script>
+
+</body>
+</html>

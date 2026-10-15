@@ -4,7 +4,7 @@
 // source, because that's what the engines audited. Comments and
 // whitespace-only text never reach it.
 
-import type { Browser } from "playwright";
+import type { Browser, Page } from "playwright";
 import type { DomNode } from "../../shared/types.ts";
 import { installElementPath } from "./element.ts";
 import { withPage } from "./render.ts";
@@ -50,11 +50,13 @@ export interface Snapshotter {
   take: (browser: Browser, html: string) => Promise<DomNode[]>;
 }
 
+/** The snapshot of a page already open; Control 3 also takes one after editing the page in place. */
+export async function snapshotPage(page: Page): Promise<DomNode[]> {
+  await installElementPath(page);
+  return page.evaluate(`(${collect.toString()})()`) as Promise<DomNode[]>;
+}
+
 export const domSnapshotter: Snapshotter = {
   fingerprint: snapshotFingerprint(),
-  take: (browser, html) =>
-    withPage(browser, html, SNAPSHOT.viewport, async ({ page }) => {
-      await installElementPath(page);
-      return page.evaluate(`(${collect.toString()})()`) as Promise<DomNode[]>;
-    }),
+  take: (browser, html) => withPage(browser, html, SNAPSHOT.viewport, ({ page }) => snapshotPage(page)),
 };
