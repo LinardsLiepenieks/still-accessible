@@ -5,13 +5,18 @@
 // same model: never a fallback), counting the attempts.
 
 import type { KeyCheck, ProviderId, Reasoning } from "../../shared/types.ts";
-import { catalogOf, findModel, keyOf } from "../providers.ts";
+import { catalogOf, effortFor, findModel, keyOf, kindOf } from "../providers.ts";
 import { createAnthropicClient } from "./anthropic.ts";
+import { createClaudeCodeClient } from "./claude-code.ts";
 import { createOpenAIClient } from "./openai.ts";
 import { ModelError, type ClientFactory, type History, type TurnResult } from "./types.ts";
 
 export const defaultClients: ClientFactory = (provider, apiKey) =>
-  provider === "anthropic" ? createAnthropicClient(apiKey) : createOpenAIClient(apiKey);
+  provider === "anthropic"
+    ? createAnthropicClient(apiKey)
+    : provider === "openai"
+      ? createOpenAIClient(apiKey)
+      : createClaudeCodeClient({ catalog: catalogOf("claude-code").map((m) => m.id) });
 
 export interface TurnInput {
   model: string;
@@ -43,6 +48,7 @@ const wait = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
 
 export function createModelService({ envPath, clients = defaultClients, maxAttempts = 4, sleep = wait }: Options) {
   function clientFor(provider: ProviderId) {
+    if (kindOf(provider) === "claude-code") return clients(provider, "");
     const key = keyOf(envPath, provider);
     // Never let an SDK fall back to other credentials on this machine.
     if (!key) throw new ModelError("auth", `No API key set for ${provider}.`);
@@ -52,7 +58,7 @@ export function createModelService({ envPath, clients = defaultClients, maxAttem
   return {
     async checkKey(provider: ProviderId): Promise<KeyCheck> {
       const ours = catalogOf(provider).map((m) => m.id);
-      if (!keyOf(envPath, provider)) return { status: "no-key", message: null, models: ours.map((id) => ({ id, available: false })) };
+      if (kindOf(provider) === "api-key" && !keyOf(envPath, provider)) return { status: "no-key", message: null, models: ours.map((id) => ({ id, available: false })) };
       try {
         const theirs = new Set(await clientFor(provider).listModels());
         return { status: "ok", message: null, models: ours.map((id) => ({ id, available: theirs.has(id) })) };
@@ -68,13 +74,13 @@ export function createModelService({ envPath, clients = defaultClients, maxAttem
       const found = findModel(input.model);
       if (!found) throw new ModelError("not_found", `${input.model} isn't in the model catalogue.`);
       const { provider, model } = found;
-      const effort = input.reasoning === "default" ? null : input.reasoning === "lowest" ? model.effort.lowest : model.effort.highest;
+      const effort = effortFor(model, input.reasoning);
       const client = clientFor(provider);
 
       for (let attempt = 1; ; attempt++) {
         try {
           const turn = await client.generateTurn({
-            model: model.id,
+            model: model.sendAs ?? model.id,
             system: input.system,
             history: input.history,
             prompt: input.prompt,

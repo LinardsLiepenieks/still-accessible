@@ -11,5 +11,5 @@ const meta: Meta<typeof Dashboard> = {
 export default meta;
 type Story = StoryObj<typeof Dashboard>;
 
-export const DraftsAndQueued: Story = { args: { experiments: MOCK_SUMMARIES } };
+export const AllStates: Story = { args: { experiments: MOCK_SUMMARIES } };
 export const Empty: Story = { args: { experiments: [] } };

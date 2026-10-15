@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { ExperimentSummary } from "../../../../src/shared/types.ts";
 import { statusText } from "../../lib/summary.ts";
@@ -9,10 +10,12 @@ interface Props {
   experiments: ExperimentSummary[];
   currentId?: string;
   page?: "new" | "models" | null;
+  /** Shown under the current experiment: its run tree. */
+  currentTree?: ReactNode;
 }
 
 /** The sidebar every screen shares. The dashboard lays the same parts out row by row instead. */
-export function Sidebar({ experiments, currentId, page = null }: Props) {
+export function Sidebar({ experiments, currentId, page = null, currentTree }: Props) {
   return (
     <aside className="sb" aria-label="Experiments">
       <SidebarHeader newCurrent={page === "new"} />
@@ -28,6 +31,7 @@ export function Sidebar({ experiments, currentId, page = null }: Props) {
               running={e.status === "running"}
               current={e.id === currentId}
             />
+            {e.id === currentId && currentTree}
             <div className="sb-gap" />
           </li>
         ))}

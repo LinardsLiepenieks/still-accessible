@@ -3,7 +3,7 @@
 // reasoning items included, are appended unchanged for the next turn.
 
 import OpenAI from "openai";
-import { ModelError, type ModelClient, type StopReason, type TurnRequest, type TurnResult } from "./types.ts";
+import { ModelError, type ClientPart, type ModelClient, type StopReason, type TurnRequest, type TurnResult } from "./types.ts";
 
 type Item = OpenAI.Responses.ResponseInputItem;
 
@@ -15,6 +15,15 @@ function toModelError(err: unknown): ModelError {
   if (err instanceof OpenAI.APIConnectionError) return new ModelError("network", err.message);
   if (err instanceof OpenAI.APIError) return new ModelError(err.status && err.status >= 500 ? "server" : "unknown", err.message, err.status ?? null);
   return new ModelError("unknown", err instanceof Error ? err.message : String(err));
+}
+
+/** Reasoning items carry a summary only when one was asked for; without it the reasoning is hidden. */
+export function openaiParts(output: OpenAI.Responses.ResponseOutputItem[]): ClientPart[] {
+  return output.flatMap((o): ClientPart[] => {
+    if (o.type === "reasoning") return [{ kind: "thinking", text: o.summary.map((s) => s.text).join("\n\n") || null }];
+    if (o.type === "message") return o.content.flatMap((c): ClientPart[] => (c.type === "output_text" ? [{ kind: "text", text: c.text }] : [{ kind: "text", text: c.refusal }]));
+    return [];
+  });
 }
 
 function stopOf(r: OpenAI.Responses.Response): { stop: StopReason; raw: string } {
@@ -58,6 +67,7 @@ export function createOpenAIClient(apiKey: string): ModelClient {
         return {
           history: [...input, ...(response.output as Item[])],
           text: response.output_text,
+          parts: openaiParts(response.output),
           stop,
           stopRaw: raw,
           usage: { inputTokens: u?.input_tokens ?? 0, outputTokens: u?.output_tokens ?? 0, reasoningTokens: u?.output_tokens_details?.reasoning_tokens ?? null },

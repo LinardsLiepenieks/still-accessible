@@ -1,0 +1,5 @@
+.pframe { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pframe-frame { width: 100%; border: 1px solid var(--sel); background: #fff; box-shadow: 0 1px 2px rgba(18, 22, 29, .05), 0 6px 18px -6px rgba(18, 22, 29, .09); }
+.pframe-box { position: relative; overflow: hidden; background: #fff; border: 1px solid var(--sel); border-top: 0; box-shadow: 0 1px 2px rgba(18, 22, 29, .05), 0 6px 18px -6px rgba(18, 22, 29, .09); }
+.pframe-box .pframe-frame { position: absolute; left: 0; top: 0; border: 0; box-shadow: none; transform-origin: 0 0; }
+.pframe-open { align-self: flex-end; font-size: 12px; color: var(--muted); }

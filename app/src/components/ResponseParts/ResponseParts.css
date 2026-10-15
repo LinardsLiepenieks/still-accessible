@@ -1,0 +1,9 @@
+.rparts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.rparts-item { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: baseline; font-size: 14px; }
+.rparts-kind { color: var(--muted); }
+.rparts-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.rparts-item details summary { cursor: pointer; color: var(--muted); }
+.rparts-item details .rparts-text { margin-top: 8px; color: var(--muted); }
+.rparts-muted, .rparts-empty { color: var(--muted); }
+.rparts-empty { margin: 0; font-size: 14px; }
+.rparts-code { font-size: 13px; }

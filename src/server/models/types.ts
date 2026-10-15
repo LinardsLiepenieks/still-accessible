@@ -1,7 +1,12 @@
 // The one interface every provider client implements. The service talks to
 // this; nothing above the service knows which provider it's talking to.
 
-import type { ProviderId } from "../../shared/types.ts";
+import type { ProviderId, ResponsePart, StopReason } from "../../shared/types.ts";
+
+export type { StopReason };
+
+/** A reply as a client sees it: thinking and text, in order. The runner cuts the page out into a code part. */
+export type ClientPart = Exclude<ResponsePart, { kind: "code" }>;
 
 /**
  * A conversation in the provider's own format (Anthropic messages, OpenAI
@@ -21,13 +26,13 @@ export interface TurnRequest {
   maxOutputTokens: number;
 }
 
-export type StopReason = "end" | "max_tokens" | "refusal" | "other";
-
 export interface TurnResult {
   /** The history with this turn's user message and the model's raw output appended, unchanged. */
   history: History;
   /** The model's visible text, all text blocks joined. */
   text: string;
+  /** The reply's thinking and text, in the order produced. */
+  parts: ClientPart[];
   stop: StopReason;
   /** The provider's own stop value, e.g. "end_turn" or "incomplete: max_output_tokens". */
   stopRaw: string;

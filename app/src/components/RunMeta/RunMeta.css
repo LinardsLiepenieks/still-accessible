@@ -1,0 +1,8 @@
+.rmeta { display: flex; flex-direction: column; gap: 14px; max-width: 960px; margin-bottom: 24px; }
+.rmeta-list { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px 24px; }
+.rmeta-row { display: flex; flex-direction: column; gap: 2px; }
+.rmeta-row dt { color: var(--muted); }
+.rmeta-row dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.rmeta-err { margin: 0; padding: 10px 14px; background: #fde1d5; color: var(--worse); font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.rmeta-system summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+.rmeta-system pre { margin: 8px 0 0; padding: 12px; background: var(--field); box-shadow: var(--hair); font-size: 12px; white-space: pre-wrap; }

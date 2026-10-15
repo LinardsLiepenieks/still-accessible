@@ -13,12 +13,16 @@ function api(): Plugin {
     name: "still-accessible-api",
     async configureServer(server) {
       const at = (p: string) => pathToFileURL(resolve(ROOT, p)).href;
-      const { createApi } = await import(/* @vite-ignore */ at("src/server/api.ts"));
+      const { createApi, createPages } = await import(/* @vite-ignore */ at("src/server/api.ts"));
       const { createStore } = await import(/* @vite-ignore */ at("src/server/storage.ts"));
-      const { paths } = await import(/* @vite-ignore */ at("src/server/main.ts"));
+      const { paths, startRunner } = await import(/* @vite-ignore */ at("src/server/main.ts"));
       const p = paths();
-      const handle = createApi(createStore(p.data), p.env);
+      const store = createStore(p.data);
+      const runner = startRunner(store, p);
+      const handle = createApi(store, p.env, { onQueued: () => void runner?.kick() });
+      const pages = createPages(store);
       server.middlewares.use((req, res, next) => {
+        if (pages(req, res)) return;
         handle(req, res).then((done: boolean) => done || next(), next);
       });
     },

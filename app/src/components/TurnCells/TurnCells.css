@@ -1,0 +1,6 @@
+/* Height comes from the row; cells fill their grid track. */
+.tcell { display: flex; align-items: center; justify-content: center; box-sizing: border-box; height: 100%; min-height: 20px; font: 500 11px var(--mono); color: var(--muted); text-decoration: none; }
+.tcell-made { background: var(--neutral); }
+a.tcell-made:hover { outline: 1px solid var(--ink); color: var(--ink); }
+.tcell-waiting { outline: 1px dashed var(--rule); outline-offset: -1px; }
+.tcell-failed { outline: 1px dashed var(--worse); outline-offset: -1px; color: var(--worse); }

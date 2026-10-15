@@ -10,7 +10,7 @@ export type Reasoning = "lowest" | "default" | "highest";
 
 export type EngineId = "axe" | "htmlcs" | "ibm" | "semantic";
 
-export type ProviderId = "anthropic" | "openai";
+export type ProviderId = "anthropic" | "openai" | "claude-code";
 
 /** A file inside the experiment folder, with a fingerprint of its text. */
 export interface FileRef {
@@ -38,6 +38,31 @@ export interface Setup {
   parallel: number;
 }
 
+export type RunStatus = "pending" | "running" | "done" | "failed";
+
+/**
+ * How a run ended. "complete" ran every turn; the others stopped early and
+ * are results, not failures: the model refused, hit its output limit, or
+ * replied without a page. "error" means the provider still failed after retries.
+ */
+export type RunEnd = "complete" | "refusal" | "max_tokens" | "no_html" | "other_stop" | "error";
+
+/** One run as experiment.json lists it. Its full record is runs/<id>/run.json. */
+export interface RunSummary {
+  id: string;
+  model: string;
+  /** "baseline", or the skill's name. */
+  condition: string;
+  repeat: number;
+  /** Position in the run order, from 1. */
+  order: number;
+  status: RunStatus;
+  turnsDone: number;
+  turnsTotal: number;
+  ended: RunEnd | null;
+  error: string | null;
+}
+
 /** experiment.json: one self-describing document per experiment. */
 export interface Experiment {
   schema: 1;
@@ -47,8 +72,10 @@ export interface Experiment {
   createdAt: string;
   updatedAt: string;
   queuedAt: string | null;
+  startedAt?: string | null;
+  finishedAt?: string | null;
   setup: Setup;
-  runs: unknown[];
+  runs: RunSummary[];
 }
 
 /** What the form sends on Save draft / Run: file contents travel as text. */
@@ -78,8 +105,12 @@ export interface ExperimentSummary {
   status: Status;
   createdAt: string;
   updatedAt: string;
+  /** Runs finished, done or failed. */
   runCount: number;
+  failedCount: number;
   plan: PlanCounts;
+  /** Every run with its progress, for the dashboard's run rows. Empty until the experiment starts. */
+  runs: RunSummary[];
 }
 
 /** The factors of the run sum: models × conditions × tools × repeats = runs. */
@@ -99,9 +130,13 @@ export interface ModelInfo {
 export interface ProviderInfo {
   id: ProviderId;
   label: string;
-  envKey: string;
+  /** "api-key": a key in .env. "claude-code": the local `claude` CLI, signed in to a claude.ai account. */
+  kind: "api-key" | "claude-code";
+  /** The .env variable; null for Claude Code. */
+  envKey: string | null;
+  /** Ready to run: a key is set, or Claude Code is signed in. */
   keySet: boolean;
-  /** e.g. "sk-ant-…a41f"; never the key itself. */
+  /** e.g. "sk-ant-…a41f", or the signed-in account; never a key. */
   keyHint: string | null;
   models: ModelInfo[];
 }
@@ -118,4 +153,72 @@ export interface KeyCheck {
 export interface Problem {
   field: string;
   message: string;
+}
+
+/** One piece of a model's reply, in the order it was produced. */
+export type ResponsePart =
+  /** null when the provider hides its reasoning ("omitted"). */
+  | { kind: "thinking"; text: string | null }
+  /** Prose around the page, if any. */
+  | { kind: "text"; text: string }
+  /** The page, cut out of the reply and stored as a file in the run folder. */
+  | { kind: "code"; language: "html"; file: string; chars: number };
+
+export interface TurnResponse {
+  parts: ResponsePart[];
+}
+
+export type StopReason = "end" | "max_tokens" | "refusal" | "other";
+
+export interface TurnRecord {
+  turn: number;
+  prompt: string;
+  response: TurnResponse;
+  /** The page file, or null when the reply had none. Same as the code part's file. */
+  file: string | null;
+  stop: StopReason;
+  stopRaw: string;
+  usage: { inputTokens: number; outputTokens: number; reasoningTokens: number | null };
+  usageRaw: unknown;
+  attempts: number;
+  servedBy: string;
+  /** Every parameter sent except the conversation. */
+  request: Record<string, unknown>;
+  startedAt: string;
+  ms: number;
+  /** Length of the transcript after this turn; a resume cuts the saved transcript back to it. */
+  historyLength: number;
+}
+
+export interface Harness {
+  node: string;
+  sdk: Record<string, string | null>;
+  /** The harness's git commit, and whether it had uncommitted changes. */
+  commit: string | null;
+  dirty: boolean | null;
+}
+
+/** runs/<id>/run.json: everything about how one run was produced. */
+export interface RunRecord {
+  schema: 1;
+  experimentId: string;
+  runId: string;
+  order: number;
+  model: string;
+  provider: ProviderId;
+  condition: string;
+  skill: { name: string; sha256: string } | null;
+  repeat: number;
+  reasoning: Reasoning;
+  /** The effort value sent, or null when Default sent none. */
+  effort: string | null;
+  system: { text: string; sha256: string };
+  brief: { sha256: string };
+  harness: Harness;
+  status: RunStatus;
+  ended: RunEnd | null;
+  error: { kind: string; status: number | null; message: string; turn: number } | null;
+  startedAt: string;
+  finishedAt: string | null;
+  turns: TurnRecord[];
 }

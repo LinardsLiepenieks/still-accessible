@@ -30,7 +30,7 @@ export function ModelsPage() {
     api.providers().then(
       (ps) => {
         setProviders(ps);
-        ps.filter((p) => p.keySet).forEach((p) => void check(p.id));
+        ps.filter((p) => p.keySet && p.kind === "api-key").forEach((p) => void check(p.id));
       },
       (e) => setError(String(e.message ?? e)),
     );

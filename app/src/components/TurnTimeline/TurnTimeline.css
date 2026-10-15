@@ -1,0 +1,13 @@
+/* Cells edge to edge with 1px rules; the selected two are taller and share one outline with a seam. */
+.ttl { display: grid; column-gap: 0; align-items: center; max-width: 1100px; }
+.ttl > * { grid-row: 1; }
+.ttl-step { width: 28px; height: 28px; display: grid; place-items: center; border: 0; background: none; padding: 0; font-size: 16px; color: var(--extra); cursor: pointer; opacity: .75; }
+.ttl-step:disabled { opacity: .3; cursor: default; }
+.ttl-cell { height: 28px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--rule); border-left: 0; padding: 0; color: var(--ink); cursor: pointer; opacity: .75; }
+.ttl-cell.ttl-first { border-left: 1px solid var(--rule); }
+.ttl-cell b { font: 700 14px var(--sans); letter-spacing: .02em; }
+.ttl-v { font: 500 14px var(--sans); font-variant-numeric: tabular-nums; }
+.ttl-cell[aria-current="true"] { height: 40px; opacity: 1; border-color: transparent; position: relative; z-index: 1; }
+.ttl-cell[aria-current="true"] b { font-size: 16px; }
+.ttl-brush { height: 40px; position: relative; z-index: 2; pointer-events: none; box-shadow: 0 0 0 1px var(--sel), 0 1px 2px rgba(18, 22, 29, .06), 0 6px 14px -6px rgba(18, 22, 29, .14); }
+.ttl-brush[data-pair]::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; margin-left: -.5px; background: var(--sel); }

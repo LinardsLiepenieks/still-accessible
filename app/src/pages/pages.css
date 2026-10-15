@@ -5,3 +5,10 @@
 .backlink + .page-h1 { margin-top: 0; }
 .page-muted { color: var(--muted); }
 .page-error { margin: 0; padding: 12px 32px; background: #fde1d5; color: var(--worse); font-weight: 600; font-size: 14px; }
+.turnview-title { font-size: 30px; line-height: 1.15; }
+.turnview-sep { color: var(--sel); }
+.turnview-live { margin: 12px 0 0; }
+.turnview-pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; margin-top: 24px; max-width: 1100px; }
+.turnview-pair[data-count="1"] { grid-template-columns: minmax(0, 540px); }
+.turnview-details { margin-top: 40px; max-width: 1100px; border-top: 1px solid var(--rule); padding-top: 16px; }
+.turnview-details summary { cursor: pointer; font-size: 14px; font-weight: 600; margin-bottom: 16px; }

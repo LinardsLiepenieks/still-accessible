@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { DraftInput } from "../shared/types.ts";
@@ -20,7 +20,7 @@ function draft(over: Partial<DraftInput["setup"]> = {}, title = "Tallyboard land
       brief: { text: "Build a landing page for Tallyboard.", sourceName: "landing.md" },
       skills: [{ name: "style.md", text: "Use a bento grid." }],
       followups: ["Add a pricing section.", "  "],
-      audit: { engines: ["axe"], withAndWithoutTools: true },
+      audit: { engines: ["axe"], withAndWithoutTools: false },
       repeats: 3,
       parallel: 2,
       ...over,
@@ -45,7 +45,7 @@ test("create writes a self-describing folder with fingerprinted files", () => {
   const view = store.get(e.id);
   assert.equal(view.briefText, "Build a landing page for Tallyboard.");
   assert.deepEqual(view.skillTexts, ["Use a bento grid."]);
-  assert.equal(store.list()[0].plan.runs, 1 * 1 * 2 * 3);
+  assert.equal(store.list()[0].plan.runs, 1 * 2 * 1 * 3, "baseline + one skill");
 });
 
 test("duplicate skill names get a suffix; removed skills leave no file", () => {
@@ -93,7 +93,7 @@ test("API: guards, save, preflight, queue", async () => {
   process.env.SA_DATA_DIR = join(dir, "data");
   process.env.SA_ENV_FILE = join(dir, ".env");
   const { startApp } = await import("./main.ts");
-  const { server, url } = await startApp();
+  const { server, url } = await startApp(0, { runner: false });
   const h = { [API_HEADER]: "1", "content-type": "application/json" };
   try {
     assert.equal((await fetch(`${url}/api/experiments`)).status, 403, "no header → forbidden");
@@ -107,6 +107,29 @@ test("API: guards, save, preflight, queue", async () => {
     assert.equal(r1.status, 422);
     const fields = (await r1.json()).problems.map((p: { field: string }) => p.field);
     assert.deepEqual(fields.sort(), ["brief", "models"]);
+
+    // A run on disk, as the runner leaves it: its record through the API, its page through /pages, sandboxed.
+    const runDir = join(dir, "data", "experiments", created.id, "runs", "claude-opus-5-5__baseline__r1");
+    mkdirSync(runDir, { recursive: true });
+    writeFileSync(join(runDir, "run.json"), JSON.stringify({ schema: 1, runId: "claude-opus-5-5__baseline__r1", turns: [] }));
+    writeFileSync(join(runDir, "turn-1.html"), "<!doctype html><html><body>page</body></html>");
+    const rec = await fetch(`${url}/api/experiments/${created.id}/runs/claude-opus-5-5__baseline__r1`, { headers: h });
+    assert.equal((await rec.json()).runId, "claude-opus-5-5__baseline__r1");
+    assert.equal((await fetch(`${url}/api/experiments/${created.id}/runs/nope__r1`, { headers: h })).status, 404);
+
+    const page = await fetch(`${url}/pages/${created.id}/claude-opus-5-5__baseline__r1/turn-1.html`);
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /page/);
+    assert.match(page.headers.get("content-security-policy") ?? "", /^sandbox allow-scripts;.*default-src 'none'/);
+    assert.equal(page.headers.get("x-frame-options"), "SAMEORIGIN");
+    for (const bad of [
+      `/pages/${created.id}/claude-opus-5-5__baseline__r1/run.json`,
+      `/pages/${created.id}/claude-opus-5-5__baseline__r1/..%2Frun.json`,
+      `/pages/${created.id}/..%2F..%2F/turn-1.html`,
+      `/pages/${created.id}/claude-opus-5-5__baseline__r1/turn-2.html`,
+    ]) {
+      assert.equal((await fetch(`${url}${bad}`)).status, 404, bad);
+    }
 
     const check = await (await fetch(`${url}/api/providers/anthropic/check`, { headers: h })).json();
     assert.equal(check.status, "no-key", "no key yet → nothing sent to the provider");

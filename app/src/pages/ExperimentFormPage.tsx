@@ -10,11 +10,13 @@ import { FollowupList } from "../components/FollowupList/FollowupList.tsx";
 import { ModelPicker } from "../components/ModelPicker/ModelPicker.tsx";
 import { ReasoningPicker } from "../components/ReasoningPicker/ReasoningPicker.tsx";
 import { RunSum } from "../components/RunSum/RunSum.tsx";
+import { RunTree } from "../components/RunTree/RunTree.tsx";
 import { Sidebar } from "../components/Sidebar/Sidebar.tsx";
 import { SkillList, type Skill } from "../components/SkillList/SkillList.tsx";
 import { TitleField } from "../components/TitleField/TitleField.tsx";
 import { ApiError, api } from "../lib/api.ts";
 import { useExperiments } from "../lib/experiments.tsx";
+import { useModelLabels } from "../lib/models.ts";
 import "./pages.css";
 
 interface Form {
@@ -38,7 +40,7 @@ const EMPTY: Form = {
   skills: [],
   followups: [],
   engines: ["axe", "htmlcs", "ibm", "semantic"],
-  tools: true,
+  tools: false,
   repeats: "3",
   parallel: "3",
 };
@@ -74,6 +76,8 @@ function ExperimentForm({ id }: { id: string | null }) {
   const [form, setForm] = useState<Form>(EMPTY);
   const [saved, setSaved] = useState(() => JSON.stringify(toDraft(EMPTY)));
   const [status, setStatus] = useState<Status>("draft");
+  const labels = useModelLabels();
+  const savedRuns = experiments.find((e) => e.id === id)?.runs ?? [];
   const [providers, setProviders] = useState<ProviderInfo[]>([]);
   const [loading, setLoading] = useState(id !== null);
   const [missing, setMissing] = useState(false);
@@ -198,7 +202,16 @@ function ExperimentForm({ id }: { id: string | null }) {
   }
 
   return (
-    <AppShell sidebar={<Sidebar experiments={experiments} currentId={id ?? undefined} page={id ? null : "new"} />}>
+    <AppShell
+      sidebar={
+        <Sidebar
+          experiments={experiments}
+          currentId={id ?? undefined}
+          page={id ? null : "new"}
+          currentTree={id && savedRuns.length > 0 && <RunTree experimentId={id} runs={savedRuns} modelLabel={labels.short} />}
+        />
+      }
+    >
       <h1 className="sr">{id ? "Experiment" : "New experiment"}</h1>
       <BackLink to="/">Experiments</BackLink>
       {loading ? (

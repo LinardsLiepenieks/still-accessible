@@ -19,7 +19,7 @@ export function SidebarExperiment({ name, status, medians, to, running, fresh, c
     <div className="sbexp">
       <ExperimentGlyph medians={medians} />
       <span className="sbexp-text">
-        <Link className="sbexp-name" to={to} aria-current={current ? "page" : undefined}>
+        <Link className="sbexp-name" to={to} title={name || "Untitled"} aria-current={current ? "page" : undefined}>
           {name || "Untitled"}
         </Link>
         <span className="sbexp-status">

@@ -44,6 +44,7 @@ function result(over: Partial<TurnResult> = {}): TurnResult {
   return {
     history: [{ role: "user", content: "x" }, { role: "assistant", content: [{ type: "thinking", thinking: "", signature: "sig" }, { type: "text", text: "<html></html>" }] }],
     text: "<html></html>",
+    parts: [{ kind: "thinking", text: null }, { kind: "text", text: "<html></html>" }],
     stop: "end",
     stopRaw: "end_turn",
     usage: { inputTokens: 10, outputTokens: 20, reasoningTokens: null },

@@ -6,8 +6,11 @@ import { createServer, type Server } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize, resolve } from "node:path";
 import type { AddressInfo } from "node:net";
-import { createApi } from "./api.ts";
-import { createStore } from "./storage.ts";
+import { createApi, createPages } from "./api.ts";
+import { createModelService } from "./models/service.ts";
+import { acquireRunnerLock } from "./runner/lock.ts";
+import { createRunner, type Runner } from "./runner/runner.ts";
+import { createStore, type Store } from "./storage.ts";
 
 export const ROOT = resolve(import.meta.dirname, "../..");
 
@@ -29,11 +32,37 @@ const TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 
-export function startApp(port = 0): Promise<{ server: Server; url: string }> {
+const runners = new Map<string, Runner>();
+
+/**
+ * The runner for this data folder, started once per process (Vite may load
+ * the server code again on a config change) and only in the process holding
+ * the folder's lock. It also looks for work every few seconds, so an
+ * experiment queued from another process's UI still gets picked up.
+ */
+export function startRunner(store: Store, p = paths()): Runner | null {
+  const existing = runners.get(p.data);
+  if (existing) return existing;
+  if (!acquireRunnerLock(p.data)) {
+    console.log("[runner] another process is running experiments for this folder; this one only serves the UI.");
+    return null;
+  }
+  const runner = createRunner({ store, models: createModelService({ envPath: p.env }) });
+  runners.set(p.data, runner);
+  void runner.kick();
+  setInterval(() => void runner.kick(), 5000).unref();
+  return runner;
+}
+
+export function startApp(port = 0, { runner = true } = {}): Promise<{ server: Server; url: string }> {
   const p = paths();
-  const api = createApi(createStore(p.data), p.env);
+  const store = createStore(p.data);
+  const r = runner ? startRunner(store, p) : null;
+  const api = createApi(store, p.env, { onQueued: () => void r?.kick() });
+  const pages = createPages(store);
   const server = createServer(async (req, res) => {
     if (await api(req, res)) return;
+    if (pages(req, res)) return;
     // Static files from the build; any other path is a client-side route.
     let path: string;
     try {

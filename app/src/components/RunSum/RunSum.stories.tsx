@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { MemoryRouter } from "react-router";
 import { RunSum } from "./RunSum.tsx";
 
 const noop = () => {};
 const meta: Meta<typeof RunSum> = {
   component: RunSum,
+  decorators: [(S) => <MemoryRouter><S /></MemoryRouter>],
   args: {
     counts: { models: 2, conditions: 1, tools: 2, repeats: 3, runs: 12 },
     withAndWithoutTools: true,

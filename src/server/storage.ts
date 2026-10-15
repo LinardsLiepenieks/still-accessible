@@ -1,12 +1,14 @@
 // Experiment folders on disk. One self-describing experiment.json per
-// experiment, plus the brief and skill files it points to. The server is the
-// only writer, and every write is atomic (temp file + rename), so a crash
-// leaves the old file or the new one, never half of each.
+// experiment, plus the brief and skill files it points to, and one folder per
+// run (run.json, transcript.json, turn-N.html). This is the only module that
+// knows the layout; the server is the only writer, and every write is atomic
+// (temp file + rename), so a crash leaves the old file or the new one, never
+// half of each.
 
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { DraftInput, Experiment, ExperimentSummary, ExperimentView, SkillRef } from "../shared/types.ts";
+import type { DraftInput, Experiment, ExperimentSummary, ExperimentView, RunRecord, RunSummary, SkillRef } from "../shared/types.ts";
 import { planCounts, trimFollowups } from "../shared/plan.ts";
 
 export class StorageError extends Error {
@@ -22,6 +24,14 @@ export function writeFileAtomic(path: string, text: string): void {
   const tmp = `${path}.tmp-${randomBytes(4).toString("hex")}`;
   writeFileSync(tmp, text);
   renameSync(tmp, path);
+}
+
+function readJson<T>(file: string): T | null {
+  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T) : null;
+}
+
+function writeJson(file: string, value: unknown): void {
+  writeFileAtomic(file, JSON.stringify(value, null, 2) + "\n");
 }
 
 export function sha256(text: string): string {
@@ -70,7 +80,12 @@ export function createStore(root: string) {
   }
 
   function write(exp: Experiment): void {
-    writeFileAtomic(join(dirOf(exp.id), "experiment.json"), JSON.stringify(exp, null, 2) + "\n");
+    writeJson(join(dirOf(exp.id), "experiment.json"), exp);
+  }
+
+  function runDirOf(id: string, runId: string): string {
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(runId)) throw new StorageError(400, "Bad run id.");
+    return join(dirOf(id), "runs", runId);
   }
 
   /** Writes the brief and skill files and returns the setup that points to them. */
@@ -118,13 +133,15 @@ export function createStore(root: string) {
             status: e.status,
             createdAt: e.createdAt,
             updatedAt: e.updatedAt,
-            runCount: e.runs.length,
+            runCount: e.runs.filter((r) => r.status === "done" || r.status === "failed").length,
+            failedCount: e.runs.filter((r) => r.status === "failed").length,
             plan: planCounts({
               models: e.setup.models.length,
               skills: e.setup.skills.length,
               withAndWithoutTools: e.setup.audit.withAndWithoutTools,
               repeats: e.setup.repeats,
             }),
+            runs: e.runs,
           };
         })
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -175,6 +192,88 @@ export function createStore(root: string) {
       if (old.status !== "draft") throw new StorageError(409, "This experiment is already queued.");
       const now = new Date().toISOString();
       const exp: Experiment = { ...old, status: "queued", queuedAt: now, updatedAt: now };
+      write(exp);
+      return exp;
+    },
+
+    /** Where a run's files live. */
+    runDir: runDirOf,
+
+    /** A run's full record, as the runner last confirmed it. */
+    readRun(id: string, runId: string): RunRecord {
+      read(id);
+      const record = readJson<RunRecord>(join(runDirOf(id, runId), "run.json"));
+      if (!record) throw new StorageError(404, "No such run.");
+      return record;
+    },
+
+    /**
+     * A run as last confirmed, to start or resume it: its record (null before
+     * its first save) and its transcript cut back to the last turn run.json
+     * records, dropping anything written by a turn that never got confirmed.
+     */
+    loadRun(id: string, runId: string): { record: RunRecord | null; history: unknown[] } {
+      const dir = runDirOf(id, runId);
+      const record = readJson<RunRecord>(join(dir, "run.json"));
+      const history = readJson<unknown[]>(join(dir, "transcript.json")) ?? [];
+      return { record, history: history.slice(0, record?.turns.at(-1)?.historyLength ?? 0) };
+    },
+
+    /** Saves run.json. */
+    saveRun(id: string, runId: string, record: RunRecord): void {
+      writeJson(join(runDirOf(id, runId), "run.json"), record);
+    },
+
+    /** Saves one turn: its page if it had one, then the transcript, then run.json, which is what confirms the turn. */
+    saveTurn(id: string, runId: string, page: { file: string; html: string } | null, history: unknown[], record: RunRecord): void {
+      const dir = runDirOf(id, runId);
+      if (page) writeFileAtomic(join(dir, page.file), page.html);
+      writeJson(join(dir, "transcript.json"), history);
+      writeJson(join(dir, "run.json"), record);
+    },
+
+    /** A turn's page, or null. Only turn-N.html files inside the run folder. */
+    readPage(id: string, runId: string, file: string): string | null {
+      if (!/^turn-\d{1,4}\.html$/.test(file)) return null;
+      read(id);
+      const path = join(runDirOf(id, runId), file);
+      return existsSync(path) ? readFileSync(path, "utf8") : null;
+    },
+
+    /** The experiment the runner should work on: one already running (resume), else the earliest queued. */
+    nextToRun(): string | null {
+      if (!existsSync(expDir)) return null;
+      const all = readdirSync(expDir, { withFileTypes: true })
+        .filter((d) => d.isDirectory() && ID.test(d.name) && existsSync(join(expDir, d.name, "experiment.json")))
+        .map((d) => read(d.name));
+      const running = all.find((e) => e.status === "running");
+      if (running) return running.id;
+      const queued = all.filter((e) => e.status === "queued").sort((a, b) => (a.queuedAt ?? "").localeCompare(b.queuedAt ?? ""));
+      return queued[0]?.id ?? null;
+    },
+
+    /** queued → running, with the expanded run list. */
+    start(id: string, runs: RunSummary[]): Experiment {
+      const old = read(id);
+      if (old.status !== "queued") throw new StorageError(409, "Only a queued experiment can start.");
+      const now = new Date().toISOString();
+      const exp: Experiment = { ...old, status: "running", startedAt: now, updatedAt: now, runs };
+      write(exp);
+      return exp;
+    },
+
+    /** Replaces one run's summary. */
+    setRun(id: string, run: RunSummary): void {
+      const old = read(id);
+      const exp: Experiment = { ...old, updatedAt: new Date().toISOString(), runs: old.runs.map((r) => (r.id === run.id ? run : r)) };
+      write(exp);
+    },
+
+    /** running → done, once every run has finished. */
+    finish(id: string): Experiment {
+      const old = read(id);
+      const now = new Date().toISOString();
+      const exp: Experiment = { ...old, status: "done", finishedAt: now, updatedAt: now };
       write(exp);
       return exp;
     },

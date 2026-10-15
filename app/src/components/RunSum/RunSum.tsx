@@ -1,3 +1,4 @@
+import { plural } from "../../../../src/shared/plan.ts";
 import type { PlanCounts, Problem } from "../../../../src/shared/types.ts";
 import { Button } from "../Button/Button.tsx";
 import { FormSection } from "../FormSection/FormSection.tsx";
@@ -22,7 +23,6 @@ interface Props {
   onDelete?: () => void;
 }
 
-const plural = (n: number, one: string) => (n === 1 ? one : one + "s");
 
 /** "Save and run": the run count as a stacked sum, then the buttons. */
 export function RunSum(p: Props) {
@@ -60,7 +60,9 @@ export function RunSum(p: Props) {
         </div>
 
         {p.queued ? (
-          <p className="rsum-queued">Queued. The setup is frozen; runs will use exactly this.</p>
+          <p className="rsum-queued">
+            The setup is frozen; its runs use exactly this.
+          </p>
         ) : (
           <>
             <div className="rsum-btns">

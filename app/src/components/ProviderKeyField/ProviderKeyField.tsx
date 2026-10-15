@@ -39,6 +39,24 @@ export function ProviderKeyField({ provider, onSave, check, checking, onCheck }:
     }
   }
 
+  if (provider.kind === "claude-code") {
+    return (
+      <div className="pkey">
+        <div className="pkey-head">
+          <h2 className="pkey-name">{provider.label}</h2>
+          <span className="pkey-env mono">claude CLI</span>
+          {provider.keySet ? <span className="pkey-hint mono">{provider.keyHint ?? "signed in"}</span> : <span className="pkey-none">Not signed in</span>}
+        </div>
+        {!provider.keySet && (
+          <p className="pkey-models">
+            Install Claude Code and sign in with <code>claude</code> in a terminal, then reload. Runs use your claude.ai subscription, not an API key.
+          </p>
+        )}
+        {provider.keySet && provider.models.length > 0 && <p className="pkey-models">{provider.models.map((m) => m.label).join(" · ")}</p>}
+      </div>
+    );
+  }
+
   return (
     <div className="pkey">
       <div className="pkey-head">

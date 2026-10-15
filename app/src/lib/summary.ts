@@ -1,3 +1,4 @@
+import { counted } from "../../../src/shared/plan.ts";
 import type { ExperimentSummary } from "../../../src/shared/types.ts";
 
 /** The grey line under an experiment's name. */
@@ -6,10 +7,10 @@ export function statusText(e: ExperimentSummary): string {
     case "draft":
       return "draft";
     case "queued":
-      return `queued · ${e.plan.runs} runs`;
+      return `queued · ${counted(e.plan.runs, "run")}`;
     case "running":
-      return `${e.runCount} of ${e.plan.runs} runs`;
+      return `${e.runCount} of ${counted(e.plan.runs, "run")}`;
     case "done":
-      return `${e.runCount} runs`;
+      return e.failedCount ? `${counted(e.runCount, "run")} · ${e.failedCount} failed` : counted(e.runCount, "run");
   }
 }

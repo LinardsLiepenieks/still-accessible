@@ -1,6 +1,6 @@
 .pkey { display: flex; flex-direction: column; gap: 10px; padding: 24px 0; border-top: 1px solid var(--rule); max-width: 680px; }
 .pkey-head { display: flex; align-items: baseline; gap: 12px; }
-.pkey-name { font-weight: 700; font-size: 15px; }
+.pkey-name { margin: 0; font-weight: 700; font-size: 15px; }
 .pkey-env { font-size: 11px; color: var(--muted); }
 .pkey-hint { margin-left: auto; font-size: 12px; color: var(--better); font-weight: 500; }
 .pkey-none { margin-left: auto; font-size: 12px; color: var(--muted); }

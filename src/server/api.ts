@@ -65,7 +65,13 @@ function parseDraft(body: unknown): DraftInput {
   return b;
 }
 
-export function createApi(store: Store, envPath: string, models: ModelService = createModelService({ envPath })) {
+interface ApiOptions {
+  models?: ModelService;
+  /** Called after an experiment is queued, so the runner picks it up straight away. */
+  onQueued?: () => void;
+}
+
+export function createApi(store: Store, envPath: string, { models = createModelService({ envPath }), onQueued }: ApiOptions = {}) {
   return async function handle(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
     const url = new URL(req.url ?? "/", "http://x");
     if (!url.pathname.startsWith("/api/")) return false;
@@ -85,13 +91,16 @@ export function createApi(store: Store, envPath: string, models: ModelService = 
         if (id && !parts[2] && method === "GET") return send(res, 200, store.get(id)), true;
         if (id && !parts[2] && method === "PUT") return send(res, 200, store.update(id, parseDraft(await readJson(req)))), true;
         if (id && !parts[2] && method === "DELETE") return store.remove(id), send(res, 204, undefined), true;
+        if (id && parts[2] === "runs" && parts[3] && !parts[4] && method === "GET") return send(res, 200, store.readRun(id, parts[3])), true;
         if (id && parts[2] === "queue" && method === "POST") {
           // Save what's in the form, then check it, then freeze it.
           const draft = parseDraft(await readJson(req));
           const problems = preflight(draft, availableModels(envPath));
           if (problems.length) return send(res, 422, { error: "Not ready to run.", problems }), true;
           store.update(id, draft);
-          return send(res, 200, store.queue(id)), true;
+          const queued = store.queue(id);
+          onQueued?.();
+          return send(res, 200, queued), true;
         }
       }
       if (parts[0] === "providers") {
@@ -104,7 +113,9 @@ export function createApi(store: Store, envPath: string, models: ModelService = 
           if (!isProvider(parts[1])) return send(res, 404, { error: "No such provider." }), true;
           const body = (await readJson(req)) as { key?: unknown };
           if (typeof body?.key !== "string" || /[\r\n]/.test(body.key)) throw new BadRequest("Key must be a single line.");
-          setEnvVar(envPath, envKeyOf(parts[1]), body.key.trim());
+          const envKey = envKeyOf(parts[1]);
+          if (!envKey) throw new BadRequest("This provider has no API key.");
+          setEnvVar(envPath, envKey, body.key.trim());
           return send(res, 200, listProviders(envPath).find((p) => p.id === parts[1])), true;
         }
       }
@@ -117,6 +128,44 @@ export function createApi(store: Store, envPath: string, models: ModelService = 
         send(res, 500, { error: "Server error." });
       }
     }
+    return true;
+  };
+}
+
+/**
+ * A generated page, for the run view's iframe: /pages/<experiment>/<run>/turn-N.html.
+ * Outside /api because an iframe can't send our header. The CSP sandbox gives
+ * the page an origin of its own, so its scripts can't call the app's API, and
+ * blocks all network except the placeholder images the format rules ask for.
+ * X-Frame-Options keeps any other website from framing it.
+ */
+const PAGE_CSP =
+  "sandbox allow-scripts; default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: https://placehold.co; font-src data:; media-src data:";
+
+export function createPages(store: Store) {
+  return function handle(req: IncomingMessage, res: ServerResponse): boolean {
+    const url = new URL(req.url ?? "/", "http://x");
+    if (!url.pathname.startsWith("/pages/")) return false;
+    const parts = url.pathname.split("/").filter(Boolean);
+    const notFound = () => (res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }), res.end("Not found."), true);
+    if (!LOCAL_HOST.test(req.headers.host ?? "") || req.method !== "GET") return (res.writeHead(403), res.end(), true);
+    if (parts.length !== 4) return notFound();
+    let html: string | null;
+    try {
+      html = store.readPage(decodeURIComponent(parts[1]), decodeURIComponent(parts[2]), decodeURIComponent(parts[3]));
+    } catch {
+      return notFound();
+    }
+    if (html === null) return notFound();
+    res.writeHead(200, {
+      "content-type": "text/html; charset=utf-8",
+      "content-security-policy": PAGE_CSP,
+      "x-frame-options": "SAMEORIGIN",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
+      "cache-control": "no-store",
+    });
+    res.end(html);
     return true;
   };
 }
