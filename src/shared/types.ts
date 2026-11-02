@@ -16,7 +16,8 @@ export type ProviderId = "anthropic" | "openai" | "claude-code";
  * What follows each turn's page, for every run in an experiment. "self-review":
  * the model is asked, in Guriţă & Vatavu's (2025) words, what accessibility
  * issues its page has, and its revised page is the turn's page. "audit-tool":
- * the model can call an audit of its draft while it writes.
+ * the harness audits the page with axe-core and sends the model what it found;
+ * the revised page is the turn's page.
  */
 export type Feedback = "none" | "self-review" | "audit-tool";
 
@@ -208,7 +209,7 @@ export interface Exchange {
   ms: number;
 }
 
-/** One call the model made to the audit tool during a turn. */
+/** One audit of a draft: run by the harness (audit-tool feedback), or a call the model made to the tool. */
 export interface ToolCall {
   /** The model exchange it came in, from 0. */
   step: number;
@@ -243,10 +244,10 @@ export interface TurnRecord {
   ms: number;
   /** USD for this turn, self-review included; null when not known. */
   costUsd: number | null;
-  /** Feedback "self-review": the scripted prompt's page, before review (turn-N-draft.html), and the review exchange, whose page is the turn's file. */
+  /** With feedback: the scripted prompt's page, before feedback (turn-N-draft.html), and the feedback exchange, whose page is the turn's file. */
   draftFile?: string | null;
   review?: Exchange;
-  /** Feedback "audit-tool": every call the model made to the audit during this turn. */
+  /** Feedback "audit-tool": the audit of the draft whose result was sent to the model. */
   toolCalls?: ToolCall[];
   /** Length of the transcript after this turn; a resume cuts the saved transcript back to it. */
   historyLength: number;

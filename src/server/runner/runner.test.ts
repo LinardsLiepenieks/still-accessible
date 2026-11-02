@@ -149,18 +149,25 @@ test("self-review follows every turn with Guriţă & Vatavu's question; the revi
   assert.equal(record.totals.costUsd, null, "no catalogue price yet, so no cost");
 });
 
-test("with the audit tool, every turn is offered it and the calls are kept on the turn", async () => {
+test("with audit-tool feedback, the harness audits each draft and sends the model the result", async () => {
   const { store, id } = queued({ models: ["claude-opus-5-5"], skills: [], repeats: 1, feedback: "audit-tool" });
-  const fakeTool = { name: "audit_page", description: "d", inputSchema: { type: "object" as const, properties: {}, required: [] }, run: async () => ({ text: "", isError: false, violations: 0 }) };
-  const call = { step: 0, name: "audit_page", inputSha256: "x", inputChars: 10, result: "axe-core found no WCAG 2.2 A/AA violations.", isError: false, violations: 0, ms: 5 };
-  const { service, calls } = fakeModels(() => ({ toolCalls: [call] }));
+  const audited: unknown[] = [];
+  const fakeTool = { name: "audit_page", description: "d", inputSchema: { type: "object" as const, properties: {}, required: [] }, run: async (input: unknown) => (audited.push(input), { text: "axe-core found 1 WCAG 2.2 A/AA violation:\n1. x", isError: false, violations: 1 }) };
+  const { service, calls } = fakeModels();
   await createRunner({ store, models: service, tool: () => fakeTool, log: quiet }).kick();
 
-  assert.equal(calls.length, 3);
-  assert.ok(calls.every((c) => c.tool === fakeTool));
-  const record = JSON.parse(readFileSync(join(store.runDir(id, "claude-opus-5-5__baseline__r1"), "run.json"), "utf8")) as RunRecord;
+  assert.equal(calls.length, 6, "a scripted prompt and an audit reply per turn");
+  assert.equal(audited.length, 3);
+  assert.ok(calls.every((c) => c.tool === undefined), "the model is not offered the tool");
+  assert.match(calls[1].prompt, /axe-core found 1 WCAG 2\.2 A\/AA violation/);
+  const dir = store.runDir(id, "claude-opus-5-5__baseline__r1");
+  const record = JSON.parse(readFileSync(join(dir, "run.json"), "utf8")) as RunRecord;
   assert.equal(record.feedback, "audit-tool");
-  assert.deepEqual(record.turns.map((t) => t.toolCalls?.length), [1, 1, 1]);
+  for (const t of record.turns) {
+    assert.equal(t.draftFile, `turn-${t.turn}-draft.html`);
+    assert.equal(t.toolCalls?.[0].violations, 1);
+    assert.ok(t.review && existsSync(join(dir, t.file!)));
+  }
 });
 
 test("lanes cap requests per provider, and the experiment's parallel setting caps runs", async () => {

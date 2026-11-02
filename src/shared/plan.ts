@@ -40,7 +40,7 @@ export function planCounts(s: { models: number; skills: number; feedback: Feedba
 export const FEEDBACK_LABEL: Record<Feedback, string> = {
   none: "no feedback",
   "self-review": "self-review after each turn",
-  "audit-tool": "audit tool the model can call",
+  "audit-tool": "axe-core audit after every turn",
 };
 
 /** "run" or "runs", for a count shown next to it. */

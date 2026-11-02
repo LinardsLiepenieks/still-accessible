@@ -10,14 +10,14 @@ import { join } from "node:path";
 import type { Exchange, ExperimentView, Harness, ProviderId, RunEnd, RunRecord, RunSummary, TurnRecord } from "../../shared/types.ts";
 import type { ModelService } from "../models/service.ts";
 import { systemPrompt } from "../models/system-prompt.ts";
-import { ModelError, type History, type StopReason, type Tool } from "../models/types.ts";
+import { ModelError, toolCallOf, type History, type StopReason, type Tool } from "../models/types.ts";
 import { effortFor, findModel, type CatalogModel } from "../providers.ts";
 import { sha256, type Store } from "../storage.ts";
 import { BASELINE } from "../../shared/plan.ts";
 import { expandRuns } from "./expand.ts";
 import { splitPage } from "./html.ts";
 import { createAuditTool } from "../audit/tool.ts";
-import { SELF_REVIEW_PROMPT } from "./feedback.ts";
+import { SELF_REVIEW_PROMPT, auditPrompt } from "./feedback.ts";
 import { createLanes, type Lanes } from "./lanes.ts";
 
 const ROOT = join(import.meta.dirname, "../../..");
@@ -93,7 +93,7 @@ interface Options {
   lanes?: Lanes;
   /** Called after each saved turn, so the audit queue picks up the new page. */
   onTurn?: () => void;
-  /** The audit tool for "audit-tool" experiments; replaced in tests. Made on first use. */
+  /** The audit the harness runs on each draft in "audit-tool" experiments; replaced in tests. Made on first use. */
   tool?: () => Tool;
   log?: (msg: string) => void;
 }
@@ -156,12 +156,10 @@ export function createRunner({ store, models, lanes = createLanes(), onTurn, too
     if (!found) return finish("failed", "error", { kind: "not_found", status: null, message: `${summary.model} isn't in the model catalogue.`, turn: record.turns.length + 1 });
 
     /** One model exchange: sends `prompt`, cuts the page out under `file`, and moves the history on. */
-    const tool = feedback === "audit-tool" ? (auditTool ??= makeTool()) : undefined;
     const exchange = async (prompt: string, file: string) => {
       const started = Date.now();
-      const turn = await lanes.with(found.provider, () => models.generateTurn({ model: summary.model, reasoning: exp.setup.reasoning, system, history, prompt, tool }));
-      // A turn that used the tool may have written drafts; its page is the last one.
-      const page = splitPage(turn.parts, file, { last: tool !== undefined });
+      const turn = await lanes.with(found.provider, () => models.generateTurn({ model: summary.model, reasoning: exp.setup.reasoning, system, history, prompt }));
+      const page = splitPage(turn.parts, file);
       history = turn.history;
       const ex: Exchange = {
         prompt,
@@ -178,20 +176,29 @@ export function createRunner({ store, models, lanes = createLanes(), onTurn, too
         startedAt: new Date(started).toISOString(),
         ms: Date.now() - started,
       };
-      return { ex, html: page.html, effort: turn.effort, toolCalls: turn.toolCalls };
+      return { ex, html: page.html, effort: turn.effort };
     };
 
     for (let t = record.turns.length; t < prompts.length; t++) {
       const n = t + 1;
       try {
-        // With self-review, the scripted prompt's page is a draft; the reviewed page is the turn's.
-        const first = await exchange(prompts[t], feedback === "self-review" ? `turn-${n}-draft.html` : `turn-${n}.html`);
+        // With feedback, the scripted prompt's page is a draft; the page after the feedback is the turn's.
+        const first = await exchange(prompts[t], feedback === "none" ? `turn-${n}.html` : `turn-${n}-draft.html`);
         const pages = first.html ? [{ file: first.ex.file!, html: first.html }] : [];
-        let turnRecord: TurnRecord = { turn: n, ...first.ex, ...(first.toolCalls ? { toolCalls: first.toolCalls } : {}), historyLength: history.length };
+        let turnRecord: TurnRecord = { turn: n, ...first.ex, historyLength: history.length };
         let ended = endOf(first.ex.stop, first.html !== null);
 
-        if (feedback === "self-review" && !ended) {
-          const review = await exchange(SELF_REVIEW_PROMPT, `turn-${n}.html`);
+        if (feedback !== "none" && !ended) {
+          let prompt = SELF_REVIEW_PROMPT;
+          if (feedback === "audit-tool") {
+            const tool = (auditTool ??= makeTool());
+            const started = Date.now();
+            const result = await tool.run({ html: first.html });
+            if (result.isError) throw new Error(result.text);
+            turnRecord = { ...turnRecord, toolCalls: [toolCallOf(0, tool.name, { html: first.html }, result, Date.now() - started)] };
+            prompt = auditPrompt(result.text);
+          }
+          const review = await exchange(prompt, `turn-${n}.html`);
           if (review.html) pages.push({ file: review.ex.file!, html: review.html });
           turnRecord = {
             ...turnRecord,
