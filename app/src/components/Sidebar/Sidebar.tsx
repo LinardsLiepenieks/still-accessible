@@ -9,7 +9,7 @@ import "./Sidebar.css";
 interface Props {
   experiments: ExperimentSummary[];
   currentId?: string;
-  page?: "new" | "models" | null;
+  page?: "new" | "agents" | null;
   /** Shown under the current experiment: its run tree. */
   currentTree?: ReactNode;
 }
@@ -37,7 +37,7 @@ export function Sidebar({ experiments, currentId, page = null, currentTree }: Pr
         ))}
       </ul>
       <nav className="sb-lib" aria-label="Library">
-        <Link to="/models" aria-current={page === "models" ? "page" : undefined}>
+        <Link to="/agents" aria-current={page === "agents" ? "page" : undefined}>
           Agents
         </Link>
       </nav>

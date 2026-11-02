@@ -49,7 +49,7 @@ export type RunStatus = "pending" | "running" | "done" | "failed";
 /**
  * How a run ended. "complete" ran every turn; the others stopped early and
  * are results, not failures: the model refused, hit its output limit, or
- * replied without a page. "error" means the provider still failed after retries.
+ * replied without a page. "error" means the agent still failed after retries.
  */
 export type RunEnd = "complete" | "refusal" | "max_tokens" | "no_html" | "other_stop" | "error";
 
@@ -160,7 +160,7 @@ export interface Problem {
 
 /** One piece of a model's reply, in the order it was produced. */
 export type ResponsePart =
-  /** null when the provider hides its reasoning ("omitted"). */
+  /** null when the agent hides its reasoning ("omitted"). */
   | { kind: "thinking"; text: string | null }
   /** Prose around the page, if any. */
   | { kind: "text"; text: string }
@@ -205,31 +205,22 @@ export interface Exchange {
   pageChanged: boolean;
 }
 
-/** One audit of a draft: run by the harness (audit-tool feedback), or a call the model made to the tool. */
-export interface ToolCall {
-  /** The model exchange it came in, from 0. */
-  step: number;
-  name: string;
-  /** sha256 of the HTML the model sent to be audited. */
-  inputSha256: string;
-  inputChars: number;
-  /** What the tool returned to the model. */
-  result: string;
-  isError: boolean;
-  /** Violations the tool reported; null when the audit failed. */
-  violations: number | null;
-  /** null where the provider runs the tool itself (Claude Code). */
-  ms: number | null;
-}
-
 /** One turn: the scripted prompt's exchange, plus the feedback exchange when there is one. Cost and time cover both. */
 export interface TurnRecord extends Exchange {
   turn: number;
   /** With feedback: the scripted prompt's page, before feedback (turn-N-draft.html), and the feedback exchange, whose page is the turn's file. */
   draftFile?: string | null;
   review?: Exchange;
-  /** Feedback "audit-tool": the audit of the draft whose result was sent to the model. */
-  toolCalls?: ToolCall[];
+  /** Feedback "audit-tool": the harness's axe audit of the draft, as sent to the agent. */
+  axeFeedback?: {
+    /** sha256 and length of the draft audited. */
+    inputSha256: string;
+    inputChars: number;
+    /** The text the agent was sent. */
+    result: string;
+    violations: number | null;
+    ms: number;
+  };
   /** Length of the transcript after this turn; a resume cuts the saved transcript back to it. */
   historyLength: number;
 }

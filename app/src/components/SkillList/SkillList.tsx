@@ -46,7 +46,7 @@ export function SkillList({ skills, onChange }: { skills: Skill[]; onChange: (s:
             </label>
             <label className="skl-field">
               <span>Text</span>
-              <textarea className="mono" rows={6} value={draft.text} placeholder="Instructions added to the system prompt when this condition runs." onChange={(e) => setDraft({ ...draft, text: e.target.value })} />
+              <textarea className="mono" rows={6} value={draft.text} placeholder="Text sent before the brief in turn 1 when this condition runs." onChange={(e) => setDraft({ ...draft, text: e.target.value })} />
             </label>
             <div className="skl-actions">
               <button type="button" className="skl-btn skl-btn-solid" disabled={!draft.name.trim() || !draft.text.trim()} onClick={() => (onChange([...skills, { name: draft.name.trim(), text: draft.text }]), setDraft(null))}>

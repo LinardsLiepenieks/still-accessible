@@ -15,7 +15,7 @@ type Story = StoryObj<typeof Sidebar>;
 
 export const OnNewExperiment: Story = { args: { page: "new" } };
 export const EditingADraft: Story = { args: { currentId: "style-specificity-a1b2" } };
-export const OnModels: Story = { args: { page: "models" } };
+export const OnAgents: Story = { args: { page: "agents" } };
 export const Empty: Story = { args: { experiments: [], page: "new" } };
 export const OnARun: Story = {
   args: {

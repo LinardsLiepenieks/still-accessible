@@ -9,7 +9,7 @@ import { useExperiments } from "../lib/experiments.tsx";
 import "./pages.css";
 
 /** The agents the harness drives: whether each CLI is installed and signed in, and its models. Sign-in happens in a terminal. */
-export function ModelsPage() {
+export function AgentsPage() {
   const { experiments } = useExperiments();
   const [agents, setAgents] = useState<AgentInfo[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -18,7 +18,7 @@ export function ModelsPage() {
   useEffect(() => void load(false), []);
 
   return (
-    <AppShell sidebar={<Sidebar experiments={experiments} page="models" />}>
+    <AppShell sidebar={<Sidebar experiments={experiments} page="agents" />}>
       <BackLink to="/">Experiments</BackLink>
       <h1 className="page-h1">Agents</h1>
       <p>Each agent is its vendor's CLI at its default settings, on your own subscription. To sign in, run <code>claude</code> or <code>codex login</code> in a terminal, then check again.</p>

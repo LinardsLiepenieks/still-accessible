@@ -108,7 +108,7 @@ export function Dashboard({ experiments, modelLabel }: { experiments: Experiment
 
       <footer className="dash-line dash-rule dash-fixed">
         <nav className="dash-side dash-lib" aria-label="Library">
-          <Link to="/models">Agents</Link>
+          <Link to="/agents">Agents</Link>
         </nav>
         <div className="dash-main" />
       </footer>

@@ -48,7 +48,7 @@ export function ModelPicker({ agents, selected, onChange }: Props) {
         ))}
         {rows.length === 0 && (
           <p className="mpick-empty">
-            No agent is signed in. See <Link to="/models">Agents</Link>.
+            No agent is signed in. See <Link to="/agents">Agents</Link>.
           </p>
         )}
       </fieldset>

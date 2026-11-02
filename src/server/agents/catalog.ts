@@ -43,8 +43,6 @@ const AGENTS: Agent[] = [
   },
 ];
 
-export const AGENT_IDS = AGENTS.map((a) => a.id);
-
 /** Which agent runs a model id, and its catalogue entry. */
 export function findModel(id: string): { agent: AgentId; model: CatalogModel } | null {
   for (const a of AGENTS) {

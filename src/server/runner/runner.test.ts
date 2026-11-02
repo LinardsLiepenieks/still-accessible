@@ -178,9 +178,9 @@ test("self-review follows every turn with Guriţă & Vatavu's question; the revi
 test("with audit-tool feedback, the harness audits each draft and sends the agent the result", async () => {
   const { store, id, workRoot } = queued({ models: [LUNA], skills: [], repeats: 1, feedback: "audit-tool" });
   const audited: unknown[] = [];
-  const fakeTool = { name: "audit_page", run: async (input: unknown) => (audited.push(input), { text: "axe-core found 1 WCAG 2.2 A/AA violation:\n1. x", isError: false, violations: 1 }) };
+  const fakeAxe = { audit: async (html: string) => (audited.push(html), { text: "axe-core found 1 WCAG 2.2 A/AA violation:\n1. x", isError: false, violations: 1 }) };
   const { service, calls } = fakeAgents();
-  await createRunner({ store, agents: service, tool: () => fakeTool, workRoot, log: quiet }).kick();
+  await createRunner({ store, agents: service, axe: () => fakeAxe, workRoot, log: quiet }).kick();
 
   assert.equal(calls.length, 6, "a scripted prompt and an audit reply per turn");
   assert.equal(audited.length, 3);
@@ -190,7 +190,7 @@ test("with audit-tool feedback, the harness audits each draft and sends the agen
   assert.equal(record.feedback, "audit-tool");
   for (const t of record.turns) {
     assert.equal(t.draftFile, `turn-${t.turn}-draft.html`);
-    assert.equal(t.toolCalls?.[0].violations, 1);
+    assert.equal(t.axeFeedback?.violations, 1);
     assert.ok(t.review && existsSync(join(dir, t.file!)));
   }
   assert.equal(record.totals.costUsd, null, "Codex reports no cost");

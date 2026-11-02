@@ -4,7 +4,7 @@ import { createBrowserRouter, Outlet, redirect, RouterProvider, ScrollRestoratio
 import { ExperimentsProvider } from "./lib/experiments.tsx";
 import { ExperimentFormPage } from "./pages/ExperimentFormPage.tsx";
 import { ExperimentsPage } from "./pages/ExperimentsPage.tsx";
-import { ModelsPage } from "./pages/ModelsPage.tsx";
+import { AgentsPage } from "./pages/AgentsPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
 import { RunPage } from "./pages/RunPage.tsx";
 import "./styles/tokens.css";
@@ -27,7 +27,7 @@ const router = createBrowserRouter([
       { path: "/new", element: <ExperimentFormPage /> },
       { path: "/experiments/:id", element: <ExperimentFormPage /> },
       { path: "/experiments/:id/runs/:runId", element: <RunPage /> },
-      { path: "/models", element: <ModelsPage /> },
+      { path: "/agents", element: <AgentsPage /> },
       // The runs list moved onto the dashboard.
       { path: "/experiments/:id/runs", loader: () => redirect("/") },
       { path: "*", element: <NotFoundPage /> },

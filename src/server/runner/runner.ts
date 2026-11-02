@@ -19,7 +19,7 @@ import { AgentError, type AgentId } from "../agents/types.ts";
 import { sha256, type Store } from "../storage.ts";
 import { BASELINE } from "../../shared/plan.ts";
 import { expandRuns } from "./expand.ts";
-import { createAuditTool, type AuditTool } from "../audit/tool.ts";
+import { createAxeAuditor, type AxeAuditor, type AxeFeedback } from "../audit/axe-feedback.ts";
 import { SELF_REVIEW_PROMPT, auditPrompt } from "./feedback.ts";
 import { createLanes, type Lanes } from "./lanes.ts";
 import { OUTPUT_RULE, PAGE_FILE } from "./output-rule.ts";
@@ -56,7 +56,7 @@ function harnessInfo(): Harness {
 const sumCost = (costs: (number | null)[]) => (costs.some((c) => c === null) ? null : costs.reduce<number>((a, c) => a + c!, 0));
 
 /** Run totals from its turns, feedback exchanges included. */
-export function totalsOf(turns: TurnRecord[]): RunRecord["totals"] {
+function totalsOf(turns: TurnRecord[]): RunRecord["totals"] {
   const exchanges = turns.flatMap((t) => [t, ...(t.review ? [t.review] : [])]);
   return {
     ms: turns.reduce((a, t) => a + t.ms, 0),
@@ -77,7 +77,7 @@ export function firstMessage(brief: string, conditionText: string | null): strin
 }
 
 /** A turn's cost from a session's running total: the rise since the exchange it continued; all of it on a fresh session. */
-export function turnCost(total: number | null, previousTotal: number | null | undefined, fresh: boolean): number | null {
+function turnCost(total: number | null, previousTotal: number | null | undefined, fresh: boolean): number | null {
   if (total === null) return null;
   if (fresh) return total;
   return typeof previousTotal === "number" ? Math.max(0, total - previousTotal) : null;
@@ -112,16 +112,16 @@ interface Options {
   lanes?: Lanes;
   /** Called after each saved turn, so the audit queue picks up the new page. */
   onTurn?: () => void;
-  /** The audit the harness runs on each draft in "audit-tool" experiments; replaced in tests. Made on first use. */
-  tool?: () => Pick<AuditTool, "name" | "run">;
+  /** The axe audit the harness runs on each draft in "audit-tool" experiments; replaced in tests. Made on first use. */
+  axe?: () => Pick<AxeAuditor, "audit">;
   /** Root of the runs' workspaces; replaced in tests. */
   workRoot?: string;
   log?: (msg: string) => void;
 }
 
-export function createRunner({ store, agents, lanes = createLanes(), onTurn, tool: makeTool = createAuditTool, workRoot = WORK_ROOT, log = (m) => console.log(`[runner] ${m}`) }: Options) {
+export function createRunner({ store, agents, lanes = createLanes(), onTurn, axe: makeAxe = createAxeAuditor, workRoot = WORK_ROOT, log = (m) => console.log(`[runner] ${m}`) }: Options) {
   let busy = false;
-  let auditTool: Pick<AuditTool, "name" | "run"> | null = null;
+  let axeAuditor: Pick<AxeAuditor, "audit"> | null = null;
   let again = false;
   let harness: Harness | null = null;
 
@@ -240,11 +240,10 @@ export function createRunner({ store, agents, lanes = createLanes(), onTurn, too
         if (feedback !== "none" && !ended) {
           let prompt = SELF_REVIEW_PROMPT;
           if (feedback === "audit-tool") {
-            const tool = (auditTool ??= makeTool());
             const started = Date.now();
-            const result = await tool.run({ html: first.html });
+            const result = await (axeAuditor ??= makeAxe()).audit(first.html!);
             if (result.isError) throw new AgentError("unknown", `The audit of the draft failed: ${result.text}`);
-            turnRecord = { ...turnRecord, toolCalls: [auditCallOf(tool.name, first.html!, result, Date.now() - started)] };
+            turnRecord = { ...turnRecord, axeFeedback: axeFeedbackOf(first.html!, result, Date.now() - started) };
             prompt = auditPrompt(result.text);
           }
           const review = await exchange(prompt, `turn-${n}.html`, n, 1);
@@ -323,7 +322,7 @@ export type Runner = ReturnType<typeof createRunner>;
 type Usage = Exchange["usage"];
 
 /** A turn's own tokens, from the session's running totals before and after it. */
-export function usageSince(total: Usage, before: Usage | undefined): Usage {
+function usageSince(total: Usage, before: Usage | undefined): Usage {
   if (!before) return total;
   return {
     inputTokens: Math.max(0, total.inputTokens - before.inputTokens),
@@ -342,7 +341,7 @@ function sessionCostOf(e: Exchange): number | null {
   return typeof c === "number" ? c : null;
 }
 
-/** The harness's audit of a draft, as recorded on the turn: the HTML kept as its hash and length. */
-function auditCallOf(name: string, html: string, r: { text: string; isError: boolean; violations: number | null }, ms: number) {
-  return { step: 0, name, inputSha256: sha256(html), inputChars: html.length, result: r.text, isError: r.isError, violations: r.violations, ms };
+/** The harness's axe audit of a draft, as recorded on the turn: the HTML kept as its hash and length. */
+function axeFeedbackOf(html: string, r: AxeFeedback, ms: number): TurnRecord["axeFeedback"] {
+  return { inputSha256: sha256(html), inputChars: html.length, result: r.text, violations: r.violations, ms };
 }
