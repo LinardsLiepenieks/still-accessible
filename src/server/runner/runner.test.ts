@@ -145,6 +145,7 @@ test("a turn's page is what the agent left in the workspace; Claude Code's cost 
   assert.deepEqual(record.turns.map((t) => t.costUsd), [0.5, 0.5, 0.5]);
   assert.equal(record.totals.costUsd, 1.5);
   assert.equal(record.turns[0].servedBy, "claude-opus-5-5");
+  assert.ok(record.turns.every((t) => t.pageChanged));
   assert.equal(record.turns[0].response.parts.at(-1)?.kind, "code");
   assert.equal(firstMessage("Brief.", null), `Brief.\n\n${OUTPUT_RULE}`);
 });
@@ -293,4 +294,14 @@ test("Codex's running token totals become each exchange's own tokens", async () 
   const record = JSON.parse(readFileSync(join(store.runDir(id, "codex-gpt-6-luna__baseline__r1"), "run.json"), "utf8")) as RunRecord;
   assert.deepEqual(record.turns.map((t) => t.usage.outputTokens), [10, 10, 10]);
   assert.equal(record.totals.inputTokens, 300);
+});
+
+test("a turn where the agent only answers keeps the page and says so", async () => {
+  const { store, id, workRoot } = queued({ models: [LUNA], skills: [], repeats: 1 });
+  const { service } = fakeAgents((_, call) => (call === 2 ? { page: null, text: "Which text feels too large?" } : {}));
+  await createRunner({ store, agents: service, workRoot, log: quiet }).kick();
+  const dir = store.runDir(id, "codex-gpt-6-luna__baseline__r1");
+  const record = JSON.parse(readFileSync(join(dir, "run.json"), "utf8")) as RunRecord;
+  assert.deepEqual(record.turns.map((t) => t.pageChanged), [true, false, true]);
+  assert.equal(readFileSync(join(dir, "turn-2.html"), "utf8"), readFileSync(join(dir, "turn-1.html"), "utf8"));
 });

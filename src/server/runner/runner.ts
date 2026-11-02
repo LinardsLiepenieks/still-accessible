@@ -196,6 +196,7 @@ export function createRunner({ store, agents, lanes = createLanes(), onTurn, too
     const exchange = async (prompt: string, file: string, n: number, step: number) => {
       const started = Date.now();
       const turn = await lanes.with(found.agent, () => agents.turn({ model: summary.model, dir: workspace, session, prompt, reset: restore }));
+      const before = confirmed;
       const html = existsSync(pagePath) ? readFileSync(pagePath, "utf8") : null;
       const costUsd = turnCost(turn.sessionCostUsd, sessionCost, session === null);
       const usage = turn.usageIsSessionTotal ? usageSince(turn.usage, session === null ? undefined : sessionUsage) : turn.usage;
@@ -222,6 +223,7 @@ export function createRunner({ store, agents, lanes = createLanes(), onTurn, too
         startedAt: new Date(started).toISOString(),
         ms: Date.now() - started,
         extraFiles: extraFilesIn(workspace),
+        pageChanged: html !== before,
       };
       return { ex, html };
     };

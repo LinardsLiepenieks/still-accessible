@@ -119,6 +119,7 @@ export const MOCK_RUN: RunRecord = {
       startedAt: t,
       ms: 8400,
       extraFiles: [],
+      pageChanged: true,
       historyLength: 3,
     },
     {
@@ -139,6 +140,7 @@ export const MOCK_RUN: RunRecord = {
       startedAt: t,
       ms: 9100,
       extraFiles: [],
+      pageChanged: true,
       historyLength: 6,
     },
   ],

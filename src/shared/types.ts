@@ -201,6 +201,8 @@ export interface Exchange {
   ms: number;
   /** Files other than index.html in the workspace afterwards. The audit reads index.html only. */
   extraFiles: string[];
+  /** Whether index.html differs from the page before this exchange. False when the agent only answered, e.g. asked a question back. */
+  pageChanged: boolean;
 }
 
 /** One audit of a draft: run by the harness (audit-tool feedback), or a call the model made to the tool. */
