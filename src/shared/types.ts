@@ -185,8 +185,6 @@ export interface Exchange {
   stopRaw: string;
   usage: { inputTokens: number; outputTokens: number; reasoningTokens: number | null };
   usageRaw: unknown;
-  /** USD as the agent reports it (Claude Code, the rise in its session total); null when it reports none (Codex). */
-  costUsd: number | null;
   /** 1 when the first attempt succeeded. */
   attempts: number;
   /** What failed before the attempt that succeeded: rate limits waited out, errors retried. */
@@ -205,7 +203,7 @@ export interface Exchange {
   pageChanged: boolean;
 }
 
-/** One turn: the scripted prompt's exchange, plus the feedback exchange when there is one. Cost and time cover both. */
+/** One turn: the scripted prompt's exchange, plus the feedback exchange when there is one. Time covers both. */
 export interface TurnRecord extends Exchange {
   turn: number;
   /** With feedback: the scripted prompt's page, before feedback (turn-N-draft.html), and the feedback exchange, whose page is the turn's file. */
@@ -263,8 +261,8 @@ export interface RunRecord {
   error: { kind: string; status: number | null; message: string; turn: number } | null;
   startedAt: string;
   finishedAt: string | null;
-  /** Sums over the turns so far: wall time, tokens and USD (null if any turn's cost is unknown). */
-  totals: { ms: number; inputTokens: number; outputTokens: number; costUsd: number | null };
+  /** Sums over the turns so far: wall time and tokens. No cost: the agents run on subscriptions. */
+  totals: { ms: number; inputTokens: number; outputTokens: number };
   turns: TurnRecord[];
 }
 

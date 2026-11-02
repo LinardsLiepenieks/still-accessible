@@ -57,7 +57,6 @@ function fakeAgents(answer: (input: TurnInput, call: number) => Promise<Answer> 
         usage: { inputTokens: 1, outputTokens: 2, reasoningTokens: null },
         usageIsSessionTotal: false,
         usageRaw: {},
-        sessionCostUsd: input.model === OPUS ? calls.filter((c) => c.model === OPUS && c.dir === input.dir).length * 0.5 : null,
         modelReported: input.model === OPUS ? "claude-opus-5-5" : null,
         init: { version: "test" },
         request: { bin: "fake", args: [], env: {} },
@@ -134,7 +133,7 @@ test("an experiment runs every turn of every run and writes its files", async ()
   assert.equal(new Set(calls.map((c) => c.dir)).size, 8);
 });
 
-test("a turn's page is what the agent left in the workspace; Claude Code's cost is the rise in its session total", async () => {
+test("a turn's page is what the agent left in the workspace", async () => {
   const { store, id, workRoot } = queued({ models: [OPUS], skills: [], repeats: 1 });
   const { service, calls } = fakeAgents();
   await createRunner({ store, agents: service, workRoot, log: quiet }).kick();
@@ -142,8 +141,6 @@ test("a turn's page is what the agent left in the workspace; Claude Code's cost 
   const record = JSON.parse(readFileSync(join(dir, "run.json"), "utf8")) as RunRecord;
   assert.deepEqual(record.turns.map((t) => readFileSync(join(dir, t.file!), "utf8")), [1, 2, 3].map((n) => `${PAGE}<!-- ${n} -->`));
   assert.equal(calls[1].pageBefore, `${PAGE}<!-- 1 -->`, "the next turn starts from the last confirmed page");
-  assert.deepEqual(record.turns.map((t) => t.costUsd), [0.5, 0.5, 0.5]);
-  assert.equal(record.totals.costUsd, 1.5);
   assert.equal(record.turns[0].servedBy, "claude-opus-5-5");
   assert.ok(record.turns.every((t) => t.pageChanged));
   assert.equal(record.turns[0].response.parts.at(-1)?.kind, "code");
@@ -172,7 +169,6 @@ test("self-review follows every turn with Guriţă & Vatavu's question; the revi
   assert.equal(readFileSync(join(dir, "turn-1-draft.html"), "utf8"), `${PAGE}<!-- 1 -->`);
   assert.equal(readFileSync(join(dir, "turn-1.html"), "utf8"), `${PAGE}<!-- 2 -->`);
   assert.equal(record.totals.inputTokens, 3 * 2 * 1);
-  assert.equal(record.totals.costUsd, 3);
 });
 
 test("with audit-tool feedback, the harness audits each draft and sends the agent the result", async () => {
@@ -193,7 +189,6 @@ test("with audit-tool feedback, the harness audits each draft and sends the agen
     assert.equal(t.axeFeedback?.violations, 1);
     assert.ok(t.review && existsSync(join(dir, t.file!)));
   }
-  assert.equal(record.totals.costUsd, null, "Codex reports no cost");
 });
 
 test("lanes cap turns per agent, and the experiment's parallel setting caps runs", async () => {

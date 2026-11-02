@@ -5,18 +5,22 @@ import { codexArgs, codexParts } from "./codex.ts";
 import { createAgentService } from "./service.ts";
 import { AgentError, errorOf, type AgentClient, type AgentTurnResult } from "./types.ts";
 
-test("Claude Code runs at its defaults, isolated: no user settings, edits allowed, sandboxed shell, no web tools; follow-ups fork the session", () => {
+test("Claude Code runs at its defaults, isolated: no user settings, edits allowed, sandboxed shell, no web tools, no bundled skills; follow-ups fork the session", () => {
   const first = claudeArgs("claude-opus-5-5", null);
   assert.deepEqual(first.slice(first.indexOf("--setting-sources"), first.indexOf("--setting-sources") + 2), ["--setting-sources", ""]);
   assert.ok(first.includes("acceptEdits") && first.includes("WebFetch") && first.includes("WebSearch"));
   assert.match(first[first.indexOf("--settings") + 1], /"sandbox":\{"enabled":true/);
-  for (const off of ["--system-prompt", "--tools", "--disable-slash-commands", "--effort"]) assert.ok(!first.includes(off), off);
+  assert.ok(first.includes("--disable-slash-commands") && first.includes("Artifact") && first.includes("DesignSync"));
+  for (const off of ["--system-prompt", "--tools", "--effort"]) assert.ok(!first.includes(off), off);
   const next = claudeArgs("claude-opus-5-5", "abc");
   assert.deepEqual(next.slice(-3), ["--resume", "abc", "--fork-session"]);
 });
 
-test("Codex runs in its workspace-write sandbox and resumes the thread; the prompt goes on stdin", () => {
-  assert.deepEqual(codexArgs("gpt-6-luna", null), ["exec", "--json", "--skip-git-repo-check", "-m", "gpt-6-luna", "-s", "workspace-write", "-"]);
+test("Codex runs in its workspace-write sandbox without plugins, skills or web search, and resumes the thread; the prompt goes on stdin", () => {
+  const first = codexArgs("gpt-6-luna", null);
+  assert.deepEqual(first.slice(0, 7), ["exec", "--json", "--skip-git-repo-check", "-m", "gpt-6-luna", "-s", "workspace-write"]);
+  assert.equal(first.at(-1), "-");
+  for (const c of ['web_search="disabled"', "skills.bundled.enabled=false", "plugins", "browser_use", "computer_use"]) assert.ok(first.includes(c), c);
   assert.deepEqual(codexArgs("gpt-6-luna", "t1").slice(0, 3), ["exec", "resume", "t1"]);
   assert.ok(codexArgs("gpt-6-luna", "t1").includes('sandbox_mode="workspace-write"'));
 });
@@ -49,7 +53,7 @@ test("CLI errors are sorted into what to wait out and what to retry", () => {
 
 const ok = (session: string): AgentTurnResult => ({
   session, parts: [], text: "", events: [], stop: "end", stopRaw: "end", usage: { inputTokens: 0, outputTokens: 0, reasoningTokens: null }, usageIsSessionTotal: false,
-  usageRaw: null, sessionCostUsd: null, modelReported: null, init: null, request: { bin: "x", args: [], env: {} },
+  usageRaw: null, modelReported: null, init: null, request: { bin: "x", args: [], env: {} },
 });
 
 test("the service waits out rate limits, retries other errors a few times, and resets the workspace before every attempt", async () => {

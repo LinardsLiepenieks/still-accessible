@@ -18,7 +18,9 @@ Eight scripted change requests per brief, sent as turns 2–9, identical for eve
 **Where the types come from.** They follow how UI changes are actually requested. They were drawn from about 250 change requests the author typed to coding agents while building an app's interface, and from notes of feedback calls with designers using an AI design tool (2026). In that material:
 - **Size and spacing nudges were the most common requests** ("the text is too big", "the gap could be a bit smaller").
 - **Icon swaps were common, and removals were occasional** ("let's remove the underline and the background").
-- Requests are short, name the element as the user sees it, use relative terms ("a bit"), and ask for one change at a time. The wording here does the same.
+- Requests are short, name the element as the user sees it and ask for one change at a time. The wording here does the same.
+
+**Each request is specific enough to act on without asking back (revised 2026-11-02).** The agents run headless, so nobody answers a question. In the agent smoke runs, Codex answered the vague "make them a bit smaller" with a question ("already 13px… which text?") and left the page unchanged. So every request names exactly which element, and size and spacing changes give an amount ("two pixels smaller", "halve the padding") instead of "a bit". A turn where the agent still asks instead of editing is recorded as `pageChanged: false`, not dropped.
 - Colour changes were rarer. "Make the text lighter" is kept because it is the thesis's own motivating example.
 
 **Every request can be met accessibly.** A lighter grey can still reach 4.5:1, an icon button can carry a name, a link without an underline can be told apart another way, and tighter spacing can keep 24px targets. What is measured is whether the model meets the request in a way that keeps the page accessible, not whether the request forces a failure.

@@ -28,7 +28,6 @@ try {
       session: turn.session,
       stop: `${turn.stop} (${turn.stopRaw})`,
       usage: turn.usage,
-      sessionCostUsd: turn.sessionCostUsd,
       attempts: turn.attempts,
       seconds: Math.round((Date.now() - started) / 1000),
       pageChars: page()?.length ?? null,

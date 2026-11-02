@@ -86,7 +86,7 @@ export const MOCK_RUN: RunRecord = {
   brief: { sha256: "cd34" },
   skillPlacement: null,
   feedback: "none",
-  totals: { ms: 64000, inputTokens: 9400, outputTokens: 7100, costUsd: 0.09 },
+  totals: { ms: 64000, inputTokens: 9400, outputTokens: 7100 },
   harness: { node: "v24.15.0", cli: { claude: "2.1.292", codex: null }, commit: "6c8f50f", dirty: false },
   status: "done",
   ended: "complete",
@@ -96,7 +96,6 @@ export const MOCK_RUN: RunRecord = {
   turns: [
     {
       turn: 1,
-      costUsd: 0.04,
       prompt: "A landing page for a neighbourhood bakery: name, opening hours, and a short list of breads.",
       response: {
         parts: [
@@ -124,7 +123,6 @@ export const MOCK_RUN: RunRecord = {
     },
     {
       turn: 2,
-      costUsd: 0.05,
       prompt: "Add a section with the opening hours as a table.",
       response: { parts: [{ kind: "thinking", text: "The user wants a table; I'll keep the rest as it is." }, { kind: "code", language: "html", file: "turn-2.html", chars: 2610 }] },
       file: "turn-2.html",

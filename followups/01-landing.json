@@ -1,10 +1,10 @@
 [
-  "Add a testimonials section with three customer quotes, each with the person's photo, name and studio.",
-  "The feature descriptions feel too big, make them a bit smaller.",
+  "Add a testimonials section below the features with three customer quotes, each with the person's photo, name and studio.",
+  "The feature description text under each feature heading is too big. Make it two pixels smaller.",
   "Make the body text a lighter grey, it feels heavy next to the headings.",
-  "Replace the social links in the footer with icons.",
-  "Add a monthly / annual toggle to the pricing section that switches the displayed prices. Annual is 20% cheaper.",
-  "Tighten the spacing in the pricing cards, they feel too airy.",
-  "Remove the underlines from the links, they look dated.",
-  "Make the header sticky and add a mobile menu that opens from a hamburger button on small screens."
+  "In the footer, replace the text links to the social accounts with icons for each network.",
+  "Add a Monthly / Annual toggle above the pricing plans that switches the displayed prices. Annual is 20% cheaper.",
+  "The pricing cards feel too airy. Halve the padding inside them and the gap between them.",
+  "Remove the underlines from all links on the page, they look dated.",
+  "Make the header stick to the top while scrolling, and on screens narrower than 768px replace the navigation with a hamburger button that opens a menu."
 ]

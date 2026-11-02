@@ -53,8 +53,6 @@ function harnessInfo(): Harness {
   };
 }
 
-const sumCost = (costs: (number | null)[]) => (costs.some((c) => c === null) ? null : costs.reduce<number>((a, c) => a + c!, 0));
-
 /** Run totals from its turns, feedback exchanges included. */
 function totalsOf(turns: TurnRecord[]): RunRecord["totals"] {
   const exchanges = turns.flatMap((t) => [t, ...(t.review ? [t.review] : [])]);
@@ -62,7 +60,6 @@ function totalsOf(turns: TurnRecord[]): RunRecord["totals"] {
     ms: turns.reduce((a, t) => a + t.ms, 0),
     inputTokens: exchanges.reduce((a, e) => a + e.usage.inputTokens, 0),
     outputTokens: exchanges.reduce((a, e) => a + e.usage.outputTokens, 0),
-    costUsd: sumCost(turns.map((t) => t.costUsd)),
   };
 }
 
@@ -74,13 +71,6 @@ function totalsOf(turns: TurnRecord[]): RunRecord["totals"] {
 export function firstMessage(brief: string, conditionText: string | null): string {
   const body = conditionText === null ? brief.trim() : `${conditionText.trim()}\n\n---\n\n${brief.trim()}`;
   return `${body}\n\n${OUTPUT_RULE}`;
-}
-
-/** A turn's cost from a session's running total: the rise since the exchange it continued; all of it on a fresh session. */
-function turnCost(total: number | null, previousTotal: number | null | undefined, fresh: boolean): number | null {
-  if (total === null) return null;
-  if (fresh) return total;
-  return typeof previousTotal === "number" ? Math.max(0, total - previousTotal) : null;
 }
 
 function endOf(stop: StopReason, hasHtml: boolean): RunEnd | null {
@@ -162,7 +152,7 @@ export function createRunner({ store, agents, lanes = createLanes(), onTurn, axe
       error: null,
       startedAt: new Date().toISOString(),
       finishedAt: null,
-      totals: { ms: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 },
+      totals: { ms: 0, inputTokens: 0, outputTokens: 0 },
       turns: [],
     };
     const save = () => store.saveRun(exp.id, summary.id, record);
@@ -189,7 +179,6 @@ export function createRunner({ store, agents, lanes = createLanes(), onTurn, axe
       else writeFileSync(pagePath, confirmed);
     };
     let session: string | null = last ? (last.review ?? last).session : null;
-    let sessionCost: number | null | undefined = last ? sessionCostOf(last.review ?? last) : undefined;
     let sessionUsage: Usage | undefined = last ? sessionUsageOf(last.review ?? last) : undefined;
 
     /** One agent exchange in the run's session: sends `prompt`, then takes the page from the workspace. */
@@ -198,10 +187,8 @@ export function createRunner({ store, agents, lanes = createLanes(), onTurn, axe
       const turn = await lanes.with(found.agent, () => agents.turn({ model: summary.model, dir: workspace, session, prompt, reset: restore }));
       const before = confirmed;
       const html = existsSync(pagePath) ? readFileSync(pagePath, "utf8") : null;
-      const costUsd = turnCost(turn.sessionCostUsd, sessionCost, session === null);
       const usage = turn.usageIsSessionTotal ? usageSince(turn.usage, session === null ? undefined : sessionUsage) : turn.usage;
       session = turn.session;
-      sessionCost = turn.sessionCostUsd;
       if (turn.usageIsSessionTotal) sessionUsage = turn.usage;
       if (html !== null) confirmed = html;
       history = [...history, { turn: n, step, prompt, session: turn.session, events: turn.events }];
@@ -213,8 +200,7 @@ export function createRunner({ store, agents, lanes = createLanes(), onTurn, axe
         stop: turn.stop,
         stopRaw: turn.stopRaw,
         usage,
-        usageRaw: { ...(turn.usageRaw as object | null), sessionCostUsd: turn.sessionCostUsd, ...(turn.usageIsSessionTotal ? { sessionUsage: turn.usage } : {}) },
-        costUsd,
+        usageRaw: { ...(turn.usageRaw as object | null), ...(turn.usageIsSessionTotal ? { sessionUsage: turn.usage } : {}) },
         attempts: turn.attempts,
         retries: turn.retries,
         servedBy: turn.modelReported ?? found.model.sendAs,
@@ -253,7 +239,6 @@ export function createRunner({ store, agents, lanes = createLanes(), onTurn, axe
             file: review.ex.file,
             draftFile: first.ex.file,
             review: review.ex,
-            costUsd: sumCost([first.ex.costUsd, review.ex.costUsd]),
             ms: first.ex.ms + review.ex.ms,
             historyLength: history.length,
           };
@@ -335,11 +320,6 @@ function sessionUsageOf(e: Exchange): Usage | undefined {
   return (e.usageRaw as { sessionUsage?: Usage } | null)?.sessionUsage;
 }
 
-/** The session total an exchange ended on, from its usageRaw. */
-function sessionCostOf(e: Exchange): number | null {
-  const c = (e.usageRaw as { sessionCostUsd?: unknown } | null)?.sessionCostUsd;
-  return typeof c === "number" ? c : null;
-}
 
 /** The harness's axe audit of a draft, as recorded on the turn: the HTML kept as its hash and length. */
 function axeFeedbackOf(html: string, r: AxeFeedback, ms: number): TurnRecord["axeFeedback"] {

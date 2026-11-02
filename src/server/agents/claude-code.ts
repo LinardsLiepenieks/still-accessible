@@ -1,9 +1,12 @@
 // Claude Code as an agent: `claude -p` on the user's claude.ai subscription,
-// at its default system prompt, tools and skills. The harness adds only what
+// at its default system prompt and coding tools. The harness adds only what
 // keeps runs separate and reproducible: no user or project settings (so the
 // user's own CLAUDE.md, skills and MCP servers stay out), file edits allowed,
 // and shell commands in Claude Code's sandbox with the network denied. Web
-// fetch and search are off for the same reason.
+// fetch and search are off for the same reason. Its bundled skills (one is
+// "design") and built-in plugins are off, so the only skill a run has is the
+// condition's own, and so are the account tools that publish or reach outside
+// the folder (artifacts, design sync, notifications, schedules).
 //
 // Each follow-up resumes the session the last confirmed turn ended on and
 // forks it (--fork-session), so a turn that dies half-way leaves an abandoned
@@ -16,7 +19,14 @@ import { AgentError, clip, errorOf, type AgentClient, type AgentTurnRequest, typ
 
 export const CLAUDE_BIN = "claude";
 
-const SANDBOX = JSON.stringify({ sandbox: { enabled: true, autoAllowBashIfSandboxed: true, allowUnsandboxedCommands: false } });
+const SETTINGS = JSON.stringify({
+  sandbox: { enabled: true, autoAllowBashIfSandboxed: true, allowUnsandboxedCommands: false },
+  // cc-plugin-sec-default can't be switched off; it adds no skill or tool.
+  enabledPlugins: { "cc-plugin-agents-md@builtin": false, "cc-plugin-telemetry@builtin": false, "cc-plugin-plugin-authoring@builtin": false },
+});
+
+/** Tools that leave the folder: the web, and the account's publishing, messaging and scheduling tools. */
+const OFF_TOOLS = ["WebFetch", "WebSearch", "Artifact", "ArtifactComments", "ArtifactData", "DesignSync", "ShareOnboardingGuide", "PushNotification", "RemoteTrigger", "SendMessage", "ListAgents", "CronCreate", "CronDelete", "CronList", "ScheduleWakeup"];
 
 /** The subscription, never an API key that happens to be in the environment. */
 export function claudeEnv(): NodeJS.ProcessEnv {
@@ -33,9 +43,10 @@ export function claudeArgs(model: string, session: string | null): string[] {
     "--verbose",
     "--model", model,
     "--permission-mode", "acceptEdits",
-    "--disallowedTools", "WebFetch", "WebSearch",
+    "--disallowedTools", ...OFF_TOOLS,
     "--setting-sources", "",
-    "--settings", SANDBOX,
+    "--settings", SETTINGS,
+    "--disable-slash-commands",
     ...(session ? ["--resume", session, "--fork-session"] : []),
   ];
 }
@@ -48,7 +59,6 @@ interface ResultEvent {
   session_id: string;
   usage?: { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number; output_tokens_details?: { thinking_tokens?: number } };
   modelUsage?: Record<string, unknown>;
-  total_cost_usd?: number;
   duration_ms?: number;
 }
 
@@ -127,8 +137,7 @@ export function createClaudeCode({ bin = CLAUDE_BIN }: { bin?: string } = {}): A
         usage: { inputTokens: inputTokens(result.usage), outputTokens: result.usage?.output_tokens ?? 0, reasoningTokens: result.usage?.output_tokens_details?.thinking_tokens ?? null },
         // modelUsage includes Claude Code's own small background calls on other models.
         usageIsSessionTotal: false,
-        usageRaw: { usage: result.usage ?? null, modelUsage: result.modelUsage ?? null, totalCostUsd: result.total_cost_usd ?? null, durationMs: result.duration_ms ?? null },
-        sessionCostUsd: result.total_cost_usd ?? null,
+        usageRaw: { usage: result.usage ?? null, modelUsage: result.modelUsage ?? null, durationMs: result.duration_ms ?? null },
         modelReported: served ?? (init?.model as string | undefined) ?? null,
         init: init && { version: init.claude_code_version ?? null, model: init.model ?? null, permissionMode: init.permissionMode ?? null, tools: init.tools ?? null, skills: init.skills ?? null, plugins: init.plugins ?? null, mcpServers: init.mcp_servers ?? null },
         request: { bin, args, env: {} },

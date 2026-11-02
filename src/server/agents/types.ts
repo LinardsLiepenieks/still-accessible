@@ -31,8 +31,6 @@ export interface AgentTurnResult {
   /** True when `usage` is the session's running total so far (Codex on resume), not this turn's. */
   usageIsSessionTotal: boolean;
   usageRaw: unknown;
-  /** The session's running cost in USD as the CLI reports it (Claude Code); null when it reports none. */
-  sessionCostUsd: number | null;
   /** The model the CLI says it ran, where it says. */
   modelReported: string | null;
   /** What the CLI said about itself at the start: version, tools, skills, plugins. */

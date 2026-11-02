@@ -1,5 +1,6 @@
 // Codex CLI as an agent: `codex exec` on the user's ChatGPT sign-in, at its
-// default instructions, tools and skills. It runs with a Codex home of its
+// default instructions and coding tools (plugins, skills, browser and computer
+// use, web search off: OFF_FEATURES, OFF_CONFIG). It runs with a Codex home of its
 // own, holding only a link to the sign-in, so the user's config, plugins,
 // memories and AGENTS.md stay out. Its workspace-write sandbox lets it edit
 // files and run commands in the run's folder, with the network off.
@@ -44,10 +45,21 @@ export function codexEnv(home = CODEX_HOME): NodeJS.ProcessEnv {
   return env;
 }
 
+/**
+ * Codex features switched off: plugins, apps, skills, the browser, computer
+ * use and image generation. What is left is the coding agent: the shell, file
+ * edits and its own reasoning. The only skill a run has is the condition's.
+ */
+export const OFF_FEATURES = ["plugins", "apps", "remote_plugin", "plugin_discovery_prefetch", "skill_search", "skill_mcp_dependency_install", "tool_suggest", "browser_use", "browser_use_external", "browser_use_full_cdp_access", "in_app_browser", "computer_use", "image_generation"];
+
+/** Web search runs on OpenAI's side, past the sandbox's network block, so it is switched off here; and the bundled skills. --strict-config rejects a key this version doesn't know. */
+const OFF_CONFIG = ["--strict-config", "-c", 'web_search="disabled"', "-c", "skills.bundled.enabled=false"];
+
 export function codexArgs(model: string, session: string | null): string[] {
+  const off = [...OFF_CONFIG, ...OFF_FEATURES.flatMap((f) => ["--disable", f])];
   return session
-    ? ["exec", "resume", session, "--json", "--skip-git-repo-check", "-m", model, "-c", 'sandbox_mode="workspace-write"', "-"]
-    : ["exec", "--json", "--skip-git-repo-check", "-m", model, "-s", "workspace-write", "-"];
+    ? ["exec", "resume", session, "--json", "--skip-git-repo-check", "-m", model, "-c", 'sandbox_mode="workspace-write"', ...off, "-"]
+    : ["exec", "--json", "--skip-git-repo-check", "-m", model, "-s", "workspace-write", ...off, "-"];
 }
 
 type Item = { type?: string; text?: string; command?: string; aggregated_output?: string; exit_code?: number | null; changes?: { path?: string; kind?: string }[]; message?: string };
@@ -116,7 +128,6 @@ export function createCodex({ bin = CODEX_BIN, home }: { bin?: string; home?: st
         usageIsSessionTotal: true,
         usage: { inputTokens: u.input_tokens ?? 0, outputTokens: u.output_tokens ?? 0, reasoningTokens: u.reasoning_output_tokens ?? null },
         usageRaw: done.usage ?? null,
-        sessionCostUsd: null,
         modelReported: null,
         init: { version: (version ??= codexVersion(bin)), home: h },
         request: { bin, args, env: { CODEX_HOME: h } },
