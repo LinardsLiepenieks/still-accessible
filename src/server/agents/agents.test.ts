@@ -48,7 +48,7 @@ test("CLI errors are sorted into what to wait out and what to retry", () => {
 });
 
 const ok = (session: string): AgentTurnResult => ({
-  session, parts: [], text: "", events: [], stop: "end", stopRaw: "end", usage: { inputTokens: 0, outputTokens: 0, reasoningTokens: null },
+  session, parts: [], text: "", events: [], stop: "end", stopRaw: "end", usage: { inputTokens: 0, outputTokens: 0, reasoningTokens: null }, usageIsSessionTotal: false,
   usageRaw: null, sessionCostUsd: null, modelReported: null, init: null, request: { bin: "x", args: [], env: {} },
 });
 

@@ -55,6 +55,7 @@ function fakeAgents(answer: (input: TurnInput, call: number) => Promise<Answer> 
         stop: "end",
         stopRaw: "end_turn",
         usage: { inputTokens: 1, outputTokens: 2, reasoningTokens: null },
+        usageIsSessionTotal: false,
         usageRaw: {},
         sessionCostUsd: input.model === OPUS ? calls.filter((c) => c.model === OPUS && c.dir === input.dir).length * 0.5 : null,
         modelReported: input.model === OPUS ? "claude-opus-5-5" : null,
@@ -282,4 +283,14 @@ test("experiments run one at a time, in the order they were queued", async () =>
   });
   await createRunner({ store, agents: service, workRoot: join(root, "work"), log: quiet }).kick();
   assert.deepEqual(seen, ["First", "Second"]);
+});
+
+test("Codex's running token totals become each exchange's own tokens", async () => {
+  const { store, id, workRoot } = queued({ models: [LUNA], skills: [], repeats: 1 });
+  let total = 0;
+  const { service } = fakeAgents(() => ((total += 10), { usageIsSessionTotal: true, usage: { inputTokens: total * 10, outputTokens: total, reasoningTokens: total } }));
+  await createRunner({ store, agents: service, workRoot, log: quiet }).kick();
+  const record = JSON.parse(readFileSync(join(store.runDir(id, "codex-gpt-6-luna__baseline__r1"), "run.json"), "utf8")) as RunRecord;
+  assert.deepEqual(record.turns.map((t) => t.usage.outputTokens), [10, 10, 10]);
+  assert.equal(record.totals.inputTokens, 300);
 });

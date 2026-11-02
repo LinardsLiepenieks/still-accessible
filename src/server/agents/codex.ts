@@ -114,7 +114,8 @@ export function createCodex({ bin = CODEX_BIN, home }: { bin?: string; home?: st
         events,
         stop: "end",
         stopRaw: "turn.completed",
-        // input_tokens already includes the cached part.
+        // input_tokens already includes the cached part. A resumed thread reports its totals so far.
+        usageIsSessionTotal: true,
         usage: { inputTokens: u.input_tokens ?? 0, outputTokens: u.output_tokens ?? 0, reasoningTokens: u.reasoning_output_tokens ?? null },
         usageRaw: done.usage ?? null,
         sessionCostUsd: null,

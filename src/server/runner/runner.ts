@@ -190,6 +190,7 @@ export function createRunner({ store, agents, lanes = createLanes(), onTurn, too
     };
     let session: string | null = last ? (last.review ?? last).session : null;
     let sessionCost: number | null | undefined = last ? sessionCostOf(last.review ?? last) : undefined;
+    let sessionUsage: Usage | undefined = last ? sessionUsageOf(last.review ?? last) : undefined;
 
     /** One agent exchange in the run's session: sends `prompt`, then takes the page from the workspace. */
     const exchange = async (prompt: string, file: string, n: number, step: number) => {
@@ -197,8 +198,10 @@ export function createRunner({ store, agents, lanes = createLanes(), onTurn, too
       const turn = await lanes.with(found.agent, () => agents.turn({ model: summary.model, dir: workspace, session, prompt, reset: restore }));
       const html = existsSync(pagePath) ? readFileSync(pagePath, "utf8") : null;
       const costUsd = turnCost(turn.sessionCostUsd, sessionCost, session === null);
+      const usage = turn.usageIsSessionTotal ? usageSince(turn.usage, session === null ? undefined : sessionUsage) : turn.usage;
       session = turn.session;
       sessionCost = turn.sessionCostUsd;
+      if (turn.usageIsSessionTotal) sessionUsage = turn.usage;
       if (html !== null) confirmed = html;
       history = [...history, { turn: n, step, prompt, session: turn.session, events: turn.events }];
       if (record.agentInit === null && turn.init) record = { ...record, agentInit: turn.init };
@@ -208,8 +211,8 @@ export function createRunner({ store, agents, lanes = createLanes(), onTurn, too
         file: html === null ? null : file,
         stop: turn.stop,
         stopRaw: turn.stopRaw,
-        usage: turn.usage,
-        usageRaw: { ...(turn.usageRaw as object | null), sessionCostUsd: turn.sessionCostUsd },
+        usage,
+        usageRaw: { ...(turn.usageRaw as object | null), sessionCostUsd: turn.sessionCostUsd, ...(turn.usageIsSessionTotal ? { sessionUsage: turn.usage } : {}) },
         costUsd,
         attempts: turn.attempts,
         retries: turn.retries,
@@ -314,6 +317,22 @@ export function createRunner({ store, agents, lanes = createLanes(), onTurn, too
 }
 
 export type Runner = ReturnType<typeof createRunner>;
+
+type Usage = Exchange["usage"];
+
+/** A turn's own tokens, from the session's running totals before and after it. */
+export function usageSince(total: Usage, before: Usage | undefined): Usage {
+  if (!before) return total;
+  return {
+    inputTokens: Math.max(0, total.inputTokens - before.inputTokens),
+    outputTokens: Math.max(0, total.outputTokens - before.outputTokens),
+    reasoningTokens: total.reasoningTokens === null ? null : Math.max(0, total.reasoningTokens - (before.reasoningTokens ?? 0)),
+  };
+}
+
+function sessionUsageOf(e: Exchange): Usage | undefined {
+  return (e.usageRaw as { sessionUsage?: Usage } | null)?.sessionUsage;
+}
 
 /** The session total an exchange ended on, from its usageRaw. */
 function sessionCostOf(e: Exchange): number | null {

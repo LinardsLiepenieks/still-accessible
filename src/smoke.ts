@@ -3,7 +3,7 @@
 //
 //   npm run smoke -- --model codex-gpt-6-luna
 
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { createAgentService } from "./server/agents/service.ts";
@@ -13,6 +13,7 @@ import { WORK_ROOT, firstMessage } from "./server/runner/runner.ts";
 const { values: args } = parseArgs({ options: { model: { type: "string", default: "claude-code-sonnet-5-5" } } });
 
 const service = createAgentService();
+mkdirSync(join(WORK_ROOT, ".."), { recursive: true });
 const dir = mkdtempSync(join(WORK_ROOT, "..", "smoke-"));
 const page = () => (existsSync(join(dir, "index.html")) ? readFileSync(join(dir, "index.html"), "utf8") : null);
 try {

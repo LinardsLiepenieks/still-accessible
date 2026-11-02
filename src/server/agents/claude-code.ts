@@ -126,6 +126,7 @@ export function createClaudeCode({ bin = CLAUDE_BIN }: { bin?: string } = {}): A
         // Claude Code caches the conversation; input_tokens alone leaves out the cached part.
         usage: { inputTokens: inputTokens(result.usage), outputTokens: result.usage?.output_tokens ?? 0, reasoningTokens: result.usage?.output_tokens_details?.thinking_tokens ?? null },
         // modelUsage includes Claude Code's own small background calls on other models.
+        usageIsSessionTotal: false,
         usageRaw: { usage: result.usage ?? null, modelUsage: result.modelUsage ?? null, totalCostUsd: result.total_cost_usd ?? null, durationMs: result.duration_ms ?? null },
         sessionCostUsd: result.total_cost_usd ?? null,
         modelReported: served ?? (init?.model as string | undefined) ?? null,
