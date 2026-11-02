@@ -3,14 +3,10 @@
 
 export type Status = "draft" | "queued" | "running" | "done";
 
-// Each model runs at this position on its own effort scale. The API value
-// it maps to is resolved and recorded per run, so the experiment stores
-// only the relative choice.
-export type Reasoning = "lowest" | "default" | "highest";
-
 export type EngineId = "axe" | "htmlcs" | "ibm" | "semantic";
 
-export type ProviderId = "anthropic" | "openai" | "claude-code";
+/** The coding agents the harness drives, each its vendor's CLI at default settings. */
+export type AgentId = "claude-code" | "codex";
 
 /**
  * What follows each turn's page, for every run in an experiment. "self-review":
@@ -38,7 +34,6 @@ export interface SkillRef extends FileRef {
 
 export interface Setup {
   models: string[];
-  reasoning: Reasoning;
   brief: BriefRef | null;
   skills: SkillRef[];
   followups: string[];
@@ -102,7 +97,6 @@ export interface DraftInput {
   title: string;
   setup: {
     models: string[];
-    reasoning: Reasoning;
     brief: { text: string; sourceName: string | null } | null;
     skills: { name: string; text: string }[];
     followups: string[];
@@ -147,27 +141,16 @@ export interface ModelInfo {
   label: string;
 }
 
-export interface ProviderInfo {
-  id: ProviderId;
+export interface AgentInfo {
+  id: AgentId;
   label: string;
-  /** "api-key": a key in .env. "claude-code": the local `claude` CLI, signed in to a claude.ai account. */
-  kind: "api-key" | "claude-code";
-  /** The .env variable; null for Claude Code. */
-  envKey: string | null;
-  /** Ready to run: a key is set, or Claude Code is signed in. */
-  keySet: boolean;
-  /** e.g. "sk-ant-…a41f", or the signed-in account; never a key. */
-  keyHint: string | null;
+  /** Installed and signed in, so its models can run. */
+  signedIn: boolean;
+  /** What the CLI says about the sign-in: an email, or "Logged in using ChatGPT". */
+  account: string | null;
+  /** The CLI's version, or null when it isn't installed. */
+  version: string | null;
   models: ModelInfo[];
-}
-
-/** Result of checking a provider's key against its API (a free list-models call). */
-export interface KeyCheck {
-  status: "ok" | "invalid" | "unreachable" | "no-key";
-  /** What went wrong, in words, when status isn't ok. */
-  message: string | null;
-  /** Our catalogue's models for this provider, and whether the key can use each. */
-  models: { id: string; available: boolean }[];
 }
 
 export interface Problem {
@@ -181,7 +164,9 @@ export type ResponsePart =
   | { kind: "thinking"; text: string | null }
   /** Prose around the page, if any. */
   | { kind: "text"; text: string }
-  /** The page, cut out of the reply and stored as a file in the run folder. */
+  /** A tool the agent used: a file edit, a shell command, a read. */
+  | { kind: "tool"; name: string; summary: string }
+  /** The page the agent left in its workspace, stored as a file in the run folder. */
   | { kind: "code"; language: "html"; file: string; chars: number };
 
 export interface TurnResponse {
@@ -200,13 +185,22 @@ export interface Exchange {
   stopRaw: string;
   usage: { inputTokens: number; outputTokens: number; reasoningTokens: number | null };
   usageRaw: unknown;
-  /** USD: what Claude Code reports, or tokens × the catalogue's prices; null when neither is known. */
+  /** USD as the agent reports it (Claude Code, the rise in its session total); null when it reports none (Codex). */
   costUsd: number | null;
+  /** 1 when the first attempt succeeded. */
   attempts: number;
+  /** What failed before the attempt that succeeded: rate limits waited out, errors retried. */
+  retries: { kind: string; message: string }[];
+  /** The model the agent says it ran, or the one it was given when it says nothing. */
   servedBy: string;
+  /** The agent session this exchange ended on; the next one continues it. */
+  session: string;
+  /** The command run, prompt left out. */
   request: Record<string, unknown>;
   startedAt: string;
   ms: number;
+  /** Files other than index.html in the workspace afterwards. The audit reads index.html only. */
+  extraFiles: string[];
 }
 
 /** One audit of a draft: run by the harness (audit-tool feedback), or a call the model made to the tool. */
@@ -226,24 +220,9 @@ export interface ToolCall {
   ms: number | null;
 }
 
-export interface TurnRecord {
+/** One turn: the scripted prompt's exchange, plus the feedback exchange when there is one. Cost and time cover both. */
+export interface TurnRecord extends Exchange {
   turn: number;
-  prompt: string;
-  response: TurnResponse;
-  /** The page file, or null when the reply had none. Same as the code part's file. */
-  file: string | null;
-  stop: StopReason;
-  stopRaw: string;
-  usage: { inputTokens: number; outputTokens: number; reasoningTokens: number | null };
-  usageRaw: unknown;
-  attempts: number;
-  servedBy: string;
-  /** Every parameter sent except the conversation. */
-  request: Record<string, unknown>;
-  startedAt: string;
-  ms: number;
-  /** USD for this turn, self-review included; null when not known. */
-  costUsd: number | null;
   /** With feedback: the scripted prompt's page, before feedback (turn-N-draft.html), and the feedback exchange, whose page is the turn's file. */
   draftFile?: string | null;
   review?: Exchange;
@@ -255,7 +234,8 @@ export interface TurnRecord {
 
 export interface Harness {
   node: string;
-  sdk: Record<string, string | null>;
+  /** The agent CLIs' versions on this machine when the run started. */
+  cli: Record<string, string | null>;
   /** The harness's git commit, and whether it had uncommitted changes. */
   commit: string | null;
   dirty: boolean | null;
@@ -268,14 +248,18 @@ export interface RunRecord {
   runId: string;
   order: number;
   model: string;
-  provider: ProviderId;
+  agent: AgentId;
+  /** The model name the CLI was given. */
+  sentModel: string;
   condition: string;
   skill: { name: string; sha256: string } | null;
   repeat: number;
-  reasoning: Reasoning;
-  /** The effort value sent, or null when Default sent none. */
-  effort: string | null;
-  system: { text: string; sha256: string };
+  /** The line added to turn 1's message so every turn ends in one auditable file. */
+  outputRule: { text: string; sha256: string };
+  /** What the agent said about itself on turn 1: CLI version, model, tools, skills, plugins. What "default settings" contained. */
+  agentInit: Record<string, unknown> | null;
+  /** The run's workspace folder, outside the project. */
+  workspace: string;
   brief: { sha256: string };
   /** Where the skill's text went: before the brief in turn 1's message (null for the baseline). */
   skillPlacement: "first-message" | null;

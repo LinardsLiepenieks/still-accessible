@@ -2,9 +2,9 @@
 // draft to axe-core and the model reads what axe finds. Only axe, as
 // a developer would plug in: the measurement runs three engines and the
 // semantic checks, so a page that merely satisfies the tool is not thereby
-// scored clean. It is also shaped as a tool the model could call (the API
-// providers' tool loops, Claude Code through mcp.ts); the pilot's model never
-// called it, so the experiment runs it after every turn instead.
+// scored clean. It keeps the shape of a tool (name, description, input
+// schema) from when the model was offered it to call; the pilot's model never
+// called it, so the harness runs it after every turn instead.
 
 import { chromium, type Browser } from "playwright";
 import { axeEngine } from "./axe.ts";

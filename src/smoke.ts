@@ -1,47 +1,41 @@
-// One real model turn through the model service, to see a provider working.
-// Spends a few cents. Reads keys from .env like the app does.
+// One real agent turn and one follow-up, to see an agent working. Runs on
+// the agent's subscription in a throwaway workspace.
 //
-//   npm run smoke -- --model claude-haiku-5-5 --reasoning lowest
+//   npm run smoke -- --model codex-gpt-6-luna
 
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { parseArgs } from "node:util";
-import type { Reasoning } from "./shared/types.ts";
-import { paths } from "./server/main.ts";
-import { createModelService } from "./server/models/service.ts";
-import { systemPrompt } from "./server/models/system-prompt.ts";
-import { ModelError } from "./server/models/types.ts";
+import { createAgentService } from "./server/agents/service.ts";
+import { AgentError } from "./server/agents/types.ts";
+import { WORK_ROOT, firstMessage } from "./server/runner/runner.ts";
 
-const { values: args } = parseArgs({
-  options: {
-    model: { type: "string", default: "claude-haiku-5-5" },
-    reasoning: { type: "string", default: "lowest" },
-  },
-});
-if (!["lowest", "default", "highest"].includes(args.reasoning!)) throw new Error("--reasoning is lowest, default or highest");
+const { values: args } = parseArgs({ options: { model: { type: "string", default: "claude-code-sonnet-5-5" } } });
 
-const service = createModelService({ envPath: paths().env });
-const started = Date.now();
+const service = createAgentService();
+const dir = mkdtempSync(join(WORK_ROOT, "..", "smoke-"));
+const page = () => (existsSync(join(dir, "index.html")) ? readFileSync(join(dir, "index.html"), "utf8") : null);
 try {
-  const turn = await service.generateTurn({
-    model: args.model!,
-    reasoning: args.reasoning as Reasoning,
-    system: systemPrompt(),
-    history: [],
-    prompt: "A one-section landing page for a neighbourhood bakery: name, opening hours, and a short list of breads.",
-  });
-  console.log({
-    provider: turn.provider,
-    servedBy: turn.servedBy,
-    effort: turn.effort,
-    stop: `${turn.stop} (${turn.stopRaw})`,
-    usage: turn.usage,
-    attempts: turn.attempts,
-    seconds: Math.round((Date.now() - started) / 1000),
-    htmlChars: turn.text.length,
-    looksLikeHtml: /<html[\s>]/i.test(turn.text),
-    historyItems: turn.history.length,
-    request: turn.request,
-  });
+  let session: string | null = null;
+  for (const prompt of [firstMessage("A one-section landing page for a neighbourhood bakery: name, opening hours, and a short list of breads.", null), "Make the heading bigger."]) {
+    const started = Date.now();
+    const turn = await service.turn({ model: args.model!, dir, session, prompt });
+    session = turn.session;
+    console.log({
+      agent: turn.agent,
+      model: turn.modelReported,
+      session: turn.session,
+      stop: `${turn.stop} (${turn.stopRaw})`,
+      usage: turn.usage,
+      sessionCostUsd: turn.sessionCostUsd,
+      attempts: turn.attempts,
+      seconds: Math.round((Date.now() - started) / 1000),
+      pageChars: page()?.length ?? null,
+      tools: turn.parts.filter((p) => p.kind === "tool").map((p) => (p.kind === "tool" ? `${p.name}: ${p.summary.slice(0, 60)}` : "")),
+    });
+  }
+  console.log(`workspace: ${dir}`);
 } catch (err) {
-  console.error(err instanceof ModelError ? `${err.kind}${err.status ? ` ${err.status}` : ""}: ${err.message}` : err);
+  console.error(err instanceof AgentError ? `${err.kind}${err.status ? ` ${err.status}` : ""}: ${err.message}` : err);
   process.exitCode = 1;
 }

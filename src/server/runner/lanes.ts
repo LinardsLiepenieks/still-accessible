@@ -1,14 +1,11 @@
-// Lanes: one slot limit per endpoint. Every model request holds a slot of its
-// provider's lane while it is in flight, so API providers and (later) a local
-// model share one mechanism and differ only in their numbers.
+// Lanes: one slot limit per agent. Every agent turn holds a slot of its
+// agent's lane while it runs, so one subscription's limits can't be hit by
+// more turns at once than it allows.
 
-import type { ProviderId } from "../../shared/types.ts";
+import type { AgentId } from "../../shared/types.ts";
 
-/**
- * API lanes are bounded by the provider's rate limits; Claude Code by the
- * subscription's. A local model will get 1, so its batching can't vary outputs.
- */
-const DEFAULT_LANES: Record<ProviderId, number> = { anthropic: 4, openai: 4, "claude-code": 2 };
+/** Each agent runs on one subscription; a few turns at once stay inside its limits. */
+const DEFAULT_LANES: Record<AgentId, number> = { "claude-code": 3, codex: 3 };
 
 export class Semaphore {
   #free: number;
@@ -30,11 +27,11 @@ export class Semaphore {
   }
 }
 
-export function createLanes(sizes: Record<ProviderId, number> = DEFAULT_LANES) {
-  const lanes = new Map<ProviderId, Semaphore>();
+export function createLanes(sizes: Record<AgentId, number> = DEFAULT_LANES) {
+  const lanes = new Map<AgentId, Semaphore>();
   return {
-    /** Runs fn while holding one slot of the provider's lane. */
-    async with<T>(provider: ProviderId, fn: () => Promise<T>): Promise<T> {
+    /** Runs fn while holding one slot of the agent's lane. */
+    async with<T>(provider: AgentId, fn: () => Promise<T>): Promise<T> {
       let lane = lanes.get(provider);
       if (!lane) lanes.set(provider, (lane = new Semaphore(sizes[provider] ?? 1)));
       const release = await lane.acquire();

@@ -20,11 +20,9 @@
     "build-storybook": "storybook build -c app/.storybook -o storybook-static"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.131.0",
     "@axe-core/playwright": "^4.13.0",
     "accessibility-checker-engine": "^4.0.34",
     "html_codesniffer": "^2.5.1",
-    "openai": "^7.32.0",
     "playwright": "^1.63.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",

@@ -8,7 +8,7 @@ import { extname, join, normalize, resolve } from "node:path";
 import type { AddressInfo } from "node:net";
 import { createApi, createPages } from "./api.ts";
 import { createAuditor } from "./audit/worker.ts";
-import { createModelService } from "./models/service.ts";
+import { createAgentService } from "./agents/service.ts";
 import { acquireRunnerLock } from "./runner/lock.ts";
 import { createRunner, type Runner } from "./runner/runner.ts";
 import { createStore, type Store } from "./storage.ts";
@@ -18,7 +18,6 @@ export const ROOT = resolve(import.meta.dirname, "../..");
 export function paths(root = ROOT) {
   return {
     data: process.env.SA_DATA_DIR ?? join(root, ".still-accessible"),
-    env: process.env.SA_ENV_FILE ?? join(root, ".env"),
     dist: join(root, "app/dist"),
   };
 }
@@ -51,7 +50,7 @@ export function startRunner(store: Store, p = paths()): Runner | null {
     return null;
   }
   const auditor = createAuditor({ store });
-  const runner = createRunner({ store, models: createModelService({ envPath: p.env }), onTurn: () => void auditor.kick() });
+  const runner = createRunner({ store, agents: createAgentService(), onTurn: () => void auditor.kick() });
   runners.set(p.data, runner);
   void runner.kick();
   void auditor.kick();
@@ -59,11 +58,11 @@ export function startRunner(store: Store, p = paths()): Runner | null {
   return runner;
 }
 
-export function startApp(port = 0, { runner = true } = {}): Promise<{ server: Server; url: string }> {
+export function startApp(port = 0, { runner = true, available }: { runner?: boolean; available?: () => Set<string> } = {}): Promise<{ server: Server; url: string }> {
   const p = paths();
   const store = createStore(p.data);
   const r = runner ? startRunner(store, p) : null;
-  const api = createApi(store, p.env, { onQueued: () => void r?.kick() });
+  const api = createApi(store, { onQueued: () => void r?.kick(), ...(available ? { available } : {}) });
   const pages = createPages(store);
   const server = createServer(async (req, res) => {
     if (await api(req, res)) return;

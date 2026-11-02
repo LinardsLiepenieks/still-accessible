@@ -1,31 +1,38 @@
 // The runner: picks up queued experiments one at a time, in queue order, and
-// runs their turns through the model service. Nothing is held only in
-// memory: after every turn the page, the transcript and run.json are written,
-// so a restart rebuilds the work from the files and resumes each unfinished
-// run from its last saved turn, with its history exactly as sent.
+// runs their turns through the agent service. Each run has a workspace folder
+// outside the project where the agent keeps index.html; after every turn the
+// harness copies it into the run folder as turn-N.html. Nothing is held only
+// in memory: after every turn the page, the transcript and run.json are
+// written, so a restart resumes each unfinished run from its last saved turn,
+// in the agent session that turn ended on, with the page put back as it was.
 
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
-import type { Exchange, ExperimentView, Harness, ProviderId, RunEnd, RunRecord, RunSummary, TurnRecord } from "../../shared/types.ts";
-import type { ModelService } from "../models/service.ts";
-import { systemPrompt } from "../models/system-prompt.ts";
-import { ModelError, toolCallOf, type History, type StopReason, type Tool } from "../models/types.ts";
-import { effortFor, findModel, type CatalogModel } from "../providers.ts";
+import type { Exchange, ExperimentView, Harness, RunEnd, RunRecord, RunSummary, StopReason, TurnRecord } from "../../shared/types.ts";
+import { findModel } from "../agents/catalog.ts";
+import { CLAUDE_BIN } from "../agents/claude-code.ts";
+import { CODEX_BIN } from "../agents/codex.ts";
+import type { AgentService } from "../agents/service.ts";
+import { AgentError, type AgentId } from "../agents/types.ts";
 import { sha256, type Store } from "../storage.ts";
 import { BASELINE } from "../../shared/plan.ts";
 import { expandRuns } from "./expand.ts";
-import { splitPage } from "./html.ts";
-import { createAuditTool } from "../audit/tool.ts";
+import { createAuditTool, type AuditTool } from "../audit/tool.ts";
 import { SELF_REVIEW_PROMPT, auditPrompt } from "./feedback.ts";
 import { createLanes, type Lanes } from "./lanes.ts";
+import { OUTPUT_RULE, PAGE_FILE } from "./output-rule.ts";
 
 const ROOT = join(import.meta.dirname, "../../..");
 
+/** Where runs' workspaces live: outside the project, so no CLAUDE.md or AGENTS.md of ours is in reach. */
+export const WORK_ROOT = process.env.SA_WORK_DIR ?? join(homedir(), ".still-accessible-agents", "runs");
+
 function harnessInfo(): Harness {
-  const version = (pkg: string) => {
+  const cli = (bin: string) => {
     try {
-      return JSON.parse(readFileSync(join(ROOT, "node_modules", pkg, "package.json"), "utf8")).version as string;
+      return execFileSync(bin, ["--version"], { encoding: "utf8", timeout: 10_000, stdio: ["ignore", "pipe", "ignore"] }).trim() || null;
     } catch {
       return null;
     }
@@ -40,25 +47,15 @@ function harnessInfo(): Harness {
   const status = git("status", "--porcelain");
   return {
     node: process.version,
-    sdk: { "@anthropic-ai/sdk": version("@anthropic-ai/sdk"), openai: version("openai") },
+    cli: { claude: cli(CLAUDE_BIN), codex: cli(CODEX_BIN) },
     commit: git("rev-parse", "HEAD"),
     dirty: status === null ? null : status !== "",
   };
 }
 
-/** USD for one exchange: Claude Code's own figure for the turn, or tokens × the catalogue's prices; null when neither is known. */
-export function costOf(provider: ProviderId, model: CatalogModel, usage: Exchange["usage"], usageRaw: unknown): number | null {
-  if (provider === "claude-code") {
-    const c = (usageRaw as { turnCostUsd?: unknown } | null)?.turnCostUsd;
-    return typeof c === "number" ? c : null;
-  }
-  if (!model.price) return null;
-  return (usage.inputTokens * model.price.inputPerMTok + usage.outputTokens * model.price.outputPerMTok) / 1e6;
-}
-
 const sumCost = (costs: (number | null)[]) => (costs.some((c) => c === null) ? null : costs.reduce<number>((a, c) => a + c!, 0));
 
-/** Run totals from its turns, self-reviews included. */
+/** Run totals from its turns, feedback exchanges included. */
 export function totalsOf(turns: TurnRecord[]): RunRecord["totals"] {
   const exchanges = turns.flatMap((t) => [t, ...(t.review ? [t.review] : [])]);
   return {
@@ -72,11 +69,18 @@ export function totalsOf(turns: TurnRecord[]): RunRecord["totals"] {
 /**
  * Turn 1's message: the condition's text (a skill, Guriţă & Vatavu's
  * requirements, or both) before the brief, so it is given once, at the start,
- * like an accessibility instruction in the prompt. The system prompt is the
- * same for every condition.
+ * like an accessibility instruction in the prompt; then the output rule.
  */
 export function firstMessage(brief: string, conditionText: string | null): string {
-  return conditionText === null ? brief : `${conditionText.trim()}\n\n---\n\n${brief}`;
+  const body = conditionText === null ? brief.trim() : `${conditionText.trim()}\n\n---\n\n${brief.trim()}`;
+  return `${body}\n\n${OUTPUT_RULE}`;
+}
+
+/** A turn's cost from a session's running total: the rise since the exchange it continued; all of it on a fresh session. */
+export function turnCost(total: number | null, previousTotal: number | null | undefined, fresh: boolean): number | null {
+  if (total === null) return null;
+  if (fresh) return total;
+  return typeof previousTotal === "number" ? Math.max(0, total - previousTotal) : null;
 }
 
 function endOf(stop: StopReason, hasHtml: boolean): RunEnd | null {
@@ -87,20 +91,37 @@ function endOf(stop: StopReason, hasHtml: boolean): RunEnd | null {
   return null; // carry on
 }
 
+/** Every file in the workspace except the page, the agents' own dot-folders left out. */
+function extraFilesIn(dir: string): string[] {
+  const out: string[] = [];
+  const walk = (d: string, rel: string) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      if (e.name.startsWith(".")) continue;
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) walk(join(d, e.name), r);
+      else if (r !== PAGE_FILE) out.push(r);
+    }
+  };
+  if (existsSync(dir)) walk(dir, "");
+  return out.sort();
+}
+
 interface Options {
   store: Store;
-  models: ModelService;
+  agents: AgentService;
   lanes?: Lanes;
   /** Called after each saved turn, so the audit queue picks up the new page. */
   onTurn?: () => void;
   /** The audit the harness runs on each draft in "audit-tool" experiments; replaced in tests. Made on first use. */
-  tool?: () => Tool;
+  tool?: () => Pick<AuditTool, "name" | "run">;
+  /** Root of the runs' workspaces; replaced in tests. */
+  workRoot?: string;
   log?: (msg: string) => void;
 }
 
-export function createRunner({ store, models, lanes = createLanes(), onTurn, tool: makeTool = createAuditTool, log = (m) => console.log(`[runner] ${m}`) }: Options) {
+export function createRunner({ store, agents, lanes = createLanes(), onTurn, tool: makeTool = createAuditTool, workRoot = WORK_ROOT, log = (m) => console.log(`[runner] ${m}`) }: Options) {
   let busy = false;
-  let auditTool: Tool | null = null;
+  let auditTool: Pick<AuditTool, "name" | "run"> | null = null;
   let again = false;
   let harness: Harness | null = null;
 
@@ -109,27 +130,29 @@ export function createRunner({ store, models, lanes = createLanes(), onTurn, too
 
     const skillIndex = summary.condition === BASELINE ? -1 : exp.setup.skills.findIndex((k) => k.name === summary.condition);
     const skillText = skillIndex >= 0 ? exp.skillTexts[skillIndex] : null;
-    const system = systemPrompt();
     const feedback = exp.setup.feedback;
     const prompts = [firstMessage(exp.briefText ?? "", skillText), ...exp.setup.followups];
     const found = findModel(summary.model);
+    const workspace = join(workRoot, exp.id, summary.id);
+    const runDir = store.runDir(exp.id, summary.id);
 
     // A resume continues from the last turn run.json confirms, with the transcript as it stood then.
     const saved = store.loadRun(exp.id, summary.id);
-    let history: History = saved.history;
+    let history: unknown[] = saved.history;
     let record: RunRecord = saved.record ?? {
       schema: 1,
       experimentId: exp.id,
       runId: summary.id,
       order: summary.order,
       model: summary.model,
-      provider: found?.provider ?? "anthropic",
+      agent: (found?.agent ?? "claude-code") as AgentId,
+      sentModel: found?.model.sendAs ?? summary.model,
       condition: summary.condition,
       skill: skillIndex >= 0 ? { name: summary.condition, sha256: exp.setup.skills[skillIndex].sha256 } : null,
       repeat: summary.repeat,
-      reasoning: exp.setup.reasoning,
-      effort: found ? effortFor(found.model, exp.setup.reasoning) : null,
-      system: { text: system, sha256: sha256(system) },
+      outputRule: { text: OUTPUT_RULE, sha256: sha256(OUTPUT_RULE) },
+      agentInit: null,
+      workspace,
       brief: { sha256: exp.setup.brief?.sha256 ?? "" },
       skillPlacement: skillText === null ? null : "first-message",
       feedback,
@@ -153,38 +176,59 @@ export function createRunner({ store, models, lanes = createLanes(), onTurn, too
     save();
     setRun({ status: "running", turnsDone: record.turns.length });
 
-    if (!found) return finish("failed", "error", { kind: "not_found", status: null, message: `${summary.model} isn't in the model catalogue.`, turn: record.turns.length + 1 });
+    if (!found) return finish("failed", "error", { kind: "not_found", status: null, message: `${summary.model} isn't in the agent catalogue.`, turn: record.turns.length + 1 });
 
-    /** One model exchange: sends `prompt`, cuts the page out under `file`, and moves the history on. */
-    const exchange = async (prompt: string, file: string) => {
+    mkdirSync(workspace, { recursive: true });
+    const pagePath = join(workspace, PAGE_FILE);
+    /** The page as the last confirmed exchange left it: restored before every attempt, so a half-done one never carries over. */
+    let confirmed: string | null = null;
+    const last = record.turns.at(-1);
+    if (last?.file) confirmed = readFileSync(join(runDir, last.file), "utf8");
+    const restore = () => {
+      if (confirmed === null) rmSync(pagePath, { force: true });
+      else writeFileSync(pagePath, confirmed);
+    };
+    let session: string | null = last ? (last.review ?? last).session : null;
+    let sessionCost: number | null | undefined = last ? sessionCostOf(last.review ?? last) : undefined;
+
+    /** One agent exchange in the run's session: sends `prompt`, then takes the page from the workspace. */
+    const exchange = async (prompt: string, file: string, n: number, step: number) => {
       const started = Date.now();
-      const turn = await lanes.with(found.provider, () => models.generateTurn({ model: summary.model, reasoning: exp.setup.reasoning, system, history, prompt }));
-      const page = splitPage(turn.parts, file);
-      history = turn.history;
+      const turn = await lanes.with(found.agent, () => agents.turn({ model: summary.model, dir: workspace, session, prompt, reset: restore }));
+      const html = existsSync(pagePath) ? readFileSync(pagePath, "utf8") : null;
+      const costUsd = turnCost(turn.sessionCostUsd, sessionCost, session === null);
+      session = turn.session;
+      sessionCost = turn.sessionCostUsd;
+      if (html !== null) confirmed = html;
+      history = [...history, { turn: n, step, prompt, session: turn.session, events: turn.events }];
+      if (record.agentInit === null && turn.init) record = { ...record, agentInit: turn.init };
       const ex: Exchange = {
         prompt,
-        response: { parts: page.parts },
-        file: page.html ? file : null,
+        response: { parts: html === null ? turn.parts : [...turn.parts, { kind: "code", language: "html", file, chars: html.length }] },
+        file: html === null ? null : file,
         stop: turn.stop,
         stopRaw: turn.stopRaw,
         usage: turn.usage,
-        usageRaw: turn.usageRaw,
-        costUsd: costOf(found.provider, found.model, turn.usage, turn.usageRaw),
+        usageRaw: { ...(turn.usageRaw as object | null), sessionCostUsd: turn.sessionCostUsd },
+        costUsd,
         attempts: turn.attempts,
-        servedBy: turn.servedBy,
+        retries: turn.retries,
+        servedBy: turn.modelReported ?? found.model.sendAs,
+        session: turn.session,
         request: turn.request,
         startedAt: new Date(started).toISOString(),
         ms: Date.now() - started,
+        extraFiles: extraFilesIn(workspace),
       };
-      return { ex, html: page.html, effort: turn.effort };
+      return { ex, html };
     };
 
     for (let t = record.turns.length; t < prompts.length; t++) {
       const n = t + 1;
       try {
         // With feedback, the scripted prompt's page is a draft; the page after the feedback is the turn's.
-        const first = await exchange(prompts[t], feedback === "none" ? `turn-${n}.html` : `turn-${n}-draft.html`);
-        const pages = first.html ? [{ file: first.ex.file!, html: first.html }] : [];
+        const first = await exchange(prompts[t], feedback === "none" ? `turn-${n}.html` : `turn-${n}-draft.html`, n, 0);
+        const pages = first.html !== null ? [{ file: first.ex.file!, html: first.html }] : [];
         let turnRecord: TurnRecord = { turn: n, ...first.ex, historyLength: history.length };
         let ended = endOf(first.ex.stop, first.html !== null);
 
@@ -194,12 +238,12 @@ export function createRunner({ store, models, lanes = createLanes(), onTurn, too
             const tool = (auditTool ??= makeTool());
             const started = Date.now();
             const result = await tool.run({ html: first.html });
-            if (result.isError) throw new Error(result.text);
-            turnRecord = { ...turnRecord, toolCalls: [toolCallOf(0, tool.name, { html: first.html }, result, Date.now() - started)] };
+            if (result.isError) throw new AgentError("unknown", `The audit of the draft failed: ${result.text}`);
+            turnRecord = { ...turnRecord, toolCalls: [auditCallOf(tool.name, first.html!, result, Date.now() - started)] };
             prompt = auditPrompt(result.text);
           }
-          const review = await exchange(prompt, `turn-${n}.html`);
-          if (review.html) pages.push({ file: review.ex.file!, html: review.html });
+          const review = await exchange(prompt, `turn-${n}.html`, n, 1);
+          if (review.html !== null) pages.push({ file: review.ex.file!, html: review.html });
           turnRecord = {
             ...turnRecord,
             file: review.ex.file,
@@ -213,13 +257,13 @@ export function createRunner({ store, models, lanes = createLanes(), onTurn, too
         }
 
         const turns = [...record.turns, turnRecord];
-        record = { ...record, effort: first.effort, turns, totals: totalsOf(turns) };
+        record = { ...record, turns, totals: totalsOf(turns) };
         store.saveTurn(exp.id, summary.id, pages, history, record);
         setRun({ turnsDone: record.turns.length });
         onTurn?.();
         if (ended) return finish("done", ended);
       } catch (err) {
-        const e = err instanceof ModelError ? err : new ModelError("unknown", err instanceof Error ? err.message : String(err));
+        const e = err instanceof AgentError ? err : new AgentError("unknown", err instanceof Error ? err.message : String(err));
         log(`${exp.id} ${summary.id} turn ${n} failed: ${e.kind} ${e.message}`);
         return finish("failed", "error", { kind: e.kind, status: e.status, message: e.message, turn: n });
       }
@@ -270,3 +314,14 @@ export function createRunner({ store, models, lanes = createLanes(), onTurn, too
 }
 
 export type Runner = ReturnType<typeof createRunner>;
+
+/** The session total an exchange ended on, from its usageRaw. */
+function sessionCostOf(e: Exchange): number | null {
+  const c = (e.usageRaw as { sessionCostUsd?: unknown } | null)?.sessionCostUsd;
+  return typeof c === "number" ? c : null;
+}
+
+/** The harness's audit of a draft, as recorded on the turn: the HTML kept as its hash and length. */
+function auditCallOf(name: string, html: string, r: { text: string; isError: boolean; violations: number | null }, ms: number) {
+  return { step: 0, name, inputSha256: sha256(html), inputChars: html.length, result: r.text, isError: r.isError, violations: r.violations, ms };
+}

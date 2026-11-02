@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { MemoryRouter } from "react-router";
 import { ModelPicker } from "./ModelPicker.tsx";
-import { MOCK_PROVIDERS } from "../../lib/mocks.ts";
+import { MOCK_AGENTS } from "../../lib/mocks.ts";
 
 const meta: Meta<typeof ModelPicker> = {
   component: ModelPicker,
@@ -11,10 +11,10 @@ const meta: Meta<typeof ModelPicker> = {
 export default meta;
 type Story = StoryObj<typeof ModelPicker>;
 
-function Live({ initial, providers = MOCK_PROVIDERS }: { initial: string[]; providers?: typeof MOCK_PROVIDERS }) {
+function Live({ initial, agents = MOCK_AGENTS }: { initial: string[]; agents?: typeof MOCK_AGENTS }) {
   const [v, set] = useState(initial);
-  return <ModelPicker providers={providers} selected={v} onChange={set} />;
+  return <ModelPicker agents={agents} selected={v} onChange={set} />;
 }
-export const TwoSelected: Story = { render: () => <Live initial={["claude-opus-5-5", "claude-sonnet-5-5"]} /> };
-export const NoKeys: Story = { render: () => <Live initial={[]} providers={MOCK_PROVIDERS.map((p) => ({ ...p, keySet: false, keyHint: null }))} /> };
-export const KeyRemovedAfterPicking: Story = { render: () => <Live initial={["gpt-5"]} /> };
+export const TwoSelected: Story = { render: () => <Live initial={["claude-code-opus-5-5", "claude-code-sonnet-5-5"]} /> };
+export const NoneSignedIn: Story = { render: () => <Live initial={[]} agents={MOCK_AGENTS.map((a) => ({ ...a, signedIn: false }))} /> };
+export const SignedOutAfterPicking: Story = { render: () => <Live initial={["codex-gpt-6-luna"]} /> };

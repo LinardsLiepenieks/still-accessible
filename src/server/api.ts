@@ -2,12 +2,10 @@
 // Vite dev server (npm run dev).
 
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { DraftInput, EngineId, Feedback, Reasoning } from "../shared/types.ts";
+import type { DraftInput, EngineId, Feedback } from "../shared/types.ts";
 import { preflight } from "../shared/plan.ts";
-import { setEnvVar } from "./env.ts";
 import { turnAudits } from "./audit/summarize.ts";
-import { createModelService, type ModelService } from "./models/service.ts";
-import { availableModels, envKeyOf, isProvider, listProviders } from "./providers.ts";
+import { availableModels, listAgents } from "./agents/catalog.ts";
 import { StorageError, type Store } from "./storage.ts";
 
 // Another website can't add a custom header to a request without the
@@ -17,7 +15,6 @@ export const API_HEADER = "x-still-accessible";
 
 const LOCAL_HOST = /^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/;
 const ENGINES: EngineId[] = ["axe", "htmlcs", "ibm", "semantic"];
-const REASONING: Reasoning[] = ["lowest", "default", "highest"];
 const FEEDBACK: Feedback[] = ["none", "self-review", "audit-tool"];
 
 class BadRequest extends Error {}
@@ -53,7 +50,6 @@ function parseDraft(body: unknown): DraftInput {
     typeof b.title === "string" &&
     s &&
     strings(s.models) &&
-    REASONING.includes(s.reasoning) &&
     (s.brief === null || (typeof s.brief?.text === "string" && (s.brief.sourceName === null || typeof s.brief.sourceName === "string"))) &&
     Array.isArray(s.skills) &&
     s.skills.every((k) => typeof k?.name === "string" && typeof k?.text === "string") &&
@@ -68,12 +64,13 @@ function parseDraft(body: unknown): DraftInput {
 }
 
 interface ApiOptions {
-  models?: ModelService;
   /** Called after an experiment is queued, so the runner picks it up straight away. */
   onQueued?: () => void;
+  /** Model ids that can run now; replaced in tests. */
+  available?: () => Set<string>;
 }
 
-export function createApi(store: Store, envPath: string, { models = createModelService({ envPath }), onQueued }: ApiOptions = {}) {
+export function createApi(store: Store, { onQueued, available = availableModels }: ApiOptions = {}) {
   return async function handle(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
     const url = new URL(req.url ?? "/", "http://x");
     if (!url.pathname.startsWith("/api/")) return false;
@@ -98,7 +95,7 @@ export function createApi(store: Store, envPath: string, { models = createModelS
         if (id && parts[2] === "queue" && method === "POST") {
           // Save what's in the form, then check it, then freeze it.
           const draft = parseDraft(await readJson(req));
-          const problems = preflight(draft, availableModels(envPath));
+          const problems = preflight(draft, available());
           if (problems.length) return send(res, 422, { error: "Not ready to run.", problems }), true;
           store.update(id, draft);
           const queued = store.queue(id);
@@ -106,22 +103,7 @@ export function createApi(store: Store, envPath: string, { models = createModelS
           return send(res, 200, queued), true;
         }
       }
-      if (parts[0] === "providers") {
-        if (!parts[1] && method === "GET") return send(res, 200, listProviders(envPath)), true;
-        if (parts[1] && parts[2] === "check" && method === "GET") {
-          if (!isProvider(parts[1])) return send(res, 404, { error: "No such provider." }), true;
-          return send(res, 200, await models.checkKey(parts[1])), true;
-        }
-        if (parts[1] && parts[2] === "key" && method === "PUT") {
-          if (!isProvider(parts[1])) return send(res, 404, { error: "No such provider." }), true;
-          const body = (await readJson(req)) as { key?: unknown };
-          if (typeof body?.key !== "string" || /[\r\n]/.test(body.key)) throw new BadRequest("Key must be a single line.");
-          const envKey = envKeyOf(parts[1]);
-          if (!envKey) throw new BadRequest("This provider has no API key.");
-          setEnvVar(envPath, envKey, body.key.trim());
-          return send(res, 200, listProviders(envPath).find((p) => p.id === parts[1])), true;
-        }
-      }
+      if (parts[0] === "agents" && !parts[1] && method === "GET") return send(res, 200, listAgents({ fresh: url.searchParams.has("fresh") })), true;
       send(res, 404, { error: "Not found." });
     } catch (err) {
       if (err instanceof StorageError) send(res, err.status, { error: err.message });

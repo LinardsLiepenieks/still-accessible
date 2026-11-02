@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useBlocker, useNavigate, useParams } from "react-router";
-import type { DraftInput, EngineId, Feedback, ProviderInfo, Reasoning, Status } from "../../../src/shared/types.ts";
+import type { AgentInfo, DraftInput, EngineId, Feedback, Status } from "../../../src/shared/types.ts";
 import { planCounts, preflight, trimFollowups } from "../../../src/shared/plan.ts";
 import { AppShell } from "../components/AppShell/AppShell.tsx";
 import { AuditEngines } from "../components/AuditEngines/AuditEngines.tsx";
@@ -8,7 +8,6 @@ import { BackLink } from "../components/BackLink/BackLink.tsx";
 import { BriefField, type Brief } from "../components/BriefField/BriefField.tsx";
 import { FollowupList } from "../components/FollowupList/FollowupList.tsx";
 import { ModelPicker } from "../components/ModelPicker/ModelPicker.tsx";
-import { ReasoningPicker } from "../components/ReasoningPicker/ReasoningPicker.tsx";
 import { RunSum } from "../components/RunSum/RunSum.tsx";
 import { RunTree } from "../components/RunTree/RunTree.tsx";
 import { Sidebar } from "../components/Sidebar/Sidebar.tsx";
@@ -22,7 +21,6 @@ import "./pages.css";
 interface Form {
   title: string;
   models: string[];
-  reasoning: Reasoning;
   brief: Brief;
   skills: Skill[];
   followups: string[];
@@ -35,7 +33,6 @@ interface Form {
 const EMPTY: Form = {
   title: "",
   models: [],
-  reasoning: "lowest",
   brief: { text: "", sourceName: null },
   skills: [],
   followups: [],
@@ -52,7 +49,6 @@ function toDraft(f: Form): DraftInput {
     title: f.title,
     setup: {
       models: f.models,
-      reasoning: f.reasoning,
       brief: f.brief.text.trim() ? { text: f.brief.text, sourceName: f.brief.sourceName } : null,
       skills: f.skills,
       followups: trimFollowups(f.followups),
@@ -79,7 +75,7 @@ function ExperimentForm({ id }: { id: string | null }) {
   const [status, setStatus] = useState<Status>("draft");
   const labels = useModelLabels();
   const savedRuns = experiments.find((e) => e.id === id)?.runs ?? [];
-  const [providers, setProviders] = useState<ProviderInfo[]>([]);
+  const [agents, setAgents] = useState<AgentInfo[]>([]);
   const [loading, setLoading] = useState(id !== null);
   const [missing, setMissing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -90,14 +86,13 @@ function ExperimentForm({ id }: { id: string | null }) {
   const created = useRef<string | null>(null);
 
   useEffect(() => {
-    api.providers().then(setProviders, () => setProviders([]));
+    api.agents().then(setAgents, () => setAgents([]));
     if (!id) return;
     api.experiment(id).then(
       (e) => {
         const f: Form = {
           title: e.title,
           models: e.setup.models,
-          reasoning: e.setup.reasoning,
           brief: { text: e.briefText ?? "", sourceName: e.setup.brief?.sourceName ?? null },
           skills: e.setup.skills.map((k, i) => ({ name: k.name, text: e.skillTexts[i] })),
           followups: e.setup.followups,
@@ -121,7 +116,7 @@ function ExperimentForm({ id }: { id: string | null }) {
 
   const draft = useMemo(() => toDraft(form), [form]);
   const dirty = status === "draft" && JSON.stringify(draft) !== saved;
-  const available = useMemo(() => new Set(providers.flatMap((p) => (p.keySet ? p.models.map((m) => m.id) : []))), [providers]);
+  const available = useMemo(() => new Set(agents.flatMap((a) => (a.signedIn ? a.models.map((m) => m.id) : []))), [agents]);
   const problems = useMemo(() => preflight(draft, available), [draft, available]);
   const counts = planCounts({ models: form.models.length, skills: form.skills.length, feedback: form.feedback, repeats: int(form.repeats) });
   const queued = status !== "draft";
@@ -223,8 +218,7 @@ function ExperimentForm({ id }: { id: string | null }) {
         <form className="xform" onSubmit={(e) => e.preventDefault()}>
           <fieldset className="xform-fields" disabled={queued || busy}>
             <TitleField value={form.title} onChange={set("title")} />
-            <ReasoningPicker value={form.reasoning} onChange={set("reasoning")} />
-            <ModelPicker providers={providers} selected={form.models} onChange={set("models")} />
+            <ModelPicker agents={agents} selected={form.models} onChange={set("models")} />
             <BriefField value={form.brief} onChange={set("brief")} />
             <SkillList skills={form.skills} onChange={set("skills")} />
             <FollowupList followups={form.followups} onChange={set("followups")} />

@@ -5,12 +5,13 @@ import "./RunMeta.css";
 /** How the run was produced: the facts its run.json records, as a list. */
 export function RunMeta({ run, modelLabel = run.model }: { run: RunRecord; modelLabel?: string }) {
   const rows: [string, string][] = [
-    ["Model", modelLabel === run.model ? `${run.model} · ${run.provider}` : modelLabel],
+    ["Model", `${modelLabel === run.model ? run.model : modelLabel} · ${run.agent} given ${run.sentModel}`],
     ["Condition", run.skill ? `${conditionLabel(run.condition)} · skill ${run.skill.sha256.slice(0, 8)}` : conditionLabel(run.condition)],
-    ["Reasoning", `${run.reasoning} → ${run.effort ?? "none sent (provider default)"}`],
+    ["Agent", `${String(run.agentInit?.version ?? run.harness.cli[run.agent === "codex" ? "codex" : "claude"] ?? "version unknown")} · default settings`],
     ["Repeat", `${run.repeat} · run ${run.order} in order`],
     ["Turns", `${run.turns.length}${run.status === "running" ? " so far" : ""}`],
     ["Served by", [...new Set(run.turns.map((t) => t.servedBy))].join(", ") || "–"],
+    ["Workspace", run.workspace],
     ["Harness", `${run.harness.commit?.slice(0, 7) ?? "no commit"}${run.harness.dirty ? " + uncommitted changes" : ""} · node ${run.harness.node}`],
   ];
   return (
@@ -29,9 +30,15 @@ export function RunMeta({ run, modelLabel = run.model }: { run: RunRecord; model
         </p>
       )}
       <details className="rmeta-system">
-        <summary>System prompt</summary>
-        <pre className="mono">{run.system.text}</pre>
+        <summary>Output rule (added to turn 1)</summary>
+        <pre className="mono">{run.outputRule.text}</pre>
       </details>
+      {run.agentInit && (
+        <details className="rmeta-system">
+          <summary>What the agent loaded</summary>
+          <pre className="mono">{JSON.stringify(run.agentInit, null, 2)}</pre>
+        </details>
+      )}
     </div>
   );
 }

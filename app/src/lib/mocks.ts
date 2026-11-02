@@ -1,6 +1,6 @@
 // Mock data for stories only. Never imported by pages.
 
-import type { EngineAudit, ExperimentSummary, ProviderInfo, RunRecord, RunSummary, TurnAudit } from "../../../src/shared/types.ts";
+import type { AgentInfo, EngineAudit, ExperimentSummary, RunRecord, RunSummary, TurnAudit } from "../../../src/shared/types.ts";
 
 const t = "2026-10-13T09:00:00.000Z";
 
@@ -43,48 +43,30 @@ export const MOCK_SUMMARIES: ExperimentSummary[] = [
   { id: "style-specificity-a1b2", title: "Style specificity", status: "draft", createdAt: t, updatedAt: t, runCount: 0, failedCount: 0, plan: { models: 2, conditions: 5, repeats: 3, runs: 60, feedback: "none" }, runs: [] },
 ];
 
-export const MOCK_PROVIDERS: ProviderInfo[] = [
+export const MOCK_AGENTS: AgentInfo[] = [
   {
-    id: "anthropic",
-    label: "Anthropic",
-    kind: "api-key",
-    envKey: "ANTHROPIC_API_KEY",
-    keySet: true,
-    keyHint: "sk-ant-…a41f",
+    id: "claude-code",
+    label: "Claude Code",
+    signedIn: true,
+    account: "you@example.com",
+    version: "2.1.292",
     models: [
-      { id: "claude-opus-5-5", label: "Opus 5.5" },
-      { id: "claude-sonnet-5-5", label: "Sonnet 5.5" },
-      { id: "claude-haiku-5-5", label: "Haiku 5.5" },
+      { id: "claude-code-opus-5-5", label: "Opus 5.5" },
+      { id: "claude-code-sonnet-5-5", label: "Sonnet 5.5" },
     ],
   },
   {
-    id: "openai",
-    label: "OpenAI",
-    kind: "api-key",
-    envKey: "OPENAI_API_KEY",
-    keySet: false,
-    keyHint: null,
+    id: "codex",
+    label: "Codex CLI",
+    signedIn: false,
+    account: null,
+    version: "0.166.0",
     models: [
-      { id: "gpt-6-astra", label: "GPT-6 Astra" },
-      { id: "gpt-6.1-sol", label: "GPT-6.1 Sol" },
-      { id: "gpt-6-luna", label: "GPT-6 Luna" },
+      { id: "codex-gpt-6-luna", label: "GPT-6 Luna" },
+      { id: "codex-gpt-5.6-terra", label: "GPT-5.6 Terra" },
     ],
   },
 ];
-
-export const MOCK_CLAUDE_CODE: ProviderInfo = {
-  id: "claude-code",
-  label: "Claude Code (subscription)",
-  kind: "claude-code",
-  envKey: null,
-  keySet: true,
-  keyHint: "you@example.com",
-  models: [
-    { id: "claude-code-opus-5-5", label: "Opus 5.5" },
-    { id: "claude-code-sonnet-5-5", label: "Sonnet 5.5" },
-    { id: "claude-code-haiku-5-5", label: "Haiku 5.5" },
-  ],
-};
 
 
 export const MOCK_RUN: RunRecord = {
@@ -93,18 +75,19 @@ export const MOCK_RUN: RunRecord = {
   runId: "claude-code-haiku-5-5__baseline__r1",
   order: 1,
   model: "claude-code-haiku-5-5",
-  provider: "claude-code",
+  agent: "claude-code",
+  sentModel: "claude-haiku-5-5",
   condition: "baseline",
   skill: null,
   repeat: 1,
-  reasoning: "lowest",
-  effort: "low",
-  system: { text: "You are a frontend developer. Reply with a single complete HTML document and nothing else.", sha256: "ab12" },
+  outputRule: { text: "Build this as a single file, index.html, in the current folder.", sha256: "ab12" },
+  agentInit: { version: "2.1.292", model: "claude-haiku-5-5", skills: ["design"] },
+  workspace: "~/.still-accessible-agents/runs/bakery-landing-9c1e/claude-code-haiku-5-5__baseline__r1",
   brief: { sha256: "cd34" },
   skillPlacement: null,
   feedback: "none",
   totals: { ms: 64000, inputTokens: 9400, outputTokens: 7100, costUsd: 0.09 },
-  harness: { node: "v24.15.0", sdk: {}, commit: "6c8f50f", dirty: false },
+  harness: { node: "v24.15.0", cli: { claude: "2.1.292", codex: null }, commit: "6c8f50f", dirty: false },
   status: "done",
   ended: "complete",
   error: null,
@@ -118,7 +101,8 @@ export const MOCK_RUN: RunRecord = {
       response: {
         parts: [
           { kind: "thinking", text: null },
-          { kind: "text", text: "Here's the page:" },
+          { kind: "tool", name: "Write", summary: "index.html" },
+          { kind: "text", text: "Built the page in index.html." },
           { kind: "code", language: "html", file: "turn-1.html", chars: 2140 },
         ],
       },
@@ -128,10 +112,13 @@ export const MOCK_RUN: RunRecord = {
       usage: { inputTokens: 210, outputTokens: 940, reasoningTokens: null },
       usageRaw: {},
       attempts: 1,
+      retries: [],
       servedBy: "claude-haiku-5-5",
+      session: "s1",
       request: {},
       startedAt: t,
       ms: 8400,
+      extraFiles: [],
       historyLength: 3,
     },
     {
@@ -145,10 +132,13 @@ export const MOCK_RUN: RunRecord = {
       usage: { inputTokens: 1200, outputTokens: 1100, reasoningTokens: null },
       usageRaw: {},
       attempts: 2,
+      retries: [{ kind: "network", message: "stream disconnected" }],
       servedBy: "claude-haiku-5-5",
+      session: "s2",
       request: {},
       startedAt: t,
       ms: 9100,
+      extraFiles: [],
       historyLength: 6,
     },
   ],

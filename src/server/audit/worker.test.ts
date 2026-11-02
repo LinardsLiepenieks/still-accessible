@@ -49,7 +49,7 @@ function experiment(pages: (string | null)[], engines: EngineId[] = ["axe", "htm
   const store = createStore(mkdtempSync(join(tmpdir(), "sa-audit-")));
   const id = store.create({
     title: "Audit test",
-    setup: { models: ["claude-opus-5-5"], reasoning: "lowest", brief: { text: "b", sourceName: null }, skills: [], followups: pages.slice(1).map(() => "f"), audit: { engines }, feedback: "none", repeats: 1, parallel: 1 },
+    setup: { models: ["claude-opus-5-5"], brief: { text: "b", sourceName: null }, skills: [], followups: pages.slice(1).map(() => "f"), audit: { engines }, feedback: "none", repeats: 1, parallel: 1 },
   }).id;
   store.queue(id);
   const [run] = expandRuns(store.get(id).setup, pages.length);

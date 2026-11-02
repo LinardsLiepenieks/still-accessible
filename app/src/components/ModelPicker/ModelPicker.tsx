@@ -1,18 +1,18 @@
 import { Link } from "react-router";
-import type { ProviderInfo } from "../../../../src/shared/types.ts";
+import type { AgentInfo } from "../../../../src/shared/types.ts";
 import { FormSection } from "../FormSection/FormSection.tsx";
 import "./ModelPicker.css";
 
 interface Props {
-  providers: ProviderInfo[];
+  agents: AgentInfo[];
   selected: string[];
   onChange: (ids: string[]) => void;
 }
 
-/** One line per model whose provider has an API key: check · name · provider · key. */
-export function ModelPicker({ providers, selected, onChange }: Props) {
-  const rows = providers.filter((p) => p.keySet).flatMap((p) => p.models.map((m) => ({ ...m, provider: p.label, keyHint: p.keyHint })));
-  // A model picked earlier whose key has since been removed stays visible, so it can be unticked.
+/** One line per model whose agent is signed in: check · name · agent · CLI version. */
+export function ModelPicker({ agents, selected, onChange }: Props) {
+  const rows = agents.filter((a) => a.signedIn).flatMap((a) => a.models.map((m) => ({ ...m, agent: a.label, version: a.version })));
+  // A model picked earlier whose agent has since signed out stays visible, so it can be unticked.
   const orphans = selected.filter((id) => !rows.some((r) => r.id === id));
   const all = rows.length > 0 && rows.every((r) => selected.includes(r.id));
   const toggle = (id: string) => onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
@@ -34,21 +34,21 @@ export function ModelPicker({ providers, selected, onChange }: Props) {
             <input type="checkbox" className="mpick-check" checked={selected.includes(m.id)} onChange={() => toggle(m.id)} />
             <span className="mpick-name">
               <strong>{m.label}</strong>
-              <span className="mpick-meta"> · {m.provider}</span>
+              <span className="mpick-meta"> · {m.agent}</span>
             </span>
-            <span className="mpick-key mono">{m.keyHint}</span>
+            <span className="mpick-key mono">{m.version}</span>
           </label>
         ))}
         {orphans.map((id) => (
           <label key={id} className="mpick-row">
             <input type="checkbox" className="mpick-check" checked onChange={() => toggle(id)} />
             <span className="mpick-name"><strong>{id}</strong></span>
-            <span className="mpick-key mpick-warn">no API key</span>
+            <span className="mpick-key mpick-warn">agent not signed in</span>
           </label>
         ))}
         {rows.length === 0 && (
           <p className="mpick-empty">
-            No API keys yet. Add one in <Link to="/models">Models and API keys</Link>.
+            No agent is signed in. See <Link to="/models">Agents</Link>.
           </p>
         )}
       </fieldset>

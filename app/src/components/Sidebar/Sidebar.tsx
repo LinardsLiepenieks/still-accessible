@@ -38,7 +38,7 @@ export function Sidebar({ experiments, currentId, page = null, currentTree }: Pr
       </ul>
       <nav className="sb-lib" aria-label="Library">
         <Link to="/models" aria-current={page === "models" ? "page" : undefined}>
-          Models and API keys
+          Agents
         </Link>
       </nav>
     </aside>

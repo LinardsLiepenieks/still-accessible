@@ -2,18 +2,18 @@ import { useEffect, useState } from "react";
 import { api } from "./api.ts";
 
 export interface ModelLabels {
-  /** "Haiku 5.5 · Claude Code (subscription)". */
+  /** "Opus 5.5 · Claude Code". */
   full: (id: string) => string;
-  /** "Haiku 5.5", for the sidebar tree and titles. */
+  /** "Opus 5.5", for the sidebar tree and titles. */
   short: (id: string) => string;
 }
 
-/** Model id → its labels, from the provider list. Falls back to the id. */
+/** Model id → its labels, from the agent list. Falls back to the id. */
 export function useModelLabels(): ModelLabels {
   const [labels, setLabels] = useState<Map<string, { full: string; short: string }>>(new Map());
   useEffect(() => {
-    api.providers().then(
-      (ps) => setLabels(new Map(ps.flatMap((p) => p.models.map((m) => [m.id, { full: `${m.label} · ${p.label}`, short: m.label }] as const)))),
+    api.agents().then(
+      (as) => setLabels(new Map(as.flatMap((a) => a.models.map((m) => [m.id, { full: `${m.label} · ${a.label}`, short: m.label }] as const)))),
       () => {},
     );
   }, []);

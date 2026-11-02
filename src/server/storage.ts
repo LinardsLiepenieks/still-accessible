@@ -79,7 +79,6 @@ export function createStore(root: string) {
     const file = join(dirOf(id), "experiment.json");
     if (!existsSync(file)) throw new StorageError(404, "No such experiment.");
     const exp = JSON.parse(readFileSync(file, "utf8")) as Experiment;
-    exp.setup.feedback ??= "none"; // saved before feedback existed
     return exp;
   }
 
@@ -125,7 +124,6 @@ export function createStore(root: string) {
 
     return {
       models: [...s.models],
-      reasoning: s.reasoning,
       brief,
       skills,
       followups: trimFollowups(s.followups),

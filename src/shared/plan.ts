@@ -61,7 +61,7 @@ export function preflight(d: DraftInput, availableModels: Set<string>): Problem[
   if (!d.title.trim()) out.push({ field: "title", message: "Give the experiment a title." });
   if (s.models.length === 0) out.push({ field: "models", message: "Pick at least one model." });
   for (const m of s.models) {
-    if (!availableModels.has(m)) out.push({ field: "models", message: `${m} has no API key set.` });
+    if (!availableModels.has(m)) out.push({ field: "models", message: `${m}: its agent isn't installed or signed in.` });
   }
   if (!s.brief || !s.brief.text.trim()) out.push({ field: "brief", message: "Add a brief." });
   else if (A11Y_WORDS.test(s.brief.text)) out.push({ field: "brief", message: "The brief mentions accessibility." });
