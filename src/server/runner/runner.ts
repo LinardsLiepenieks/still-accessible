@@ -46,10 +46,10 @@ function harnessInfo(): Harness {
   };
 }
 
-/** USD for one exchange: Claude Code's own figure, or tokens × the catalogue's prices; null when neither is known. */
+/** USD for one exchange: Claude Code's own figure for the turn, or tokens × the catalogue's prices; null when neither is known. */
 export function costOf(provider: ProviderId, model: CatalogModel, usage: Exchange["usage"], usageRaw: unknown): number | null {
   if (provider === "claude-code") {
-    const c = (usageRaw as { totalCostUsd?: unknown } | null)?.totalCostUsd;
+    const c = (usageRaw as { turnCostUsd?: unknown } | null)?.turnCostUsd;
     return typeof c === "number" ? c : null;
   }
   if (!model.price) return null;

@@ -80,7 +80,8 @@ function cliEnv(): NodeJS.ProcessEnv {
 export type ClaudeCodeItem =
   | { kind: "user"; prompt: string }
   | { kind: "assistant"; message: { model?: string; content: { type: string; text?: string; thinking?: string }[] } }
-  | { kind: "session"; id: string };
+  /** totalCostUsd: Claude Code's running cost for the session as of this turn (it reports a session total, not the turn's). */
+  | { kind: "session"; id: string; totalCostUsd?: number | null };
 
 interface StreamResult {
   subtype: string;
@@ -106,6 +107,13 @@ function errorOf(message: string): ModelError {
   if (/not logged in|\/login|authenticat|invalid api key|401/i.test(message)) return new ModelError("auth", message, 401);
   if (/ECONNRESET|ENOTFOUND|ETIMEDOUT|network|connection/i.test(message)) return new ModelError("network", message);
   return new ModelError("unknown", message);
+}
+
+/** A turn's cost from Claude Code's session totals: all of it on a fresh session, else the rise since the turn it resumed; null when a total is missing. */
+export function turnCost(total: number | null, resumedFrom: string | null, previousTotal: number | null | undefined): number | null {
+  if (total === null) return null;
+  if (resumedFrom === null) return total;
+  return typeof previousTotal === "number" ? Math.max(0, total - previousTotal) : null;
 }
 
 /** Everything the model read: uncached input plus cache reads and writes. */
@@ -153,7 +161,8 @@ export function createClaudeCodeClient({ catalog, bin = CLAUDE_BIN }: ClaudeCode
 
     async generateTurn(req: TurnRequest): Promise<TurnResult> {
       const history = req.history as ClaudeCodeItem[];
-      const resumeFrom = history.findLast((i): i is Extract<ClaudeCodeItem, { kind: "session" }> => i.kind === "session")?.id ?? null;
+      const lastSession = history.findLast((i): i is Extract<ClaudeCodeItem, { kind: "session" }> => i.kind === "session");
+      const resumeFrom = lastSession?.id ?? null;
       const args = [
         "-p",
         "--output-format", "stream-json",
@@ -212,7 +221,8 @@ export function createClaudeCodeClient({ catalog, bin = CLAUDE_BIN }: ClaudeCode
         .filter((e) => e.type === "assistant")
         .map((e): Extract<ClaudeCodeItem, { kind: "assistant" }> => ({ kind: "assistant", message: e.message as Extract<ClaudeCodeItem, { kind: "assistant" }>["message"] }));
       const parts = claudeCodeParts(assistant);
-      const next: History = [...history, { kind: "user", prompt: req.prompt }, ...assistant, { kind: "session", id: result.session_id }];
+      const total = result.total_cost_usd ?? null;
+      const next: History = [...history, { kind: "user", prompt: req.prompt }, ...assistant, { kind: "session", id: result.session_id, totalCostUsd: total }];
       const servedBy = assistant.findLast((m) => m.message.model)?.message.model ?? init?.model ?? req.model;
 
       return {
@@ -224,7 +234,8 @@ export function createClaudeCodeClient({ catalog, bin = CLAUDE_BIN }: ClaudeCode
         // Claude Code caches the conversation; input_tokens alone leaves out the cached part.
         usage: { inputTokens: inputTokens(result.usage), outputTokens: result.usage?.output_tokens ?? 0, reasoningTokens: null },
         // Includes modelUsage: Claude Code's own small background calls on other models show up there.
-        usageRaw: { usage: result.usage ?? null, modelUsage: result.modelUsage ?? null, totalCostUsd: result.total_cost_usd ?? null, durationMs: result.duration_ms ?? null },
+        // total_cost_usd and modelUsage are the session's running totals, so a resumed turn's own cost is the difference.
+        usageRaw: { usage: result.usage ?? null, modelUsage: result.modelUsage ?? null, totalCostUsd: total, turnCostUsd: turnCost(total, resumeFrom, lastSession?.totalCostUsd), durationMs: result.duration_ms ?? null },
         request: {
           cli: "claude",
           claudeCodeVersion: init?.claude_code_version ?? null,

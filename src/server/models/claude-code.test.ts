@@ -70,3 +70,11 @@ test("a usage limit is a rate limit; a missing CLI is not_found", async () => {
   const missing = createClaudeCodeClient({ catalog: [], bin: "/nonexistent/claude" });
   await assert.rejects(missing.generateTurn(req([], "x")), (e: ModelError) => e.kind === "not_found");
 });
+
+test("a resumed turn's cost is the rise in Claude Code's session total", async () => {
+  const { turnCost } = await import("./claude-code.ts");
+  assert.equal(turnCost(0.06, null, undefined), 0.06);
+  assert.ok(Math.abs(turnCost(0.157, "s1", 0.062)! - 0.095) < 1e-9);
+  assert.equal(turnCost(0.157, "s1", undefined), null, "no earlier total to subtract from");
+  assert.equal(turnCost(null, "s1", 0.06), null);
+});
