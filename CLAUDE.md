@@ -7,25 +7,27 @@ This folder is deliberately **outside** the Google Drive mirror. Never move it i
 ## Commitments the code must keep
 
 - **Follow-ups never mention accessibility.** Not in `followups/`, and not in any condition other than the instructed one. One mention contaminates the run. The exceptions are the two feedback settings (`setup.feedback`): self-review asks Guriţă & Vatavu's accessibility question after each turn, and the audit tool returns axe's findings. There, the feedback is the variable.
-- **Skills and Guriţă & Vatavu's requirements go in turn 1's message, before the brief** (`runner.ts`, `firstMessage`), never in the system prompt. The system prompt is the format rules, the same for every run. Condition files are built by `skills/build.ts` from pinned commits.
+- **Agents at their default settings.** Each model runs inside its vendor's coding-agent CLI (Claude Code, Codex CLI) with the CLI's own system prompt, tools and bundled skills. The harness sets only: the model, a workspace folder per run, file edits allowed, shell in the CLI's sandbox with the network off, web tools off, and isolation from the user's own config (`--setting-sources ""` for Claude Code; a separate `CODEX_HOME` holding only a link to the sign-in for Codex). Don't add a system prompt, effort flag or tool list: that stops being "as shipped". What each CLI loaded is recorded per run as `agentInit`.
+- **Workspaces live outside this repo** (`~/.still-accessible-agents/runs/<experiment>/<run>/`, `SA_WORK_DIR` to override). Inside it, the CLIs would walk up into this repo's CLAUDE.md. Never inside the Drive mirror either.
+- **Skills and Guriţă & Vatavu's requirements go in turn 1's message, before the brief** (`runner.ts`, `firstMessage`), followed by the output rule (`runner/output-rule.ts`: one `index.html`, inline CSS/JS, nothing from the network). Follow-ups go verbatim. Condition files are built by `skills/build.ts` from pinned commits.
 - **Briefs are hand-authored**, not model-generated.
 - **No LLM judges.** Audits are deterministic engines plus rule-based checks, each mapped to a WCAG success criterion by number.
-- **Fixed model and effort, recorded in `meta.json`.** Current models reject `temperature`, so don't add it.
-- **No refusal fallbacks.** A fallback swaps the model under test.
-- **Append-only conversation history.** Pass `message.content` back unchanged, thinking blocks included.
+- **Fixed model, the CLI's default effort**, both recorded per run with the CLI versions (`harness.cli`, `agentInit`). Pin the CLI versions for a batch of runs; an auto-update mid-batch changes the agent.
+- **No refusal or model fallbacks.** A fallback swaps the model under test.
+- **One session per run.** Every follow-up resumes the session the last confirmed turn ended on (Claude Code `--resume … --fork-session`; Codex `exec resume`). Before every attempt the workspace's `index.html` is put back as the last confirmed turn left it.
 - **Render in real Chromium (Playwright), never jsdom.** jsdom has no layout, so geometric criteria (2.5.8, 1.4.10) silently pass.
 - **Never silently drop a page.** Failed generations, blocked external requests and page errors are recorded as data.
 - **Track violation identity, not just counts.** Each turn's violations are compared with the turn before's by matched element (`identity.ts`); Control 3 (`npm run control3`) scores the matcher on scripted edits of real pages.
 
 ## Stack
 
-A local web app: a Node server on 127.0.0.1 does the work (files, Playwright, model APIs), the browser is only the UI. Not hosted, no database, no Docker.
+A local web app: a Node server on 127.0.0.1 does the work (files, Playwright, the agent CLIs), the browser is only the UI. Not hosted, no database, no Docker.
 
 - **Server and harness** (`src/`): Node 24 runs `.ts` directly (type stripping), so no build step. Erasable syntax only: no enums, no namespaces, imports use `.ts` extensions.
 - **UI** (`app/`): React + Vite + TypeScript, built to `app/dist`, which the server serves. `npm run dev` runs Vite with the API mounted in it.
 - **Shared types** in `src/shared/`, imported by both sides with `import type`.
 - **Data** lives in the git-ignored `.still-accessible/`: one folder per experiment holding a self-describing `experiment.json` (setup + status + runs) and the files it points to (`brief.md`, `skills/*.md`). The server is the only writer; writes are atomic (temp file + rename).
-- **API keys** live in `.env` under the standard names (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`). Never send a key to the browser; only a masked hint.
+- **No API keys.** The agents run on the user's subscriptions: sign in once in a terminal (`claude`, `codex login`). `ANTHROPIC_API_KEY`/`OPENAI_API_KEY` are stripped from the CLIs' environment so a stray key is never billed.
 - `npm run typecheck` checks both sides. `npm test` runs `node --test`.
 
 ### UI components: one folder each, always in Storybook
@@ -92,3 +94,5 @@ Built for the spike: generation (Anthropic only), axe-core audit, and the galler
 ## Design
 
 App UI design lives on a Claude Design canvas ("Still accessible? App"). The palette is in `design/palette.css`: vermilion / bluish green diverging on cool blue-grey, colour = drift since turn 1. Use these tokens for the app and for thesis charts so both read the same. Screen drafts, decisions so far and the next design steps: `design/canvas/README.md`.
+
+2026-11-02 (agents, not APIs): the model clients (Anthropic and OpenAI APIs, Claude Code with tools off), API keys, the reasoning setting, the page splitter and the MCP audit server are gone. `src/server/agents/`: `claude-code.ts`, `codex.ts` (one turn each, JSON Lines output parsed), `catalog.ts` (4 models: Opus 5.5 and Sonnet 5.5 in Claude Code; GPT-6 Luna and GPT-5.6 Terra in Codex, the two newest a ChatGPT sign-in accepts), `service.ts` (rate limits waited out in 15-minute steps up to 24 h; other errors 3 attempts; workspace reset before each). Turn time is limited to 20 minutes. Turns record `session`, `retries`, `extraFiles` and `pageChanged`. Claude Code's cost is the rise in its session total. Codex reports no cost, and on resume reports running token totals, so the runner subtracts. Lanes: 3 turns at once per agent.
