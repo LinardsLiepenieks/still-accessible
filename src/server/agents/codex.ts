@@ -8,7 +8,7 @@
 // dies half-way can leave its partial exchange in the thread; the runner
 // records the retry on the turn.
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readlinkSync, symlinkSync, unlinkSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -76,14 +76,12 @@ function codexVersion(bin: string): string | null {
 
 export function codexStatus(bin = CODEX_BIN): { signedIn: boolean; account: string | null; version: string | null } {
   const version = codexVersion(bin);
-  try {
-    const home = ensureCodexHome();
-    const out = execFileSync(bin, ["login", "status"], { env: codexEnv(home), encoding: "utf8", timeout: 10_000, stdio: ["ignore", "pipe", "pipe"] });
-    return { signedIn: /logged in/i.test(out), account: out.trim() || null, version };
-  } catch (err) {
-    const out = String((err as { stdout?: string; stderr?: string }).stdout ?? "") + String((err as { stderr?: string }).stderr ?? "");
-    return { signedIn: /logged in/i.test(out) && !/not logged in/i.test(out), account: null, version };
-  }
+  if (version === null) return { signedIn: false, account: null, version };
+  // `codex login status` writes to stderr.
+  const r = spawnSync(bin, ["login", "status"], { env: codexEnv(ensureCodexHome()), encoding: "utf8", timeout: 10_000, stdio: ["ignore", "pipe", "pipe"] });
+  const out = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim();
+  const signedIn = r.status === 0 && /logged in/i.test(out) && !/not logged in/i.test(out);
+  return { signedIn, account: signedIn ? out.split("\n").at(-1) ?? null : null, version };
 }
 
 export function createCodex({ bin = CODEX_BIN, home }: { bin?: string; home?: string } = {}): AgentClient {
