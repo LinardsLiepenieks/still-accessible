@@ -6,7 +6,8 @@ This folder is deliberately **outside** the Google Drive mirror. Never move it i
 
 ## Commitments the code must keep
 
-- **Follow-ups never mention accessibility.** Not in `followups/`, and not in any condition other than the instructed one. One mention contaminates the run.
+- **Follow-ups never mention accessibility.** Not in `followups/`, and not in any condition other than the instructed one. One mention contaminates the run. The exceptions are the two feedback settings (`setup.feedback`): self-review asks Guriţă & Vatavu's accessibility question after each turn, and the audit tool returns axe's findings. There, the feedback is the variable.
+- **Skills and Guriţă & Vatavu's requirements go in turn 1's message, before the brief** (`runner.ts`, `firstMessage`), never in the system prompt. The system prompt is the format rules, the same for every run. Condition files are built by `skills/build.ts` from pinned commits.
 - **Briefs are hand-authored**, not model-generated.
 - **No LLM judges.** Audits are deterministic engines plus rule-based checks, each mapped to a WCAG success criterion by number.
 - **Fixed model and effort, recorded in `meta.json`.** Current models reject `temperature`, so don't add it.
@@ -44,6 +45,21 @@ app/src/components/Sidebar/
 - `npm run storybook` opens it on port 6006.
 
 ## Status
+
+2026-11-02 (feedback, cost, conditions): `setup.feedback` replaces the unused "with and without audit tools" switch. It is one setting per experiment (`none` | `self-review` | `audit-tool`) and doesn't multiply runs.
+- **Self-review** (`runner/feedback.ts`): after each turn's page, Guriţă & Vatavu's self-reflection question, verbatim, plus "make the improvements and reply with the complete updated document". The scripted prompt's page is saved as `turn-N-draft.html`; the reviewed page is the turn's `turn-N.html`, and that is what gets audited. The review exchange sits on the turn as `review`.
+- **Audit tool** (`audit/tool.ts`): `audit_page({html})` renders the draft in Chromium and returns axe-core's WCAG 2.2 A/AA violations (criterion, rule, element, message; at most 40 listed). axe only, while the measurement runs all engines, so satisfying the tool isn't scoring clean.
+  - The Anthropic and OpenAI clients run the tool loop themselves, up to 8 requests; the last one has tools off, so the model must answer.
+  - Claude Code reaches the tool through `audit/mcp.ts`, a stdio MCP server (`--mcp-config`, `--allowedTools mcp__audit__audit_page`). Verified live with Haiku: one call, result read back.
+  - Calls are kept on the turn as `toolCalls`, with the HTML recorded as hash and length. A tool turn's page is the last document in the reply.
+- **Skills** now go in turn 1's message before the brief, not the system prompt (`skillPlacement` on the run).
+- **Cost and time:**
+  - `costUsd` per exchange and turn: Claude Code's own figure, or tokens × `price` in the catalogue. Prices are unset until checked, so API runs read null.
+  - `totals` on run.json: ms, tokens, USD.
+- **Materials:**
+  - `skills/` holds the 10 condition files and their build.
+  - `briefs/02-banking.md` is Guriţă & Vatavu's brief verbatim. `briefs/03-booking.md` is the form-heavy page.
+  - `followups/01–03` share one 8-step sequence of request types; see `followups/README.md`.
 
 2026-10-15 (violation marks): the Turn view draws each counted violation on the page as a numbered square (`PageMarks`), from the boxes in the page snapshot (`TurnAudit.layout`). Red = new (dark red pin: new on an element that was there), grey = carried, and on the left page of the pair green dashed = fixed in the right one, grey dashed = gone with its element. Hover or focus shows the criterion, state, message, element and rule; a click goes to the same number in the list below (`lib/violations.ts` numbers both). With the page's height known, the frame shows the whole page and scrolls in its box, so the marks stay on their elements. Elements as big as the page (html, body) are listed only.
 

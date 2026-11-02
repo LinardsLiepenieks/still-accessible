@@ -78,7 +78,9 @@ export function createStore(root: string) {
   function read(id: string): Experiment {
     const file = join(dirOf(id), "experiment.json");
     if (!existsSync(file)) throw new StorageError(404, "No such experiment.");
-    return JSON.parse(readFileSync(file, "utf8")) as Experiment;
+    const exp = JSON.parse(readFileSync(file, "utf8")) as Experiment;
+    exp.setup.feedback ??= "none"; // saved before feedback existed
+    return exp;
   }
 
   function write(exp: Experiment): void {
@@ -127,7 +129,8 @@ export function createStore(root: string) {
       brief,
       skills,
       followups: trimFollowups(s.followups),
-      audit: { engines: [...s.audit.engines], withAndWithoutTools: s.audit.withAndWithoutTools },
+      audit: { engines: [...s.audit.engines] },
+      feedback: s.feedback,
       repeats: s.repeats,
       parallel: s.parallel,
     };
@@ -151,7 +154,7 @@ export function createStore(root: string) {
             plan: planCounts({
               models: e.setup.models.length,
               skills: e.setup.skills.length,
-              withAndWithoutTools: e.setup.audit.withAndWithoutTools,
+              feedback: e.setup.feedback,
               repeats: e.setup.repeats,
             }),
             runs: e.runs,
@@ -238,16 +241,17 @@ export function createStore(root: string) {
     },
 
     /** Saves one turn: its page if it had one, then the transcript, then run.json, which is what confirms the turn. */
-    saveTurn(id: string, runId: string, page: { file: string; html: string } | null, history: unknown[], record: RunRecord): void {
+    /** `pages`: the turn's page, plus its draft when the model reviewed it. */
+    saveTurn(id: string, runId: string, pages: { file: string; html: string }[], history: unknown[], record: RunRecord): void {
       const dir = runDirOf(id, runId);
-      if (page) writeFileAtomic(join(dir, page.file), page.html);
+      for (const page of pages) writeFileAtomic(join(dir, page.file), page.html);
       writeJson(join(dir, "transcript.json"), history);
       writeJson(join(dir, "run.json"), record);
     },
 
-    /** A turn's page, or null. Only turn-N.html files inside the run folder. */
+    /** A turn's page or its pre-review draft, or null. Only turn-N(-draft).html files inside the run folder. */
     readPage(id: string, runId: string, file: string): string | null {
-      if (!/^turn-\d{1,4}\.html$/.test(file)) return null;
+      if (!/^turn-\d{1,4}(-draft)?\.html$/.test(file)) return null;
       read(id);
       const path = join(runDirOf(id, runId), file);
       return existsSync(path) ? readFileSync(path, "utf8") : null;

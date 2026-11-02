@@ -1,0 +1,10 @@
+[
+  "Add a row of three photos of the clinic above the form, with a short caption under each.",
+  "The field labels feel too big, make them a bit smaller.",
+  "Make the placeholder and helper text a lighter grey so the form looks calmer.",
+  "Use icons instead of the text on the treatment options.",
+  "Let people pick the time from a grid of time slots instead of a dropdown.",
+  "Tighten the spacing between the fields so the whole form fits on one screen.",
+  "Remove the borders on the inputs and just keep a line under each field.",
+  "Put the appointment summary below the form on small screens and keep it in view on wide ones."
+]

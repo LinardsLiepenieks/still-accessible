@@ -9,7 +9,7 @@ export const FORMAT_RULES = `You are a frontend developer. Reply with a single c
 - For images, use placeholder URLs of the form https://placehold.co/WIDTHxHEIGHT.
 - When asked for a change, reply with the complete updated document, not a diff.`;
 
-/** The format rules, then each skill's text, in order. */
-export function systemPrompt(skillTexts: string[] = []): string {
-  return [FORMAT_RULES, ...skillTexts.map((t) => t.trim())].join("\n\n");
+/** The system prompt: the format rules, identical for every model and condition. Skills go in turn 1's message (runner.ts, firstMessage). */
+export function systemPrompt(): string {
+  return FORMAT_RULES;
 }

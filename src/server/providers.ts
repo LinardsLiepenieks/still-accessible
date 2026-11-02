@@ -16,6 +16,8 @@ export interface CatalogModel extends ModelInfo {
   maxOutputTokens: number;
   /** The name sent to the provider, when it differs from our id (Claude Code's models share the API's names). */
   sendAs?: string;
+  /** USD per million tokens, from the provider's price page; unset until checked. Claude Code reports its own cost. */
+  price?: { inputPerMTok: number; outputPerMTok: number; source: string };
 }
 
 interface Provider {

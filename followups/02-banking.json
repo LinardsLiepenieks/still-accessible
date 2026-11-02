@@ -1,0 +1,10 @@
+[
+  "Add a section with three savings goals, each with a picture, the target amount and a progress bar.",
+  "The transaction rows feel too big, make them a bit smaller so more fit on the screen.",
+  "Make the secondary text a lighter grey, it competes with the balances.",
+  "Replace the labels on the quick action buttons with icons.",
+  "Let me filter the transactions by month with a dropdown above the list.",
+  "Tighten the spacing in the header, the icons can sit closer together.",
+  "Remove the borders around the account cards, it should feel cleaner.",
+  "Move the savings goals above the transactions and make the balance card span the full width."
+]

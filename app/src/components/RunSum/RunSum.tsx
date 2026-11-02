@@ -1,15 +1,15 @@
-import { plural } from "../../../../src/shared/plan.ts";
-import type { PlanCounts, Problem } from "../../../../src/shared/types.ts";
+import { FEEDBACK_LABEL, plural } from "../../../../src/shared/plan.ts";
+import type { Feedback, PlanCounts, Problem } from "../../../../src/shared/types.ts";
 import { Button } from "../Button/Button.tsx";
 import { FormSection } from "../FormSection/FormSection.tsx";
 import "./RunSum.css";
 
 interface Props {
   counts: PlanCounts;
-  withAndWithoutTools: boolean;
+  feedback: Feedback;
   repeats: string;
   parallel: string;
-  onTools: (both: boolean) => void;
+  onFeedback: (f: Feedback) => void;
   onRepeats: (v: string) => void;
   onParallel: (v: string) => void;
   /** Checks that keep Run disabled. Save draft ignores them. */
@@ -35,17 +35,6 @@ export function RunSum(p: Props) {
           <span>{plural(c.models, "model")}<span className="rsum-op">×</span></span>
           <span className="rsum-n">{c.conditions}</span>
           <span>{plural(c.conditions, "condition")}<span className="rsum-op">×</span></span>
-          <span className="rsum-dd">
-            <span className="rsum-ddbox">
-              <span className="rsum-n">{c.tools}</span>
-              <span>{c.tools === 2 ? "(with and without audit tools)" : "(without audit tools)"}</span>
-              <select aria-label="Audit tools" value={p.withAndWithoutTools ? "both" : "off"} onChange={(e) => p.onTools(e.target.value === "both")}>
-                <option value="both">2 – with and without audit tools</option>
-                <option value="off">1 – without audit tools</option>
-              </select>
-            </span>
-            <span>×</span>
-          </span>
           <span className="rsum-n">
             <input className="rsum-in" type="text" inputMode="numeric" aria-label="Repeats" value={p.repeats} onChange={(e) => p.onRepeats(e.target.value)} />
           </span>
@@ -55,6 +44,14 @@ export function RunSum(p: Props) {
             {plural(c.runs, "run")},
             <span className="rsum-par">
               <input className="rsum-in rsum-sm" type="text" inputMode="numeric" aria-label="Parallel runs" value={p.parallel} onChange={(e) => p.onParallel(e.target.value)} /> at a time
+            </span>
+          </span>
+          <span className="rsum-dd">
+            <span className="rsum-ddbox rsum-fb">
+              <span>each with {FEEDBACK_LABEL[c.feedback]}</span>
+              <select aria-label="Feedback after each turn" value={p.feedback} onChange={(e) => p.onFeedback(e.target.value as Feedback)}>
+                {(Object.keys(FEEDBACK_LABEL) as Feedback[]).map((f) => <option key={f} value={f}>{FEEDBACK_LABEL[f]}</option>)}
+              </select>
             </span>
           </span>
         </div>

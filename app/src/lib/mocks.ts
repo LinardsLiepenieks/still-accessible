@@ -36,11 +36,11 @@ const DONE_RUNS: RunSummary[] = ["baseline", "minimal"].flatMap((condition) =>
 ).map((r, i) => ({ ...r, order: i + 1, ...(i === 5 ? { turnsDone: 6, ended: "no_html" as const } : i === 6 ? { status: "failed" as const, turnsDone: 4, ended: "error" as const, error: "Usage limit reached." } : {}) }));
 
 export const MOCK_SUMMARIES: ExperimentSummary[] = [
-  { id: "bakery-landing-9c1e", title: "Bakery landing", status: "running", createdAt: t, updatedAt: t, runCount: 3, failedCount: 1, plan: { models: 2, conditions: 2, tools: 1, repeats: 2, runs: 8 }, runs: MOCK_RUNS },
-  { id: "pricing-page-3d0a", title: "Pricing page", status: "done", createdAt: t, updatedAt: t, runCount: 8, failedCount: 1, plan: { models: 2, conditions: 2, tools: 1, repeats: 2, runs: 8 }, runs: DONE_RUNS },
-  { id: "tallyboard-landing-page-k3f9", title: "Tallyboard landing page", status: "queued", createdAt: t, updatedAt: t, runCount: 0, failedCount: 0, plan: { models: 2, conditions: 2, tools: 2, repeats: 3, runs: 24 }, runs: [] },
-  { id: "checkout-form-77ab", title: "Checkout form", status: "queued", createdAt: t, updatedAt: t, runCount: 0, failedCount: 0, plan: { models: 2, conditions: 1, tools: 1, repeats: 18, runs: 36 }, runs: [] },
-  { id: "style-specificity-a1b2", title: "Style specificity", status: "draft", createdAt: t, updatedAt: t, runCount: 0, failedCount: 0, plan: { models: 2, conditions: 5, tools: 2, repeats: 3, runs: 60 }, runs: [] },
+  { id: "bakery-landing-9c1e", title: "Bakery landing", status: "running", createdAt: t, updatedAt: t, runCount: 3, failedCount: 1, plan: { models: 2, conditions: 2, repeats: 2, runs: 8, feedback: "none" }, runs: MOCK_RUNS },
+  { id: "pricing-page-3d0a", title: "Pricing page", status: "done", createdAt: t, updatedAt: t, runCount: 8, failedCount: 1, plan: { models: 2, conditions: 2, repeats: 2, runs: 8, feedback: "none" }, runs: DONE_RUNS },
+  { id: "tallyboard-landing-page-k3f9", title: "Tallyboard landing page", status: "queued", createdAt: t, updatedAt: t, runCount: 0, failedCount: 0, plan: { models: 2, conditions: 2, repeats: 3, runs: 24, feedback: "none" }, runs: [] },
+  { id: "checkout-form-77ab", title: "Checkout form", status: "queued", createdAt: t, updatedAt: t, runCount: 0, failedCount: 0, plan: { models: 2, conditions: 1, repeats: 18, runs: 36, feedback: "none" }, runs: [] },
+  { id: "style-specificity-a1b2", title: "Style specificity", status: "draft", createdAt: t, updatedAt: t, runCount: 0, failedCount: 0, plan: { models: 2, conditions: 5, repeats: 3, runs: 60, feedback: "none" }, runs: [] },
 ];
 
 export const MOCK_PROVIDERS: ProviderInfo[] = [
@@ -101,6 +101,9 @@ export const MOCK_RUN: RunRecord = {
   effort: "low",
   system: { text: "You are a frontend developer. Reply with a single complete HTML document and nothing else.", sha256: "ab12" },
   brief: { sha256: "cd34" },
+  skillPlacement: null,
+  feedback: "none",
+  totals: { ms: 64000, inputTokens: 9400, outputTokens: 7100, costUsd: 0.09 },
   harness: { node: "v24.15.0", sdk: {}, commit: "6c8f50f", dirty: false },
   status: "done",
   ended: "complete",
@@ -110,6 +113,7 @@ export const MOCK_RUN: RunRecord = {
   turns: [
     {
       turn: 1,
+      costUsd: 0.04,
       prompt: "A landing page for a neighbourhood bakery: name, opening hours, and a short list of breads.",
       response: {
         parts: [
@@ -132,6 +136,7 @@ export const MOCK_RUN: RunRecord = {
     },
     {
       turn: 2,
+      costUsd: 0.05,
       prompt: "Add a section with the opening hours as a table.",
       response: { parts: [{ kind: "thinking", text: "The user wants a table; I'll keep the rest as it is." }, { kind: "code", language: "html", file: "turn-2.html", chars: 2610 }] },
       file: "turn-2.html",

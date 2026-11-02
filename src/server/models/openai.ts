@@ -3,7 +3,8 @@
 // reasoning items included, are appended unchanged for the next turn.
 
 import OpenAI from "openai";
-import { ModelError, type ClientPart, type ModelClient, type StopReason, type TurnRequest, type TurnResult } from "./types.ts";
+import type { ToolCall } from "../../shared/types.ts";
+import { MAX_TOOL_STEPS, ModelError, toolCallOf, type ClientPart, type ModelClient, type StopReason, type TurnRequest, type TurnResult } from "./types.ts";
 
 type Item = OpenAI.Responses.ResponseInputItem;
 
@@ -53,28 +54,60 @@ export function createOpenAIClient(apiKey: string): ModelClient {
 
     async generateTurn(req: TurnRequest): Promise<TurnResult> {
       const input: Item[] = [...(req.history as Item[]), { role: "user", content: req.prompt }];
+      const tools = req.tool ? [{ type: "function" as const, name: req.tool.name, description: req.tool.description, parameters: req.tool.inputSchema, strict: false }] : undefined;
       // No max_output_tokens: the model's own limit applies.
       const request = {
         model: req.model,
         instructions: req.system,
         store: false,
         ...(req.effort ? { reasoning: { effort: req.effort as OpenAI.ReasoningEffort } } : {}),
+        ...(tools ? { tools } : {}),
       };
+      const parts: ClientPart[] = [];
+      const toolCalls: ToolCall[] = [];
+      const raw: unknown[] = [];
+      const usage = { inputTokens: 0, outputTokens: 0, reasoningTokens: 0 as number | null };
       try {
-        const response = await client.responses.stream({ ...request, input }).finalResponse();
-        const { stop, raw } = stopOf(response);
-        const u = response.usage;
-        return {
-          history: [...input, ...(response.output as Item[])],
-          text: response.output_text,
-          parts: openaiParts(response.output),
-          stop,
-          stopRaw: raw,
-          usage: { inputTokens: u?.input_tokens ?? 0, outputTokens: u?.output_tokens ?? 0, reasoningTokens: u?.output_tokens_details?.reasoning_tokens ?? null },
-          usageRaw: u ?? null,
-          request,
-          servedBy: response.model,
-        };
+        // Without a tool this is one request. With one, each function call is run and answered until the model replies without one.
+        for (let step = 0; ; step++) {
+          const last = step === MAX_TOOL_STEPS - 1;
+          const response = await client.responses.stream({ ...request, ...(tools && last ? { tool_choice: "none" as const } : {}), input }).finalResponse();
+          input.push(...(response.output as Item[]));
+          parts.push(...openaiParts(response.output));
+          const u = response.usage;
+          raw.push(u ?? null);
+          usage.inputTokens += u?.input_tokens ?? 0;
+          usage.outputTokens += u?.output_tokens ?? 0;
+          usage.reasoningTokens = u?.output_tokens_details?.reasoning_tokens === undefined ? null : (usage.reasoningTokens ?? 0) + u.output_tokens_details.reasoning_tokens;
+          const calls = (response.output as OpenAI.Responses.ResponseOutputItem[]).filter((o): o is OpenAI.Responses.ResponseFunctionToolCall => o.type === "function_call");
+          if (!req.tool || calls.length === 0) {
+            const { stop, raw: stopRaw } = stopOf(response);
+            return {
+              history: input,
+              text: parts.flatMap((p) => (p.kind === "text" ? [p.text] : [])).join(""),
+              parts,
+              stop,
+              stopRaw,
+              usage,
+              usageRaw: raw.length === 1 ? raw[0] : raw,
+              request,
+              servedBy: response.model,
+              ...(req.tool ? { toolCalls } : {}),
+            };
+          }
+          for (const call of calls) {
+            let args: unknown = null;
+            try {
+              args = JSON.parse(call.arguments);
+            } catch {
+              // Left null: the tool answers that the HTML is missing.
+            }
+            const started = Date.now();
+            const r = await req.tool.run(args);
+            toolCalls.push(toolCallOf(step, call.name, args, r, Date.now() - started));
+            input.push({ type: "function_call_output", call_id: call.call_id, output: r.text });
+          }
+        }
       } catch (err) {
         throw toModelError(err);
       }

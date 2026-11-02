@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useBlocker, useNavigate, useParams } from "react-router";
-import type { DraftInput, EngineId, ProviderInfo, Reasoning, Status } from "../../../src/shared/types.ts";
+import type { DraftInput, EngineId, Feedback, ProviderInfo, Reasoning, Status } from "../../../src/shared/types.ts";
 import { planCounts, preflight, trimFollowups } from "../../../src/shared/plan.ts";
 import { AppShell } from "../components/AppShell/AppShell.tsx";
 import { AuditEngines } from "../components/AuditEngines/AuditEngines.tsx";
@@ -27,7 +27,7 @@ interface Form {
   skills: Skill[];
   followups: string[];
   engines: EngineId[];
-  tools: boolean;
+  feedback: Feedback;
   repeats: string;
   parallel: string;
 }
@@ -40,7 +40,7 @@ const EMPTY: Form = {
   skills: [],
   followups: [],
   engines: ["axe", "htmlcs", "ibm", "semantic"],
-  tools: false,
+  feedback: "none",
   repeats: "3",
   parallel: "3",
 };
@@ -56,7 +56,8 @@ function toDraft(f: Form): DraftInput {
       brief: f.brief.text.trim() ? { text: f.brief.text, sourceName: f.brief.sourceName } : null,
       skills: f.skills,
       followups: trimFollowups(f.followups),
-      audit: { engines: f.engines, withAndWithoutTools: f.tools },
+      audit: { engines: f.engines },
+      feedback: f.feedback,
       repeats: int(f.repeats),
       parallel: int(f.parallel),
     },
@@ -101,7 +102,7 @@ function ExperimentForm({ id }: { id: string | null }) {
           skills: e.setup.skills.map((k, i) => ({ name: k.name, text: e.skillTexts[i] })),
           followups: e.setup.followups,
           engines: e.setup.audit.engines,
-          tools: e.setup.audit.withAndWithoutTools,
+          feedback: e.setup.feedback ?? "none",
           repeats: String(e.setup.repeats),
           parallel: String(e.setup.parallel),
         };
@@ -122,7 +123,7 @@ function ExperimentForm({ id }: { id: string | null }) {
   const dirty = status === "draft" && JSON.stringify(draft) !== saved;
   const available = useMemo(() => new Set(providers.flatMap((p) => (p.keySet ? p.models.map((m) => m.id) : []))), [providers]);
   const problems = useMemo(() => preflight(draft, available), [draft, available]);
-  const counts = planCounts({ models: form.models.length, skills: form.skills.length, withAndWithoutTools: form.tools, repeats: int(form.repeats) });
+  const counts = planCounts({ models: form.models.length, skills: form.skills.length, feedback: form.feedback, repeats: int(form.repeats) });
   const queued = status !== "draft";
 
   // Unsaved changes: ask before leaving, inside the app and when closing the tab.
@@ -232,10 +233,10 @@ function ExperimentForm({ id }: { id: string | null }) {
           <fieldset className="xform-fields" disabled={queued}>
             <RunSum
               counts={counts}
-              withAndWithoutTools={form.tools}
+              feedback={form.feedback}
               repeats={form.repeats}
               parallel={form.parallel}
-              onTools={set("tools")}
+              onFeedback={set("feedback")}
               onRepeats={set("repeats")}
               onParallel={set("parallel")}
               problems={problems}

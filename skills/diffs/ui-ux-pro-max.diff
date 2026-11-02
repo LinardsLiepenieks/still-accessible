@@ -1,0 +1,88 @@
+--- nextlevelbuilder/ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/references/quick-reference.md
++++ nextlevelbuilder/ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/references/quick-reference.md (stripped)
+@@ -4,34 +4,6 @@
+ 
+ ## Quick Reference
+ 
+-### 1. Accessibility (CRITICAL)
+-
+-- `color-contrast` - Minimum 4.5:1 ratio for normal text (large text 3:1); Material Design
+-- `focus-states` - Visible focus rings on interactive elements (2–4px; Apple HIG, MD)
+-- `alt-text` - Descriptive alt text for meaningful images
+-- `aria-labels` - aria-label for icon-only buttons; accessibilityLabel in native (Apple HIG)
+-- `icon-context` - Semantics depend on use: decorative icons beside visible text are hidden from the accessibility tree; meaningful icons need a text alternative; icon controls need an accessible name and applicable state
+-- `keyboard-nav` - Tab order matches visual order; full keyboard support (Apple HIG)
+-- `form-labels` - Use label with for attribute
+-- `skip-links` - Skip to main content for keyboard users
+-- `heading-hierarchy` - Sequential h1→h6, no level skip
+-- `color-not-only` - Don't convey info by color alone (add icon/text)
+-- `dynamic-type` - Support system text scaling; avoid truncation as text grows (Apple Dynamic Type, MD)
+-- `reduced-motion` - Respect prefers-reduced-motion; reduce/disable animations when requested (Apple Reduced Motion API, MD)
+-- `voiceover-sr` - Meaningful accessibilityLabel/accessibilityHint; logical reading order for VoiceOver/screen readers (Apple HIG, MD)
+-- `escape-routes` - Provide cancel/back in modals and multi-step flows (Apple HIG)
+-- `keyboard-shortcuts` - Preserve system and a11y shortcuts; offer keyboard alternatives for drag-and-drop (Apple HIG)
+-- `focus-not-obscured` - Sticky UI, overlays, and banners must not hide the keyboard-focused control (WCAG 2.2 AA)
+-- `focus-not-obscured-enhanced` - Keep the entire focused component visible (WCAG 2.2 AAA)
+-- `focus-appearance` - Verify focus indicator area and 3:1 state contrast; visible focus alone is not enough (WCAG 2.2 AAA)
+-- `dragging-alternative` - Every author-controlled drag action needs a single-pointer and keyboard alternative (WCAG 2.2 AA)
+-- `web-target-size` - Web pointer targets need 24×24 CSS px or a documented exception; do not substitute native units (WCAG 2.2 AA)
+-- `consistent-help` - Repeated help mechanisms stay in the same relative order across a page set (WCAG 2.2 A)
+-- `redundant-entry` - Reuse information already supplied in the same process unless re-entry is essential (WCAG 2.2 A)
+-- `accessible-authentication` - Allow password managers and paste; provide a non-cognitive authentication path (WCAG 2.2 Minimum, AA). The Enhanced AAA criterion is not represented in the dataset
+-- `auto-rotation-controls` - Carousels and moving content need pause/stop controls and must stop on focus or reduced motion (WAI)
+-- `contextual-live-badge-updates` - Announce a changed count/status as a complete contextual phrase without moving focus; use one appropriate live/status region and atomic updates only when needed
+-
+ ### 2. Touch & Interaction (CRITICAL)
+ 
+ - `touch-target-size` - Min 44×44pt (Apple) / 48×48dp (Material); extend hit area beyond visual bounds if needed
+@@ -122,7 +94,6 @@
+ - `weight-hierarchy` - Use font-weight to reinforce hierarchy: Bold headings (600–700), Regular body (400), Medium labels (500) (MD)
+ - `color-semantic` - Define semantic color tokens (primary, secondary, error, surface, on-surface) not raw hex in components (Material color system)
+ - `color-dark-mode` - Dark mode uses desaturated / lighter tonal variants, not inverted colors; test contrast separately (HIG, MD)
+-- `color-accessible-pairs` - Foreground/background pairs must meet 4.5:1 (AA) or 7:1 (AAA); use tools to verify (WCAG, MD)
+ - `color-not-decorative-only` - Functional color (error red, success green) must include icon/text; avoid color-only meaning (HIG, MD)
+ - `truncation-strategy` - Prefer wrapping over truncation; when truncating use ellipsis and provide full text via tooltip/expand (Apple HIG)
+ - `letter-spacing` - Respect default letter-spacing per platform; avoid tight tracking on body text (HIG, MD)
+@@ -188,7 +159,6 @@
+ - `error-summary` - Put a focusable summary at the top after failed submit, link each item to its invalid field, and retain inline field errors
+ - `touch-friendly-input` - Mobile input height ≥44px to meet touch target requirements (Apple HIG)
+ - `destructive-emphasis` - Destructive actions use semantic danger color (red) and are visually separated from primary actions (HIG, MD)
+-- `toast-accessibility` - Toasts must not steal focus; use aria-live="polite" for screen reader announcement (WCAG)
+ - `aria-live-errors` - Form errors use aria-live region or role="alert" to notify screen readers (WCAG)
+ - `contrast-feedback` - Error and success state colors must meet 4.5:1 contrast ratio (WCAG, MD)
+ - `timeout-feedback` - Request timeout must show clear feedback with retry option (MD)
+@@ -205,7 +175,6 @@
+ - `nav-state-active` - Current location must be visually highlighted (color, weight, indicator) in navigation (HIG, MD)
+ - `nav-hierarchy` - Primary nav (tabs/bottom bar) vs secondary nav (drawer/settings) must be clearly separated (MD)
+ - `modal-escape` - Modals and sheets must offer a clear close/dismiss affordance; swipe-down to dismiss on mobile (Apple HIG)
+-- `search-accessible` - Search must be easily reachable (top bar or tab); provide recent/suggested queries (MD)
+ - `breadcrumb-web` - Web: use breadcrumbs for 3+ level deep hierarchies to aid orientation (MD)
+ - `state-preservation` - Navigating back must restore previous scroll position, filter state, and input (HIG, MD)
+ - `gesture-nav-support` - Support system gesture navigation (iOS swipe-back, Android predictive back) without conflict (HIG, MD)
+--- nextlevelbuilder/ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/references/pro-rules.md
++++ nextlevelbuilder/ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/references/pro-rules.md (stripped)
+@@ -28,7 +28,6 @@
+ |------|----|----- |
+ | **Tap feedback** | Provide clear pressed feedback (ripple/opacity/elevation) within 80-150ms | No visual response on tap |
+ | **Animation timing** | Use shared tokens chosen for distance, complexity, platform, and user context | One duration/easing copied to every transition |
+-| **Accessibility focus** | Ensure screen reader focus order matches visual order and labels are descriptive | Unlabeled controls or confusing focus traversal |
+ | **Disabled state clarity** | Use disabled semantics (`disabled`/native disabled props), reduced emphasis, and no tap action | Controls that look tappable but do nothing |
+ | **Touch target minimum** | Keep tap areas >=44x44pt (iOS) or >=48x48dp (Android), expand hit area when icon is smaller | Tiny tap targets or icon-only hit areas without padding |
+ | **Gesture conflict prevention** | Keep one primary gesture per region and avoid nested tap/drag conflicts | Overlapping gestures causing accidental actions |
+@@ -102,16 +101,3 @@
+ - [ ] Horizontal insets/gutters adapt correctly by device size and orientation
+ - [ ] 4/8dp spacing rhythm is maintained across component, section, and page levels
+ - [ ] Long-form text measure remains readable on larger devices (no edge-to-edge paragraphs)
+-
+-### Accessibility
+-- [ ] Decorative icons beside visible text are hidden from the accessibility tree (`aria-hidden="true"` on web or the native equivalent)
+-- [ ] Meaningful images/icons without equivalent visible text have a text alternative
+-- [ ] Icon controls have an accessible name and announce applicable selected/pressed/expanded state
+-- [ ] Form fields have labels, hints, and clear error messages
+-- [ ] Color is not the only indicator
+-- [ ] Reduced motion and dynamic text size are supported without layout breakage
+-- [ ] Sticky UI and overlays do not obscure keyboard focus
+-- [ ] Dragging and swipe-only interactions have button/keyboard alternatives
+-- [ ] Authentication allows password managers and paste, with a non-cognitive alternative
+-- [ ] Auto-rotating content has pause/stop controls and stops on focus or reduced motion
+-- [ ] Failed forms retain inline field errors; multi-error forms also focus a linked error summary after submit

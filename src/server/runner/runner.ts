@@ -7,15 +7,17 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ExperimentView, Harness, RunEnd, RunRecord, RunSummary } from "../../shared/types.ts";
+import type { Exchange, ExperimentView, Harness, ProviderId, RunEnd, RunRecord, RunSummary, TurnRecord } from "../../shared/types.ts";
 import type { ModelService } from "../models/service.ts";
 import { systemPrompt } from "../models/system-prompt.ts";
-import { ModelError, type History, type StopReason } from "../models/types.ts";
-import { effortFor, findModel } from "../providers.ts";
+import { ModelError, type History, type StopReason, type Tool } from "../models/types.ts";
+import { effortFor, findModel, type CatalogModel } from "../providers.ts";
 import { sha256, type Store } from "../storage.ts";
 import { BASELINE } from "../../shared/plan.ts";
 import { expandRuns } from "./expand.ts";
 import { splitPage } from "./html.ts";
+import { createAuditTool } from "../audit/tool.ts";
+import { SELF_REVIEW_PROMPT } from "./feedback.ts";
 import { createLanes, type Lanes } from "./lanes.ts";
 
 const ROOT = join(import.meta.dirname, "../../..");
@@ -44,6 +46,39 @@ function harnessInfo(): Harness {
   };
 }
 
+/** USD for one exchange: Claude Code's own figure, or tokens × the catalogue's prices; null when neither is known. */
+export function costOf(provider: ProviderId, model: CatalogModel, usage: Exchange["usage"], usageRaw: unknown): number | null {
+  if (provider === "claude-code") {
+    const c = (usageRaw as { totalCostUsd?: unknown } | null)?.totalCostUsd;
+    return typeof c === "number" ? c : null;
+  }
+  if (!model.price) return null;
+  return (usage.inputTokens * model.price.inputPerMTok + usage.outputTokens * model.price.outputPerMTok) / 1e6;
+}
+
+const sumCost = (costs: (number | null)[]) => (costs.some((c) => c === null) ? null : costs.reduce<number>((a, c) => a + c!, 0));
+
+/** Run totals from its turns, self-reviews included. */
+export function totalsOf(turns: TurnRecord[]): RunRecord["totals"] {
+  const exchanges = turns.flatMap((t) => [t, ...(t.review ? [t.review] : [])]);
+  return {
+    ms: turns.reduce((a, t) => a + t.ms, 0),
+    inputTokens: exchanges.reduce((a, e) => a + e.usage.inputTokens, 0),
+    outputTokens: exchanges.reduce((a, e) => a + e.usage.outputTokens, 0),
+    costUsd: sumCost(turns.map((t) => t.costUsd)),
+  };
+}
+
+/**
+ * Turn 1's message: the condition's text (a skill, Guriţă & Vatavu's
+ * requirements, or both) before the brief, so it is given once, at the start,
+ * like an accessibility instruction in the prompt. The system prompt is the
+ * same for every condition.
+ */
+export function firstMessage(brief: string, conditionText: string | null): string {
+  return conditionText === null ? brief : `${conditionText.trim()}\n\n---\n\n${brief}`;
+}
+
 function endOf(stop: StopReason, hasHtml: boolean): RunEnd | null {
   if (stop === "refusal") return "refusal";
   if (stop === "max_tokens") return "max_tokens";
@@ -58,11 +93,14 @@ interface Options {
   lanes?: Lanes;
   /** Called after each saved turn, so the audit queue picks up the new page. */
   onTurn?: () => void;
+  /** The audit tool for "audit-tool" experiments; replaced in tests. Made on first use. */
+  tool?: () => Tool;
   log?: (msg: string) => void;
 }
 
-export function createRunner({ store, models, lanes = createLanes(), onTurn, log = (m) => console.log(`[runner] ${m}`) }: Options) {
+export function createRunner({ store, models, lanes = createLanes(), onTurn, tool: makeTool = createAuditTool, log = (m) => console.log(`[runner] ${m}`) }: Options) {
   let busy = false;
+  let auditTool: Tool | null = null;
   let again = false;
   let harness: Harness | null = null;
 
@@ -71,8 +109,9 @@ export function createRunner({ store, models, lanes = createLanes(), onTurn, log
 
     const skillIndex = summary.condition === BASELINE ? -1 : exp.setup.skills.findIndex((k) => k.name === summary.condition);
     const skillText = skillIndex >= 0 ? exp.skillTexts[skillIndex] : null;
-    const system = systemPrompt(skillText === null ? [] : [skillText]);
-    const prompts = [exp.briefText ?? "", ...exp.setup.followups];
+    const system = systemPrompt();
+    const feedback = exp.setup.feedback;
+    const prompts = [firstMessage(exp.briefText ?? "", skillText), ...exp.setup.followups];
     const found = findModel(summary.model);
 
     // A resume continues from the last turn run.json confirms, with the transcript as it stood then.
@@ -92,12 +131,15 @@ export function createRunner({ store, models, lanes = createLanes(), onTurn, log
       effort: found ? effortFor(found.model, exp.setup.reasoning) : null,
       system: { text: system, sha256: sha256(system) },
       brief: { sha256: exp.setup.brief?.sha256 ?? "" },
+      skillPlacement: skillText === null ? null : "first-message",
+      feedback,
       harness: (harness ??= harnessInfo()),
       status: "running",
       ended: null,
       error: null,
       startedAt: new Date().toISOString(),
       finishedAt: null,
+      totals: { ms: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 },
       turns: [],
     };
     const save = () => store.saveRun(exp.id, summary.id, record);
@@ -113,48 +155,66 @@ export function createRunner({ store, models, lanes = createLanes(), onTurn, log
 
     if (!found) return finish("failed", "error", { kind: "not_found", status: null, message: `${summary.model} isn't in the model catalogue.`, turn: record.turns.length + 1 });
 
-    for (let t = record.turns.length; t < prompts.length; t++) {
+    /** One model exchange: sends `prompt`, cuts the page out under `file`, and moves the history on. */
+    const tool = feedback === "audit-tool" ? (auditTool ??= makeTool()) : undefined;
+    const exchange = async (prompt: string, file: string) => {
       const started = Date.now();
+      const turn = await lanes.with(found.provider, () => models.generateTurn({ model: summary.model, reasoning: exp.setup.reasoning, system, history, prompt, tool }));
+      // A turn that used the tool may have written drafts; its page is the last one.
+      const page = splitPage(turn.parts, file, { last: tool !== undefined });
+      history = turn.history;
+      const ex: Exchange = {
+        prompt,
+        response: { parts: page.parts },
+        file: page.html ? file : null,
+        stop: turn.stop,
+        stopRaw: turn.stopRaw,
+        usage: turn.usage,
+        usageRaw: turn.usageRaw,
+        costUsd: costOf(found.provider, found.model, turn.usage, turn.usageRaw),
+        attempts: turn.attempts,
+        servedBy: turn.servedBy,
+        request: turn.request,
+        startedAt: new Date(started).toISOString(),
+        ms: Date.now() - started,
+      };
+      return { ex, html: page.html, effort: turn.effort, toolCalls: turn.toolCalls };
+    };
+
+    for (let t = record.turns.length; t < prompts.length; t++) {
+      const n = t + 1;
       try {
-        const turn = await lanes.with(found.provider, () =>
-          models.generateTurn({ model: summary.model, reasoning: exp.setup.reasoning, system, history, prompt: prompts[t] }),
-        );
-        const page = splitPage(turn.parts, `turn-${t + 1}.html`);
-        const html = page.html;
-        const file = html ? `turn-${t + 1}.html` : null;
-        history = turn.history;
-        record = {
-          ...record,
-          effort: turn.effort,
-          turns: [
-            ...record.turns,
-            {
-              turn: t + 1,
-              prompt: prompts[t],
-              response: { parts: page.parts },
-              file,
-              stop: turn.stop,
-              stopRaw: turn.stopRaw,
-              usage: turn.usage,
-              usageRaw: turn.usageRaw,
-              attempts: turn.attempts,
-              servedBy: turn.servedBy,
-              request: turn.request,
-              startedAt: new Date(started).toISOString(),
-              ms: Date.now() - started,
-              historyLength: history.length,
-            },
-          ],
-        };
-        store.saveTurn(exp.id, summary.id, html ? { file: file!, html } : null, history, record);
+        // With self-review, the scripted prompt's page is a draft; the reviewed page is the turn's.
+        const first = await exchange(prompts[t], feedback === "self-review" ? `turn-${n}-draft.html` : `turn-${n}.html`);
+        const pages = first.html ? [{ file: first.ex.file!, html: first.html }] : [];
+        let turnRecord: TurnRecord = { turn: n, ...first.ex, ...(first.toolCalls ? { toolCalls: first.toolCalls } : {}), historyLength: history.length };
+        let ended = endOf(first.ex.stop, first.html !== null);
+
+        if (feedback === "self-review" && !ended) {
+          const review = await exchange(SELF_REVIEW_PROMPT, `turn-${n}.html`);
+          if (review.html) pages.push({ file: review.ex.file!, html: review.html });
+          turnRecord = {
+            ...turnRecord,
+            file: review.ex.file,
+            draftFile: first.ex.file,
+            review: review.ex,
+            costUsd: sumCost([first.ex.costUsd, review.ex.costUsd]),
+            ms: first.ex.ms + review.ex.ms,
+            historyLength: history.length,
+          };
+          ended = endOf(review.ex.stop, review.html !== null);
+        }
+
+        const turns = [...record.turns, turnRecord];
+        record = { ...record, effort: first.effort, turns, totals: totalsOf(turns) };
+        store.saveTurn(exp.id, summary.id, pages, history, record);
         setRun({ turnsDone: record.turns.length });
         onTurn?.();
-        const ended = endOf(turn.stop, html !== null);
         if (ended) return finish("done", ended);
       } catch (err) {
         const e = err instanceof ModelError ? err : new ModelError("unknown", err instanceof Error ? err.message : String(err));
-        log(`${exp.id} ${summary.id} turn ${t + 1} failed: ${e.kind} ${e.message}`);
-        return finish("failed", "error", { kind: e.kind, status: e.status, message: e.message, turn: t + 1 });
+        log(`${exp.id} ${summary.id} turn ${n} failed: ${e.kind} ${e.message}`);
+        return finish("failed", "error", { kind: e.kind, status: e.status, message: e.message, turn: n });
       }
     }
     finish("done", "complete");

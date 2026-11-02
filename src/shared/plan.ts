@@ -1,7 +1,7 @@
 // Logic shared by the form (live sum, disabled Run button) and the server
 // (the same checks again before an experiment is queued).
 
-import type { DraftInput, PlanCounts, Problem } from "./types.ts";
+import type { DraftInput, Feedback, PlanCounts, Problem } from "./types.ts";
 
 // Words that would tell the model the run is about accessibility. One
 // mention in the brief or a follow-up contaminates the run.
@@ -30,12 +30,18 @@ export function conditionCount(skills: number): number {
   return skills + 1;
 }
 
-export function planCounts(s: { models: number; skills: number; withAndWithoutTools: boolean; repeats: number }): PlanCounts {
+export function planCounts(s: { models: number; skills: number; feedback: Feedback; repeats: number }): PlanCounts {
   const conditions = conditionCount(s.skills);
-  const tools = s.withAndWithoutTools ? 2 : 1;
   const repeats = Number.isFinite(s.repeats) ? Math.max(0, Math.floor(s.repeats)) : 0;
-  return { models: s.models, conditions, tools, repeats, runs: s.models * conditions * tools * repeats };
+  return { models: s.models, conditions, repeats, runs: s.models * conditions * repeats, feedback: s.feedback };
 }
+
+/** What follows each turn, in words. */
+export const FEEDBACK_LABEL: Record<Feedback, string> = {
+  none: "no feedback",
+  "self-review": "self-review after each turn",
+  "audit-tool": "audit tool the model can call",
+};
 
 /** "run" or "runs", for a count shown next to it. */
 export const plural = (n: number, one: string, many = one + "s") => (n === 1 ? one : many);
@@ -43,10 +49,9 @@ export const plural = (n: number, one: string, many = one + "s") => (n === 1 ? o
 /** "1 run", "3 runs". */
 export const counted = (n: number, one: string, many = one + "s") => `${n} ${plural(n, one, many)}`;
 
-/** "2 models × 1 condition × 2 (with and without audit tools) × 3 repeats = 12 runs" */
+/** "2 models × 1 condition × 3 repeats = 6 runs, self-review after each turn" */
 export function formula(p: PlanCounts): string {
-  const tools = p.tools === 2 ? "2 (with and without audit tools)" : "1 (without audit tools)";
-  return `${counted(p.models, "model")} × ${counted(p.conditions, "condition")} × ${tools} × ${counted(p.repeats, "repeat")} = ${counted(p.runs, "run")}`;
+  return `${counted(p.models, "model")} × ${counted(p.conditions, "condition")} × ${counted(p.repeats, "repeat")} = ${counted(p.runs, "run")}, ${FEEDBACK_LABEL[p.feedback]}`;
 }
 
 /** Pre-flight checks that must pass before Run. Save draft ignores them. */
@@ -67,7 +72,6 @@ export function preflight(d: DraftInput, availableModels: Set<string>): Problem[
     else if (A11Y_WORDS.test(f)) out.push({ field: `followups.${i}`, message: `Turn ${i + 2} mentions accessibility.` });
   });
   if (s.audit.engines.length === 0) out.push({ field: "audit", message: "Pick at least one audit engine." });
-  if (s.audit.withAndWithoutTools) out.push({ field: "audit", message: "Runs with audit tools aren't built yet. Set it to 1 – without audit tools." });
   if (!Number.isInteger(s.repeats) || s.repeats < 1) out.push({ field: "repeats", message: "Repeats must be 1 or more." });
   if (!Number.isInteger(s.parallel) || s.parallel < 1) out.push({ field: "parallel", message: "Parallel runs must be 1 or more." });
   return out;

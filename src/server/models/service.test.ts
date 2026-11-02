@@ -138,6 +138,5 @@ test("key check: connected with per-model availability, invalid, unreachable, no
 
 test("the system prompt is the format rules, then each skill in order", () => {
   assert.equal(systemPrompt(), FORMAT_RULES);
-  assert.equal(systemPrompt(["Use few colours.\n", "Dense grid."]), `${FORMAT_RULES}\n\nUse few colours.\n\nDense grid.`);
   assert.doesNotMatch(FORMAT_RULES, /accessib|a11y|wcag|aria|contrast/i);
 });

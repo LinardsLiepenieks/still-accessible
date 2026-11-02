@@ -20,7 +20,8 @@ function draft(over: Partial<DraftInput["setup"]> = {}, title = "Tallyboard land
       brief: { text: "Build a landing page for Tallyboard.", sourceName: "landing.md" },
       skills: [{ name: "style.md", text: "Use a bento grid." }],
       followups: ["Add a pricing section.", "  "],
-      audit: { engines: ["axe"], withAndWithoutTools: false },
+      audit: { engines: ["axe"] },
+      feedback: "none",
       repeats: 3,
       parallel: 2,
       ...over,
@@ -163,8 +164,8 @@ test("API: guards, save, preflight, queue", async () => {
 
 test("formula reads like the form's sum", () => {
   assert.equal(
-    formula(planCounts({ models: 2, skills: 0, withAndWithoutTools: true, repeats: 3 })),
-    "2 models × 1 condition × 2 (with and without audit tools) × 3 repeats = 12 runs",
+    formula(planCounts({ models: 2, skills: 0, feedback: "self-review", repeats: 3 })),
+    "2 models × 1 condition × 3 repeats = 6 runs, self-review after each turn",
   );
 });
 

@@ -1,7 +1,8 @@
 // The one interface every provider client implements. The service talks to
 // this; nothing above the service knows which provider it's talking to.
 
-import type { ProviderId, ResponsePart, StopReason } from "../../shared/types.ts";
+import { createHash } from "node:crypto";
+import type { ProviderId, ResponsePart, StopReason, ToolCall } from "../../shared/types.ts";
 
 export type { StopReason };
 
@@ -15,6 +16,27 @@ export type ClientPart = Exclude<ResponsePart, { kind: "code" }>;
  */
 export type History = unknown[];
 
+/** A tool the model may call during a turn; the client runs the calls and returns the results to the model. */
+export interface Tool {
+  name: string;
+  description: string;
+  inputSchema: { type: "object"; properties: Record<string, unknown>; required: string[] };
+  run(input: unknown): Promise<{ text: string; isError: boolean; violations: number | null }>;
+}
+
+const htmlOf = (input: unknown) => {
+  const html = (input as { html?: unknown } | null)?.html;
+  return typeof html === "string" ? html : "";
+};
+
+/** A tool call as recorded: the HTML sent is kept as its hash and length, not inline. */
+export function toolCallOf(step: number, name: string, input: unknown, r: { text: string; isError: boolean; violations: number | null }, ms: number | null): ToolCall {
+  return { step, name, inputSha256: createHash("sha256").update(htmlOf(input)).digest("hex"), inputChars: htmlOf(input).length, result: r.text, isError: r.isError, violations: r.violations, ms };
+}
+
+/** Most model requests one turn may make while using a tool; the last is made with tools switched off, so it must answer. */
+export const MAX_TOOL_STEPS = 8;
+
 export interface TurnRequest {
   model: string;
   system: string;
@@ -24,6 +46,8 @@ export interface TurnRequest {
   /** The API's effort value, or null to send none and get the provider's default. */
   effort: string | null;
   maxOutputTokens: number;
+  /** The tool this turn may call, if any. */
+  tool?: Tool;
 }
 
 export interface TurnResult {
@@ -43,6 +67,8 @@ export interface TurnResult {
   request: Record<string, unknown>;
   /** The model id the provider says served the turn. */
   servedBy: string;
+  /** Every tool call the model made, in order; absent when the turn had no tool. */
+  toolCalls?: ToolCall[];
 }
 
 /** Errors from a provider, sorted so the service can decide what to retry. */

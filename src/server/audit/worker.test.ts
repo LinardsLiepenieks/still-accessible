@@ -49,7 +49,7 @@ function experiment(pages: (string | null)[], engines: EngineId[] = ["axe", "htm
   const store = createStore(mkdtempSync(join(tmpdir(), "sa-audit-")));
   const id = store.create({
     title: "Audit test",
-    setup: { models: ["claude-opus-5-5"], reasoning: "lowest", brief: { text: "b", sourceName: null }, skills: [], followups: pages.slice(1).map(() => "f"), audit: { engines, withAndWithoutTools: false }, repeats: 1, parallel: 1 },
+    setup: { models: ["claude-opus-5-5"], reasoning: "lowest", brief: { text: "b", sourceName: null }, skills: [], followups: pages.slice(1).map(() => "f"), audit: { engines }, feedback: "none", repeats: 1, parallel: 1 },
   }).id;
   store.queue(id);
   const [run] = expandRuns(store.get(id).setup, pages.length);
@@ -57,7 +57,7 @@ function experiment(pages: (string | null)[], engines: EngineId[] = ["axe", "htm
   const record = {
     turns: pages.map((html, i) => ({ turn: i + 1, file: html === null ? null : `turn-${i + 1}.html` })),
   } as unknown as RunRecord;
-  pages.forEach((html, i) => html !== null && store.saveTurn(id, run.id, { file: `turn-${i + 1}.html`, html }, [], { ...record, turns: record.turns.slice(0, i + 1) }));
+  pages.forEach((html, i) => html !== null && store.saveTurn(id, run.id, [{ file: `turn-${i + 1}.html`, html }], [], { ...record, turns: record.turns.slice(0, i + 1) }));
   return { store, id, runId: run.id };
 }
 

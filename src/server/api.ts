@@ -2,7 +2,7 @@
 // Vite dev server (npm run dev).
 
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { DraftInput, EngineId, Reasoning } from "../shared/types.ts";
+import type { DraftInput, EngineId, Feedback, Reasoning } from "../shared/types.ts";
 import { preflight } from "../shared/plan.ts";
 import { setEnvVar } from "./env.ts";
 import { turnAudits } from "./audit/summarize.ts";
@@ -18,6 +18,7 @@ export const API_HEADER = "x-still-accessible";
 const LOCAL_HOST = /^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/;
 const ENGINES: EngineId[] = ["axe", "htmlcs", "ibm", "semantic"];
 const REASONING: Reasoning[] = ["lowest", "default", "highest"];
+const FEEDBACK: Feedback[] = ["none", "self-review", "audit-tool"];
 
 class BadRequest extends Error {}
 
@@ -59,7 +60,7 @@ function parseDraft(body: unknown): DraftInput {
     strings(s.followups) &&
     Array.isArray(s.audit?.engines) &&
     s.audit.engines.every((e) => ENGINES.includes(e)) &&
-    typeof s.audit.withAndWithoutTools === "boolean" &&
+    FEEDBACK.includes(s.feedback) &&
     count(s.repeats) &&
     count(s.parallel);
   if (!ok) throw new BadRequest("Malformed experiment.");

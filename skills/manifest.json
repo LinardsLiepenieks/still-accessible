@@ -1,0 +1,152 @@
+{
+  "builtBy": "skills/build.ts",
+  "repos": {
+    "anthropic": {
+      "repo": "anthropics/skills",
+      "commit": "ca45fc496a3436251f191354091d557da31c15b5"
+    },
+    "uupm": {
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "3a13158ff1f32156cbe144108de48eda2ecaed9a"
+    },
+    "krehel": {
+      "repo": "jakubkrehel/skills",
+      "commit": "60bf140e43c98b248e6594487384ec967e89d98a"
+    }
+  },
+  "gvClause": "Make the page accessible, with resizable text (no loss of functionality at 200% zoom), 4.5:1 minimum contrast ratio, clear semantic structure (proper headings, ARIA landmarks, labeled form controls), and 44x44px minimum touch targets per WCAG 2.1 AA.",
+  "conditions": [
+    {
+      "name": "gv",
+      "skill": null,
+      "accessibility": "gv",
+      "files": [
+        "Guriţă & Vatavu (2025), §3.1, requirement list"
+      ],
+      "words": 46,
+      "sha256": "dc81e3f70ddefb1fd1efbf2b764ae1785157947a26fae76664b201479ac2c75e"
+    },
+    {
+      "name": "frontend-design-stripped",
+      "skill": "frontend-design",
+      "accessibility": "none",
+      "files": [
+        "anthropics/skills/skills/frontend-design/SKILL.md"
+      ],
+      "words": 1511,
+      "sha256": "a0a0cfacb8242b950ff402a97d9f24c8607d8a9cf166227211b86ea8c6fa835d"
+    },
+    {
+      "name": "frontend-design",
+      "skill": "frontend-design",
+      "accessibility": "own",
+      "files": [
+        "anthropics/skills/skills/frontend-design/SKILL.md"
+      ],
+      "words": 1519,
+      "sha256": "b1ad5cf5c7de9cb2263f75247659f0a9e1c2a4c009283ca15792a6cca513b4d3"
+    },
+    {
+      "name": "frontend-design-stripped-gv",
+      "skill": "frontend-design",
+      "accessibility": "gv",
+      "files": [
+        "anthropics/skills/skills/frontend-design/SKILL.md",
+        "Guriţă & Vatavu (2025), §3.1, requirement list"
+      ],
+      "words": 1557,
+      "sha256": "2998f29f3e6378ed210f318eafe84a5e22fbccd043cf8dc46264a17148a2e98b"
+    },
+    {
+      "name": "ui-ux-pro-max-stripped",
+      "skill": "ui-ux-pro-max",
+      "accessibility": "none",
+      "files": [
+        "nextlevelbuilder/ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/references/quick-reference.md",
+        "nextlevelbuilder/ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/references/pro-rules.md"
+      ],
+      "words": 4565,
+      "sha256": "de64d9d1d0b5b970e71d8015234caef18ac78d20e0529e062c4bf646a8115266"
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "skill": "ui-ux-pro-max",
+      "accessibility": "own",
+      "files": [
+        "nextlevelbuilder/ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/references/quick-reference.md",
+        "nextlevelbuilder/ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/references/pro-rules.md"
+      ],
+      "words": 5194,
+      "sha256": "a9f5fafa97cacf0300eefb9e0607e72909cc6c652edd74e2295b2cb123b6ed93"
+    },
+    {
+      "name": "ui-ux-pro-max-stripped-gv",
+      "skill": "ui-ux-pro-max",
+      "accessibility": "gv",
+      "files": [
+        "nextlevelbuilder/ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/references/quick-reference.md",
+        "nextlevelbuilder/ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/references/pro-rules.md",
+        "Guriţă & Vatavu (2025), §3.1, requirement list"
+      ],
+      "words": 4611,
+      "sha256": "f794fdfbac6701da54fee88aa457eae25484c0c5cfa9d2b4ecc0df3846acdb8f"
+    },
+    {
+      "name": "better-ui",
+      "skill": "better-ui",
+      "accessibility": "none",
+      "files": [
+        "jakubkrehel/skills/skills/better-ui/SKILL.md",
+        "jakubkrehel/skills/skills/better-ui/surfaces.md",
+        "jakubkrehel/skills/skills/better-ui/icons.md",
+        "jakubkrehel/skills/skills/better-ui/icon-transitions.md",
+        "jakubkrehel/skills/skills/better-ui/animations.md",
+        "jakubkrehel/skills/skills/better-ui/enter-exit.md",
+        "jakubkrehel/skills/skills/better-ui/performance.md"
+      ],
+      "words": 4560,
+      "sha256": "532ad8638c496a5e3a34b3cdd29c1c1b134b2d3f48b4f1b9fed2bdcfaaab5433"
+    },
+    {
+      "name": "better-ui-accessibility",
+      "skill": "better-ui",
+      "accessibility": "own",
+      "files": [
+        "jakubkrehel/skills/skills/better-ui/SKILL.md",
+        "jakubkrehel/skills/skills/better-ui/surfaces.md",
+        "jakubkrehel/skills/skills/better-ui/icons.md",
+        "jakubkrehel/skills/skills/better-ui/icon-transitions.md",
+        "jakubkrehel/skills/skills/better-ui/animations.md",
+        "jakubkrehel/skills/skills/better-ui/enter-exit.md",
+        "jakubkrehel/skills/skills/better-ui/performance.md",
+        "jakubkrehel/skills/skills/better-accessibility/SKILL.md",
+        "jakubkrehel/skills/skills/better-accessibility/semantics-and-aria.md",
+        "jakubkrehel/skills/skills/better-accessibility/focus-and-keyboard.md",
+        "jakubkrehel/skills/skills/better-accessibility/forms.md",
+        "jakubkrehel/skills/skills/better-accessibility/hit-areas.md",
+        "jakubkrehel/skills/skills/better-accessibility/screen-readers.md",
+        "jakubkrehel/skills/skills/better-accessibility/motion-and-zoom.md",
+        "jakubkrehel/skills/skills/better-colors/contrast.md"
+      ],
+      "words": 10618,
+      "sha256": "4954e92d9a5b85f96cd2954d5b37a516fb0dff647b2d422ffc7271af6f4150a3"
+    },
+    {
+      "name": "better-ui-gv",
+      "skill": "better-ui",
+      "accessibility": "gv",
+      "files": [
+        "jakubkrehel/skills/skills/better-ui/SKILL.md",
+        "jakubkrehel/skills/skills/better-ui/surfaces.md",
+        "jakubkrehel/skills/skills/better-ui/icons.md",
+        "jakubkrehel/skills/skills/better-ui/icon-transitions.md",
+        "jakubkrehel/skills/skills/better-ui/animations.md",
+        "jakubkrehel/skills/skills/better-ui/enter-exit.md",
+        "jakubkrehel/skills/skills/better-ui/performance.md",
+        "Guriţă & Vatavu (2025), §3.1, requirement list"
+      ],
+      "words": 4606,
+      "sha256": "6a6a7258f5a0f7c5e1ecfd99c9760b016c0f599fe999e36407364d2bb4e4e793"
+    }
+  ]
+}

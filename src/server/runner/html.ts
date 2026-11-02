@@ -21,12 +21,18 @@ function findPage(text: string): { before: string; html: string; after: string }
   return { before: text.slice(0, start), html: text.slice(start, end).trim(), after: text.slice(end) };
 }
 
-/** The reply with its page as a code part pointing at `file`, and the page itself; html is null when there was none. */
-export function splitPage(parts: ClientPart[], file: string): { parts: ResponsePart[]; html: string | null } {
+/**
+ * The reply with its page as a code part pointing at `file`, and the page
+ * itself; html is null when there was none. `last`: take the last text part
+ * holding a document, for replies that wrote drafts before their final page.
+ */
+export function splitPage(parts: ClientPart[], file: string, { last = false } = {}): { parts: ResponsePart[]; html: string | null } {
+  const holds = (p: ClientPart) => p.kind === "text" && findPage(p.text) !== null;
+  const at = last ? parts.findLastIndex(holds) : parts.findIndex(holds);
   let html: string | null = null;
   const out: ResponsePart[] = [];
-  for (const part of parts) {
-    const found: ReturnType<typeof findPage> = html === null && part.kind === "text" ? findPage(part.text) : null;
+  for (const [i, part] of parts.entries()) {
+    const found: ReturnType<typeof findPage> = i === at && part.kind === "text" ? findPage(part.text) : null;
     if (!found) {
       out.push(part);
       continue;

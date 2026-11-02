@@ -9,7 +9,7 @@ import { catalogOf, effortFor, findModel, keyOf, kindOf } from "../providers.ts"
 import { createAnthropicClient } from "./anthropic.ts";
 import { createClaudeCodeClient } from "./claude-code.ts";
 import { createOpenAIClient } from "./openai.ts";
-import { ModelError, type ClientFactory, type History, type TurnResult } from "./types.ts";
+import { ModelError, type ClientFactory, type History, type Tool, type TurnResult } from "./types.ts";
 
 export const defaultClients: ClientFactory = (provider, apiKey) =>
   provider === "anthropic"
@@ -24,6 +24,7 @@ export interface TurnInput {
   system: string;
   history: History;
   prompt: string;
+  tool?: Tool;
 }
 
 export interface ServiceTurn extends TurnResult {
@@ -86,6 +87,7 @@ export function createModelService({ envPath, clients = defaultClients, maxAttem
             prompt: input.prompt,
             effort,
             maxOutputTokens: model.maxOutputTokens,
+            tool: input.tool,
           });
           return { ...turn, provider, reasoning: input.reasoning, effort, attempts: attempt };
         } catch (err) {

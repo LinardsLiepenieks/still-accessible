@@ -3,7 +3,8 @@
 // included, so the next turn replays it unchanged.
 
 import Anthropic from "@anthropic-ai/sdk";
-import { ModelError, type ClientPart, type ModelClient, type StopReason, type TurnRequest, type TurnResult } from "./types.ts";
+import type { ToolCall } from "../../shared/types.ts";
+import { MAX_TOOL_STEPS, toolCallOf, ModelError, type ClientPart, type ModelClient, type StopReason, type TurnRequest, type TurnResult } from "./types.ts";
 
 type Effort = NonNullable<NonNullable<Anthropic.MessageCreateParams["output_config"]>["effort"]>;
 
@@ -57,30 +58,58 @@ export function createAnthropicClient(apiKey: string): ModelClient {
 
     async generateTurn(req: TurnRequest): Promise<TurnResult> {
       const messages: Anthropic.MessageParam[] = [...(req.history as Anthropic.MessageParam[]), { role: "user", content: req.prompt }];
+      const tools = req.tool ? [{ name: req.tool.name, description: req.tool.description, input_schema: req.tool.inputSchema }] : undefined;
       const request = {
         model: req.model,
         max_tokens: req.maxOutputTokens,
         system: req.system,
         ...(req.effort ? { output_config: { effort: req.effort as Effort } } : {}),
+        ...(tools ? { tools } : {}),
       };
+      const parts: ClientPart[] = [];
+      const toolCalls: ToolCall[] = [];
+      const raw: Anthropic.Usage[] = [];
+      let usage = { inputTokens: 0, outputTokens: 0, reasoningTokens: null };
       try {
-        const message = await client.messages.stream({ ...request, messages }).finalMessage();
-        return {
-          history: [...messages, { role: "assistant", content: message.content }],
-          text: message.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join(""),
-          parts: anthropicParts(message.content),
-          stop: anthropicStop(message.stop_reason),
-          stopRaw: message.stop_reason ?? "null",
+        // Without a tool this is one request. With one, each tool_use is run and answered until the model ends its turn.
+        for (let step = 0; ; step++) {
+          const last = step === MAX_TOOL_STEPS - 1;
+          const message = await client.messages
+            .stream({ ...request, ...(tools && last ? { tool_choice: { type: "none" as const } } : {}), messages })
+            .finalMessage();
+          messages.push({ role: "assistant", content: message.content });
+          parts.push(...anthropicParts(message.content));
+          raw.push(message.usage);
           // Anthropic reports thinking inside output_tokens, not separately, and cached input outside input_tokens.
-          usage: {
-            inputTokens: message.usage.input_tokens + (message.usage.cache_read_input_tokens ?? 0) + (message.usage.cache_creation_input_tokens ?? 0),
-            outputTokens: message.usage.output_tokens,
+          usage = {
+            inputTokens: usage.inputTokens + message.usage.input_tokens + (message.usage.cache_read_input_tokens ?? 0) + (message.usage.cache_creation_input_tokens ?? 0),
+            outputTokens: usage.outputTokens + message.usage.output_tokens,
             reasoningTokens: null,
-          },
-          usageRaw: message.usage,
-          request,
-          servedBy: message.model,
-        };
+          };
+          const uses = message.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
+          if (message.stop_reason !== "tool_use" || !req.tool || uses.length === 0) {
+            return {
+              history: messages,
+              text: parts.flatMap((p) => (p.kind === "text" ? [p.text] : [])).join(""),
+              parts,
+              stop: anthropicStop(message.stop_reason),
+              stopRaw: message.stop_reason ?? "null",
+              usage,
+              usageRaw: raw.length === 1 ? raw[0] : raw,
+              request,
+              servedBy: message.model,
+              ...(req.tool ? { toolCalls } : {}),
+            };
+          }
+          const results: Anthropic.ToolResultBlockParam[] = [];
+          for (const use of uses) {
+            const started = Date.now();
+            const r = await req.tool.run(use.input);
+            toolCalls.push(toolCallOf(step, use.name, use.input, r, Date.now() - started));
+            results.push({ type: "tool_result", tool_use_id: use.id, content: r.text, is_error: r.isError });
+          }
+          messages.push({ role: "user", content: results });
+        }
       } catch (err) {
         throw toModelError(err);
       }

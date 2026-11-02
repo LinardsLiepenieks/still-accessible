@@ -12,6 +12,14 @@ export type EngineId = "axe" | "htmlcs" | "ibm" | "semantic";
 
 export type ProviderId = "anthropic" | "openai" | "claude-code";
 
+/**
+ * What follows each turn's page, for every run in an experiment. "self-review":
+ * the model is asked, in Guriţă & Vatavu's (2025) words, what accessibility
+ * issues its page has, and its revised page is the turn's page. "audit-tool":
+ * the model can call an audit of its draft while it writes.
+ */
+export type Feedback = "none" | "self-review" | "audit-tool";
+
 /** A file inside the experiment folder, with a fingerprint of its text. */
 export interface FileRef {
   file: string;
@@ -33,7 +41,9 @@ export interface Setup {
   brief: BriefRef | null;
   skills: SkillRef[];
   followups: string[];
-  audit: { engines: EngineId[]; withAndWithoutTools: boolean };
+  audit: { engines: EngineId[] };
+  /** Missing in experiments saved before it existed: read as "none". */
+  feedback: Feedback;
   repeats: number;
   parallel: number;
 }
@@ -95,7 +105,8 @@ export interface DraftInput {
     brief: { text: string; sourceName: string | null } | null;
     skills: { name: string; text: string }[];
     followups: string[];
-    audit: { engines: EngineId[]; withAndWithoutTools: boolean };
+    audit: { engines: EngineId[] };
+    feedback: Feedback;
     repeats: number;
     parallel: number;
   };
@@ -121,13 +132,13 @@ export interface ExperimentSummary {
   runs: RunSummary[];
 }
 
-/** The factors of the run sum: models × conditions × tools × repeats = runs. */
+/** The factors of the run sum: models × conditions × repeats = runs, each with the experiment's feedback. */
 export interface PlanCounts {
   models: number;
   conditions: number;
-  tools: 1 | 2;
   repeats: number;
   runs: number;
+  feedback: Feedback;
 }
 
 export interface ModelInfo {
@@ -178,6 +189,42 @@ export interface TurnResponse {
 
 export type StopReason = "end" | "max_tokens" | "refusal" | "other";
 
+/** One model exchange inside a turn: the scripted prompt's, or the self-review that follows it. */
+export interface Exchange {
+  prompt: string;
+  response: TurnResponse;
+  /** The page file this exchange produced, or null when the reply had none. */
+  file: string | null;
+  stop: StopReason;
+  stopRaw: string;
+  usage: { inputTokens: number; outputTokens: number; reasoningTokens: number | null };
+  usageRaw: unknown;
+  /** USD: what Claude Code reports, or tokens × the catalogue's prices; null when neither is known. */
+  costUsd: number | null;
+  attempts: number;
+  servedBy: string;
+  request: Record<string, unknown>;
+  startedAt: string;
+  ms: number;
+}
+
+/** One call the model made to the audit tool during a turn. */
+export interface ToolCall {
+  /** The model exchange it came in, from 0. */
+  step: number;
+  name: string;
+  /** sha256 of the HTML the model sent to be audited. */
+  inputSha256: string;
+  inputChars: number;
+  /** What the tool returned to the model. */
+  result: string;
+  isError: boolean;
+  /** Violations the tool reported; null when the audit failed. */
+  violations: number | null;
+  /** null where the provider runs the tool itself (Claude Code). */
+  ms: number | null;
+}
+
 export interface TurnRecord {
   turn: number;
   prompt: string;
@@ -194,6 +241,13 @@ export interface TurnRecord {
   request: Record<string, unknown>;
   startedAt: string;
   ms: number;
+  /** USD for this turn, self-review included; null when not known. */
+  costUsd: number | null;
+  /** Feedback "self-review": the scripted prompt's page, before review (turn-N-draft.html), and the review exchange, whose page is the turn's file. */
+  draftFile?: string | null;
+  review?: Exchange;
+  /** Feedback "audit-tool": every call the model made to the audit during this turn. */
+  toolCalls?: ToolCall[];
   /** Length of the transcript after this turn; a resume cuts the saved transcript back to it. */
   historyLength: number;
 }
@@ -222,12 +276,17 @@ export interface RunRecord {
   effort: string | null;
   system: { text: string; sha256: string };
   brief: { sha256: string };
+  /** Where the skill's text went: before the brief in turn 1's message (null for the baseline). */
+  skillPlacement: "first-message" | null;
+  feedback: Feedback;
   harness: Harness;
   status: RunStatus;
   ended: RunEnd | null;
   error: { kind: string; status: number | null; message: string; turn: number } | null;
   startedAt: string;
   finishedAt: string | null;
+  /** Sums over the turns so far: wall time, tokens and USD (null if any turn's cost is unknown). */
+  totals: { ms: number; inputTokens: number; outputTokens: number; costUsd: number | null };
   turns: TurnRecord[];
 }
 

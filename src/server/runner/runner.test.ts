@@ -22,7 +22,8 @@ function draft(over: Partial<DraftInput["setup"]> = {}): DraftInput {
       brief: { text: "A bakery page.", sourceName: null },
       skills: [{ name: "minimal", text: "Use few colours." }],
       followups: ["Add hours.", "Add a map."],
-      audit: { engines: ["axe"], withAndWithoutTools: false },
+      audit: { engines: ["axe"] },
+      feedback: "none",
       repeats: 2,
       parallel: 3,
       ...over,
@@ -106,19 +107,60 @@ test("an experiment runs every turn of every run and writes its files", async ()
   const dir = store.runDir(id, "gpt-6-luna__minimal__r2");
   for (const f of ["run.json", "transcript.json", "turn-1.html", "turn-2.html", "turn-3.html"]) assert.ok(existsSync(join(dir, f)), f);
   const record = JSON.parse(readFileSync(join(dir, "run.json"), "utf8")) as RunRecord;
-  assert.deepEqual(record.turns.map((t) => t.prompt), ["A bakery page.", "Add hours.", "Add a map."]);
+  // The skill goes once, before the brief in turn 1's message; the system prompt stays the format rules.
+  assert.deepEqual(record.turns.map((t) => t.prompt), ["Use few colours.\n\n---\n\nA bakery page.", "Add hours.", "Add a map."]);
   assert.equal(record.skill?.name, "minimal");
-  assert.match(record.system.text, /Use few colours\.$/);
+  assert.equal(record.skillPlacement, "first-message");
+  assert.doesNotMatch(record.system.text, /Use few colours/);
+  assert.equal(record.totals.ms, record.turns.reduce((a, t) => a + t.ms, 0));
   assert.equal(record.provider, "openai");
   assert.ok(record.harness.node && "openai" in record.harness.sdk);
 
-  // The baseline gets the format rules only; each turn gets the previous turn's history exactly.
-  const base = calls.filter((c) => c.model === "claude-opus-5-5" && !c.system.includes("Use few colours"));
-  assert.equal(base.length, 6);
-  const run = calls.filter((c) => c.model === "gpt-6-luna" && c.system.includes("Use few colours")).slice(0, 3);
+  // Every run gets the same system prompt; each turn gets the previous turn's history exactly.
+  assert.equal(new Set(calls.map((c) => c.system)).size, 1);
+  const base = calls.filter((c) => c.model === "claude-opus-5-5" && c.prompt === "A bakery page.");
+  assert.equal(base.length, 2);
+  const run = calls.filter((c) => c.model === "gpt-6-luna").slice(0, 3);
   assert.equal(run[0].history.length, 0);
   assert.equal(run[1].history.length, 2);
   assert.equal(run[2].history.length, 4);
+});
+
+test("self-review follows every turn with Guriţă & Vatavu's question; the reviewed page is the turn's", async () => {
+  const { store, id } = queued({ models: ["claude-opus-5-5"], skills: [], repeats: 1, feedback: "self-review" });
+  const { service, calls } = fakeModels();
+  await createRunner({ store, models: service, log: quiet }).kick();
+
+  // Two exchanges per turn, and the review stays in the history the next turn sees.
+  assert.equal(calls.length, 3 * 2);
+  assert.deepEqual(calls.map((c) => c.history.length), [0, 2, 4, 6, 8, 10]);
+  assert.match(calls[1].prompt, /^What accessibility issues might be present in the UI you just generated, and how could they be improved\?/);
+
+  const dir = store.runDir(id, "claude-opus-5-5__baseline__r1");
+  const record = JSON.parse(readFileSync(join(dir, "run.json"), "utf8")) as RunRecord;
+  assert.equal(record.feedback, "self-review");
+  for (const t of record.turns) {
+    assert.equal(t.file, `turn-${t.turn}.html`);
+    assert.equal(t.draftFile, `turn-${t.turn}-draft.html`);
+    assert.ok(t.review && t.ms === t.ms && t.ms >= t.review.ms);
+    assert.ok(existsSync(join(dir, t.file!)) && existsSync(join(dir, t.draftFile!)));
+  }
+  assert.equal(record.totals.inputTokens, 3 * 2 * 1);
+  assert.equal(record.totals.costUsd, null, "no catalogue price yet, so no cost");
+});
+
+test("with the audit tool, every turn is offered it and the calls are kept on the turn", async () => {
+  const { store, id } = queued({ models: ["claude-opus-5-5"], skills: [], repeats: 1, feedback: "audit-tool" });
+  const fakeTool = { name: "audit_page", description: "d", inputSchema: { type: "object" as const, properties: {}, required: [] }, run: async () => ({ text: "", isError: false, violations: 0 }) };
+  const call = { step: 0, name: "audit_page", inputSha256: "x", inputChars: 10, result: "axe-core found no WCAG 2.2 A/AA violations.", isError: false, violations: 0, ms: 5 };
+  const { service, calls } = fakeModels(() => ({ toolCalls: [call] }));
+  await createRunner({ store, models: service, tool: () => fakeTool, log: quiet }).kick();
+
+  assert.equal(calls.length, 3);
+  assert.ok(calls.every((c) => c.tool === fakeTool));
+  const record = JSON.parse(readFileSync(join(store.runDir(id, "claude-opus-5-5__baseline__r1"), "run.json"), "utf8")) as RunRecord;
+  assert.equal(record.feedback, "audit-tool");
+  assert.deepEqual(record.turns.map((t) => t.toolCalls?.length), [1, 1, 1]);
 });
 
 test("lanes cap requests per provider, and the experiment's parallel setting caps runs", async () => {

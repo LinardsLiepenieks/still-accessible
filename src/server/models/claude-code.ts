@@ -13,9 +13,53 @@ import { mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { anthropicParts, anthropicStop } from "./anthropic.ts";
-import { ModelError, type ClientPart, type History, type ModelClient, type TurnRequest, type TurnResult } from "./types.ts";
+import type { ToolCall } from "../../shared/types.ts";
+import { ModelError, toolCallOf, type ClientPart, type History, type ModelClient, type TurnRequest, type TurnResult } from "./types.ts";
 
 const CLAUDE_BIN = "claude";
+
+/** The audit tool's MCP server (audit/mcp.ts), which Claude Code starts when a turn has the tool. */
+const MCP_SERVER = join(import.meta.dirname, "../audit/mcp.ts");
+const MCP_NAME = "audit";
+
+/** The --mcp-config for a turn with `tool`: our server only (with --strict-mcp-config, nothing else loads). */
+export function mcpConfig(): string {
+  return JSON.stringify({ mcpServers: { [MCP_NAME]: { command: process.execPath, args: [MCP_SERVER] } } });
+}
+
+/**
+ * The tool calls in a Claude Code turn, read from its stream: each tool_use in
+ * an assistant message, paired with the tool_result Claude Code sent back.
+ * Claude Code runs the calls, so their duration isn't known.
+ */
+export function claudeCodeToolCalls(events: Record<string, unknown>[]): ToolCall[] {
+  const results = new Map<string, { text: string; isError: boolean }>();
+  for (const e of events) {
+    if (e.type !== "user") continue;
+    const content = (e.message as { content?: unknown } | undefined)?.content;
+    if (!Array.isArray(content)) continue;
+    for (const b of content as { type?: string; tool_use_id?: string; content?: unknown; is_error?: boolean }[]) {
+      if (b.type !== "tool_result" || !b.tool_use_id) continue;
+      const text = typeof b.content === "string" ? b.content : Array.isArray(b.content) ? (b.content as { text?: string }[]).map((c) => c.text ?? "").join("") : "";
+      results.set(b.tool_use_id, { text, isError: b.is_error === true });
+    }
+  }
+  const calls: ToolCall[] = [];
+  let step = 0;
+  for (const e of events) {
+    if (e.type !== "assistant") continue;
+    const content = ((e.message as { content?: unknown } | undefined)?.content ?? []) as { type?: string; id?: string; name?: string; input?: unknown }[];
+    for (const b of content) {
+      if (b.type !== "tool_use" || !b.id) continue;
+      const r = results.get(b.id) ?? { text: "", isError: true };
+      const n = /found (\d+) WCAG/.exec(r.text)?.[1];
+      const violations = r.isError ? null : n ? Number(n) : /found no WCAG/.test(r.text) ? 0 : null;
+      calls.push(toolCallOf(step, (b.name ?? "").replace(`mcp__${MCP_NAME}__`, ""), b.input, { ...r, violations }, null));
+    }
+    if (content.some((b) => b.type === "tool_use")) step++;
+  }
+  return calls;
+}
 
 /**
  * An empty folder outside the project, the same for every turn: Claude Code
@@ -120,6 +164,7 @@ export function createClaudeCodeClient({ catalog, bin = CLAUDE_BIN }: ClaudeCode
         "--tools", "",
         "--setting-sources", "",
         "--strict-mcp-config",
+        ...(req.tool ? ["--mcp-config", mcpConfig(), "--allowedTools", `mcp__${MCP_NAME}__${req.tool.name}`] : []),
         "--disable-slash-commands",
         ...(resumeFrom ? ["--resume", resumeFrom, "--fork-session"] : []),
       ];
@@ -184,10 +229,12 @@ export function createClaudeCodeClient({ catalog, bin = CLAUDE_BIN }: ClaudeCode
           cli: "claude",
           claudeCodeVersion: init?.claude_code_version ?? null,
           args: args.map((a) => (a === req.system ? "<system prompt>" : a)),
+          ...(req.tool ? { mcpServer: MCP_SERVER } : {}),
           resumedFrom: resumeFrom,
           session: result.session_id,
         },
         servedBy,
+        ...(req.tool ? { toolCalls: claudeCodeToolCalls(events) } : {}),
       };
     },
   };
