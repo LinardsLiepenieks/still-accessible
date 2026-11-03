@@ -96,3 +96,17 @@ test("compareViolations: carried, new on a new or existing element, fixed, remov
     "2.4.4": ["removed", 2],
   });
 });
+
+test("compareViolations: a carried violation on untouched markup persisted; on rewritten markup it was reproduced", () => {
+  const matching = {
+    partnerBefore: new Map([["a2", "a1"], ["b2", "b1"]]),
+    partnerAfter: new Map([["a1", "a2"], ["b1", "b2"]]),
+    matches: [
+      { before: "a1", after: "a2", how: "identical" as const, score: 1 },
+      { before: "b1", after: "b2", how: "similar" as const, score: 0.8 },
+    ],
+  };
+  const v = [{ criterion: "1.1.1", element: "a1" }, { criterion: "1.1.1", element: "b1" }];
+  const changes = compareViolations(2, v, [{ criterion: "1.1.1", element: "a2" }, { criterion: "1.1.1", element: "b2" }], matching);
+  assert.deepEqual(changes.map((c) => [c.element, c.state, c.matchedHow]), [["a2", "unchanged", "identical"], ["b2", "unchanged", "similar"]]);
+});

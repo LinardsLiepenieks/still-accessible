@@ -381,6 +381,13 @@ export interface ViolationChange {
   element: string;
   /** Its matched element in the other turn, or null. */
   matched: string | null;
+  /**
+   * How that element was matched. "identical": its markup came through the turn
+   * untouched, so a carried violation persisted; otherwise the element was
+   * written again and the violation was reproduced. Null when unmatched.
+   * Missing in comparisons saved before it existed.
+   */
+  matchedHow?: ElementMatch["how"] | null;
   /** The turn this violation first appeared in, following unchanged links back. Equals this turn for new ones. */
   since: number;
 }
@@ -407,6 +414,8 @@ export interface TurnIdentity {
   elements: { before: number; after: number; identical: number; matched: number };
   matches: ElementMatch[];
   violations: ViolationChange[];
+  /** Edit or rewrite: how much of the previous page's text survived (edit-mode.ts). Missing in comparisons saved before it existed. */
+  page?: { retained: number; linesBefore: number; linesAfter: number; mode: "edit" | "rewrite" } | null;
   matchedAt: string;
   ms: number;
 }

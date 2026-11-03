@@ -4,6 +4,7 @@
 import type { AuditCell, EngineAudit, EngineId, PageLayout, TurnAudit } from "../../shared/types.ts";
 import { sha256, type Store } from "../storage.ts";
 import { ENGINES, fingerprint, type Engine } from "./engines.ts";
+import { EDIT_MODE } from "./edit-mode.ts";
 import { MATCHER, type Violation } from "./identity.ts";
 import { SNAPSHOT, snapshotFingerprint } from "./snapshot.ts";
 
@@ -36,7 +37,7 @@ export function violationsOf(audits: EngineAudit[]): Violation[] {
  * change to any of them compares again.
  */
 export function identityFingerprint(selected: Engine[]): string {
-  const inputs = { matcher: MATCHER, snapshot: snapshotFingerprint(), engines: selected.filter((e) => e.run !== null).map(fingerprint) };
+  const inputs = { matcher: MATCHER, editMode: EDIT_MODE, snapshot: snapshotFingerprint(), engines: selected.filter((e) => e.run !== null).map(fingerprint) };
   return `match@${MATCHER.version}+${sha256(JSON.stringify(inputs)).slice(0, 8)}`;
 }
 

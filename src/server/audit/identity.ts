@@ -327,23 +327,33 @@ const key = (v: Violation) => `${v.criterion}|${v.element}`;
  * turn k−1's violations, the turn it first appeared in (from turn k−1's own
  * comparison); missing means turn k−1 is where it started.
  */
-export function compareViolations(turn: number, before: Violation[], after: Violation[], matching: Pick<ElementMatching, "partnerBefore" | "partnerAfter">, sinceBefore: Map<string, number> = new Map()): ViolationChange[] {
+export function compareViolations(
+  turn: number,
+  before: Violation[],
+  after: Violation[],
+  matching: Pick<ElementMatching, "partnerBefore" | "partnerAfter"> & { matches?: ElementMatch[] },
+  sinceBefore: Map<string, number> = new Map(),
+): ViolationChange[] {
   const beforeKeys = new Set(before.map(key));
   const afterKeys = new Set(after.map(key));
+  // How each of this turn's elements was matched: "identical" means its markup came through untouched.
+  const how = new Map((matching.matches ?? []).map((m) => [m.after, m.how]));
+  const howOf = (afterElement: string | null) => (afterElement === null ? null : (how.get(afterElement) ?? null));
   const out: ViolationChange[] = [];
   for (const v of after) {
     const matched = matching.partnerBefore.get(v.element) ?? null;
-    if (matched === null) out.push({ state: "new-element", criterion: v.criterion, element: v.element, matched, since: turn });
+    const matchedHow = howOf(matched === null ? null : v.element);
+    if (matched === null) out.push({ state: "new-element", criterion: v.criterion, element: v.element, matched, matchedHow, since: turn });
     else if (beforeKeys.has(key({ criterion: v.criterion, element: matched }))) {
       const since = sinceBefore.get(key({ criterion: v.criterion, element: matched })) ?? turn - 1;
-      out.push({ state: "unchanged", criterion: v.criterion, element: v.element, matched, since });
-    } else out.push({ state: "new-existing", criterion: v.criterion, element: v.element, matched, since: turn });
+      out.push({ state: "unchanged", criterion: v.criterion, element: v.element, matched, matchedHow, since });
+    } else out.push({ state: "new-existing", criterion: v.criterion, element: v.element, matched, matchedHow, since: turn });
   }
   for (const v of before) {
     const matched = matching.partnerAfter.get(v.element) ?? null;
     const since = sinceBefore.get(key(v)) ?? turn - 1;
-    if (matched === null) out.push({ state: "removed", criterion: v.criterion, element: v.element, matched, since });
-    else if (!afterKeys.has(key({ criterion: v.criterion, element: matched }))) out.push({ state: "fixed", criterion: v.criterion, element: v.element, matched, since });
+    if (matched === null) out.push({ state: "removed", criterion: v.criterion, element: v.element, matched, matchedHow: null, since });
+    else if (!afterKeys.has(key({ criterion: v.criterion, element: matched }))) out.push({ state: "fixed", criterion: v.criterion, element: v.element, matched, matchedHow: howOf(matched), since });
   }
   return out;
 }

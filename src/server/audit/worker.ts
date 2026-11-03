@@ -12,6 +12,7 @@ import type { DomSnapshot, EngineAudit, EngineId, TurnIdentity } from "../../sha
 import type { Store } from "../storage.ts";
 import { ENGINES, fingerprint, type Engine } from "./engines.ts";
 import { compareViolations, MATCHER, matchElements } from "./identity.ts";
+import { pageChange } from "./edit-mode.ts";
 import { domSnapshotter, type Snapshotter } from "./snapshot.ts";
 import { cellOf, identityFingerprint, selectedEngines, violationsOf } from "./summarize.ts";
 
@@ -117,7 +118,9 @@ export function createAuditor({ store, engines = ENGINES, snapshotter = domSnaps
             const prevIdentity = prev.turn > 1 ? store.readIdentity(summary.id, run.id, fp, prev.turn) : null;
             const since = new Map((prevIdentity?.violations ?? []).filter((v) => v.state !== "fixed" && v.state !== "removed").map((v) => [`${v.criterion}|${v.element}`, v.since]));
             const violations = compareViolations(t.turn, violationsOf(b.audits as EngineAudit[]), violationsOf(a.audits as EngineAudit[]), matching, since);
-            identity = { ...base, status: "ok", error: null, elements: matching.elements, matches: matching.matches, violations, ms: Date.now() - started };
+            const pages = [store.readPage(summary.id, run.id, prev.file), store.readPage(summary.id, run.id, t.file)];
+            const page = pages[0] !== null && pages[1] !== null ? pageChange(pages[0], pages[1]) : null;
+            identity = { ...base, status: "ok", error: null, elements: matching.elements, matches: matching.matches, violations, page, ms: Date.now() - started };
           }
           store.saveIdentity(summary.id, run.id, identity);
         }
