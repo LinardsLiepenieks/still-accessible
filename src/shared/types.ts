@@ -41,6 +41,7 @@ export interface Setup {
   /** Missing in experiments saved before it existed: read as "none". */
   feedback: Feedback;
   repeats: number;
+  /** Runs at once per agent: each agent has its own workers. */
   parallel: number;
 }
 

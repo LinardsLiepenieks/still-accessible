@@ -268,12 +268,19 @@ export function createRunner({ store, agents, lanes = createLanes(), onTurn, axe
       log(`${id}: started, ${exp.runs.length} runs`);
     } else log(`${id}: resuming`);
 
-    const todo = exp.runs.filter((r) => r.status === "pending" || r.status === "running");
-    const workers = Math.max(1, Math.min(exp.setup.parallel, todo.length));
+    // One queue per agent, each with its own workers, so an agent waiting out
+    // its subscription's limit holds only its own runs back.
+    const queues = new Map<string, RunSummary[]>();
+    for (const r of exp.runs.filter((r) => r.status === "pending" || r.status === "running")) {
+      const agent = findModel(r.model)?.agent ?? r.model;
+      queues.set(agent, [...(queues.get(agent) ?? []), r]);
+    }
     await Promise.all(
-      Array.from({ length: workers }, async () => {
-        for (let next = todo.shift(); next; next = todo.shift()) await runOne(exp, next);
-      }),
+      [...queues.values()].flatMap((todo) =>
+        Array.from({ length: Math.max(1, Math.min(exp.setup.parallel, todo.length)) }, async () => {
+          for (let next = todo.shift(); next; next = todo.shift()) await runOne(exp, next);
+        }),
+      ),
     );
     store.finish(id);
     log(`${id}: done`);
