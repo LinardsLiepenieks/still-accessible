@@ -79,6 +79,11 @@ test("HTML_CodeSniffer: errors count, warnings are review, notices are only tall
   assert.equal(r.notices, 2);
 });
 
+test("HTML_CodeSniffer: a link to a missing id is review, not a violation", () => {
+  const r = normaliseHtmlcs([{ type: 1, code: "WCAG2AA.Principle2.Guideline2_4.2_4_1.G1,G123,G124.NoSuchID", msg: "m", element: "html > body > a", html: "<a>" }]);
+  assert.deepEqual(r.findings.map((f) => [f.criterion, f.kind]), [["2.4.1", "review"]]);
+});
+
 test("IBM: FAIL counts per mapped criterion; POTENTIAL is review; RECOMMENDATION is best practice; AAA is out of scope", () => {
   const r = (ruleId: string, value: [string, string]) => ({ ruleId, value, message: "m", snippet: "<x>", xpath: "/html[1]", element: "html" });
   const f = normaliseIbm(

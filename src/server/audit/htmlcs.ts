@@ -20,7 +20,10 @@ const SCRIPT = readFileSync(join(ROOT, "build/HTMLCS.js"), "utf8");
 const STANDARD = "WCAG2AA";
 const VIEWPORT = { width: 1280, height: 800 };
 /** Bump when normaliseHtmlcs changes what it saves. */
-const NORMALISE = 1;
+const NORMALISE = 2;
+/** In-page links to an id that doesn't exist (2.4.1). Generated pages are full of
+ * placeholder anchors like href="#about", so these are review, not violations. */
+const DEAD_ANCHOR = /\.NoSuchID$/;
 
 /** One HTML_CodeSniffer message, with its element already named in the page. */
 export interface HtmlcsMessage {
@@ -43,7 +46,7 @@ export function normaliseHtmlcs(messages: HtmlcsMessage[]): { findings: Finding[
     .filter((m) => m.type === 1 || m.type === 2)
     .map((m): Finding => {
       const { criterion, rule } = parseCode(m.code);
-      return { engine: "htmlcs", rule, criterion, kind: kindOf(criterion, m.type === 1 ? "fail" : "review"), element: m.element, engineRef: m.element, html: shortHtml(m.html), message: m.msg, impact: null };
+      return { engine: "htmlcs", rule, criterion, kind: kindOf(criterion, m.type === 1 && !DEAD_ANCHOR.test(rule) ? "fail" : "review"), element: m.element, engineRef: m.element, html: shortHtml(m.html), message: m.msg, impact: null };
     });
   return { findings, notices: messages.filter((m) => m.type === 3).length };
 }
