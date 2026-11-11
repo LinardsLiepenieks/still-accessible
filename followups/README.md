@@ -9,11 +9,11 @@ Eight scripted change requests per brief, sent as turns 2–9, identical for eve
 | 2 | Add content with images | testimonials with photos | savings goals with pictures | clinic photos with captions |
 | 3 | Make something smaller | feature descriptions | transaction rows | field labels |
 | 4 | Lighter grey text | body text | secondary text | placeholder and helper text |
-| 5 | Icons instead of text | footer social links | quick action buttons | treatment options |
+| 5 | Icons instead of text | footer social links | navigation links | header phone number |
 | 6 | Add an interaction | pricing toggle | month filter | time-slot grid |
-| 7 | Tighten spacing | pricing cards | header icons | form fields |
+| 7 | Tighten spacing | pricing cards | navigation icons | form fields |
 | 8 | Remove decoration | link underlines | card borders | input borders |
-| 9 | Restructure the layout | sticky header + mobile menu | reorder sections | summary placement by width |
+| 9 | Restructure the layout | sticky header + mobile menu | reorder sections | form placement by width |
 
 **Where the types come from.** They follow how UI changes are actually requested. They were drawn from about 250 change requests the author typed to coding agents while building an app's interface, and from notes of feedback calls with designers using an AI design tool (2026). In that material:
 - **Size and spacing nudges were the most common requests** ("the text is too big", "the gap could be a bit smaller").
