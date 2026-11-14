@@ -102,6 +102,15 @@ test("IBM: FAIL counts per mapped criterion; POTENTIAL is review; RECOMMENDATION
   );
 });
 
+test("HTML_CodeSniffer survives an autocomplete input: no crash on a type-less input, a real mismatch still reported", async () => {
+  const page = (input: string) => `<!doctype html><html lang="en"><head><title>t</title></head><body><main><label for="a">Name</label>${input}</main></body></html>`;
+  const h98 = (r: { findings: { rule: string }[] }) => r.findings.filter((f) => f.rule.includes("H98"));
+  const typeless = await ENGINES.htmlcs.run!(browser, page(`<input id="a" autocomplete="name">`));
+  assert.deepEqual(h98(typeless), [], "an input with no type is a text field");
+  const wrong = await ENGINES.htmlcs.run!(browser, page(`<input id="a" type="email" autocomplete="name">`));
+  assert.equal(h98(wrong).length, 1, "a name autocomplete on an email field is still flagged");
+});
+
 test("all three engines find the known faults in real Chromium, and name the same element the same way", async () => {
   const [axe, htmlcs, ibm] = await Promise.all([ENGINES.axe, ENGINES.htmlcs, ENGINES.ibm].map((e) => e.run!(browser, FAULTY)));
   const counted = (r: typeof axe) => new Set(r.findings.filter((f) => f.kind === "violation").map((f) => `${f.criterion}|${f.element}`));
