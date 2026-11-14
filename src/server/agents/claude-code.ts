@@ -33,6 +33,10 @@ export function claudeEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };
   delete env.ANTHROPIC_API_KEY;
   delete env.ANTHROPIC_AUTH_TOKEN;
+  // The account's claude.ai connectors (mail, calendar, docs) loaded in about
+  // one Batch 1 run in five despite --setting-sources "": switch them off here
+  // and with --strict-mcp-config below, and refuse a turn that still has one.
+  env.ENABLE_CLAUDEAI_MCP_SERVERS = "false";
   return env;
 }
 
@@ -47,6 +51,8 @@ export function claudeArgs(model: string, session: string | null): string[] {
     "--setting-sources", "",
     "--settings", SETTINGS,
     "--disable-slash-commands",
+    "--strict-mcp-config",
+    "--mcp-config", '{"mcpServers":{}}',
     ...(session ? ["--resume", session, "--fork-session"] : []),
   ];
 }
@@ -121,6 +127,8 @@ export function createClaudeCode({ bin = CLAUDE_BIN }: { bin?: string } = {}): A
       if (!result) throw errorOf(stderr.trim() || `claude exited with code ${code} and no result.`);
       if (result.is_error) throw errorOf(result.result || result.subtype);
       if (!result.session_id) throw new AgentError("unknown", "claude returned no session id.");
+      const mcp = mcpLoaded(init, events);
+      if (mcp.length) throw new AgentError("unknown", `claude loaded MCP servers or tools it must not have: ${mcp.slice(0, 5).join(", ")}.`);
       const parts = claudeParts(events);
       const served = events
         .filter((e) => e.type === "assistant")
@@ -144,4 +152,14 @@ export function createClaudeCode({ bin = CLAUDE_BIN }: { bin?: string } = {}): A
       };
     },
   };
+}
+
+/** MCP servers in the init event, and mcp__ tools offered or called: none may appear in a run. */
+export function mcpLoaded(init: Record<string, unknown> | null, events: Record<string, unknown>[]): string[] {
+  const servers = ((init?.mcp_servers as { name?: string }[] | undefined) ?? []).map((m) => m.name ?? "?");
+  const offered = ((init?.tools as string[] | undefined) ?? []).filter((t) => t.startsWith("mcp__"));
+  const called = events
+    .filter((e) => e.type === "assistant")
+    .flatMap((e) => ((e.message as { content?: Block[] } | undefined)?.content ?? []).filter((b) => b.type === "tool_use" && b.name?.startsWith("mcp__")).map((b) => b.name!));
+  return [...new Set([...servers, ...offered, ...called])];
 }

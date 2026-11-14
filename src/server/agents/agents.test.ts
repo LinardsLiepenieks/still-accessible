@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { claudeArgs, claudeParts } from "./claude-code.ts";
+import { claudeArgs, claudeEnv, claudeParts, mcpLoaded } from "./claude-code.ts";
 import { codexArgs, codexParts } from "./codex.ts";
 import { createAgentService } from "./service.ts";
 import { AgentError, errorOf, type AgentClient, type AgentTurnResult } from "./types.ts";
@@ -14,6 +14,20 @@ test("Claude Code runs at its defaults, isolated: no user settings, edits allowe
   for (const off of ["--system-prompt", "--tools", "--effort"]) assert.ok(!first.includes(off), off);
   const next = claudeArgs("claude-opus-5-5", "abc");
   assert.deepEqual(next.slice(-3), ["--resume", "abc", "--fork-session"]);
+});
+
+test("Claude Code gets no MCP servers: none configured, the account's connectors off, and a turn that has one is refused", () => {
+  const args = claudeArgs("claude-opus-5-5", null);
+  assert.ok(args.includes("--strict-mcp-config"));
+  assert.equal(args[args.indexOf("--mcp-config") + 1], '{"mcpServers":{}}');
+  assert.equal(claudeEnv().ENABLE_CLAUDEAI_MCP_SERVERS, "false");
+  assert.deepEqual(mcpLoaded({ mcp_servers: [], tools: ["Bash", "Edit"] }, []), []);
+  assert.deepEqual(
+    mcpLoaded({ mcp_servers: [{ name: "claude.ai Gmail" }], tools: ["Bash", "mcp__claude_ai_Gmail__send_message"] }, [
+      { type: "assistant", message: { content: [{ type: "tool_use", name: "mcp__claude_ai_Notion__notion-search" }] } },
+    ]),
+    ["claude.ai Gmail", "mcp__claude_ai_Gmail__send_message", "mcp__claude_ai_Notion__notion-search"],
+  );
 });
 
 test("Codex runs in its workspace-write sandbox without plugins, skills or web search, and resumes the thread; the prompt goes on stdin", () => {
