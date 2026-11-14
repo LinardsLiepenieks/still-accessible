@@ -4,8 +4,9 @@
 //   SA_BACKUP_DIR=<dir> npm run backup                 every finished experiment
 //   SA_BACKUP_DIR=<dir> npm run backup -- <id> [<id> …] only these
 //
-// Writes <dir>/<id>.tar.gz. An archive is rewritten only when the experiment
-// changed after it was made (a retry, say), so re-running is cheap.
+// Writes <dir>/<id>.tar.gz. An archive is rewritten only when a file in the
+// experiment changed after it was made (a retry, or a re-audit after an engine
+// fix, which doesn't touch updatedAt), so re-running is cheap.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync } from "node:fs";
@@ -37,7 +38,10 @@ for (const id of ids) {
     continue;
   }
   const archive = join(out, `${id}.tar.gz`);
-  if (existsSync(archive) && statSync(archive).mtime.toISOString() > exp.updatedAt) {
+  const newest = readdirSync(join(expDir, id), { recursive: true, withFileTypes: true })
+    .filter((d) => d.isFile())
+    .reduce((m, d) => Math.max(m, statSync(join(d.parentPath, d.name)).mtimeMs), 0);
+  if (existsSync(archive) && statSync(archive).mtimeMs > newest) {
     console.log(`${id}: up to date`);
     continue;
   }
