@@ -69,6 +69,9 @@ for (const summary of experiments) {
         ms: t.ms,
         inputTokens: t.usage.inputTokens + (t.review?.usage.inputTokens ?? 0),
         outputTokens: t.usage.outputTokens + (t.review?.usage.outputTokens ?? 0),
+        // An attempt failed before this turn's page: within the run, or before a Retry failed runs.
+        // Codex can't fork a resumed thread, so its thread may hold the failed attempt.
+        retried: t.attempts > 1 || (t.review?.attempts ?? 1) > 1 || (record.resumedAfter ?? []).some((f) => f.turn === t.turn),
       });
 
       if (count === null || count === "error") continue;
