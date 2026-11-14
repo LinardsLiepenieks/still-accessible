@@ -10,7 +10,18 @@ export interface Skill {
 const words = (s: string) => (s.trim() ? s.trim().split(/\s+/).length : 0);
 
 /** Skills are any .md files. Adding one copies its text into the experiment. */
-export function SkillList({ skills, onChange }: { skills: Skill[]; onChange: (s: Skill[]) => void }) {
+export function SkillList({
+  skills,
+  onChange,
+  baseline = true,
+  onBaseline,
+}: {
+  skills: Skill[];
+  onChange: (s: Skill[]) => void;
+  /** Whether a no-skill baseline condition runs alongside the skills. */
+  baseline?: boolean;
+  onBaseline?: (on: boolean) => void;
+}) {
   const [menu, setMenu] = useState(false);
   const [draft, setDraft] = useState<Skill | null>(null);
 
@@ -24,6 +35,12 @@ export function SkillList({ skills, onChange }: { skills: Skill[]; onChange: (s:
   return (
     <FormSection id="s-skills" title="Skills">
       <div className="skl">
+        {onBaseline && (
+          <label className="skl-baseline">
+            <input type="checkbox" checked={baseline} onChange={(e) => onBaseline(e.target.checked)} />
+            Also run a baseline with no skill
+          </label>
+        )}
         {skills.length > 0 && (
           <ul className="skl-list">
             {skills.map((s, i) => (

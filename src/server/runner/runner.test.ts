@@ -99,6 +99,12 @@ test("runs expand to models × (baseline + skills) × repeats, repeat by repeat"
   assert.deepEqual(runs.map((r) => r.order), [1, 2, 3, 4, 5, 6, 7, 8]);
 });
 
+test("with the baseline switched off, only the skills' conditions run", () => {
+  const { store, id } = queued({ baseline: false, repeats: 1 });
+  assert.deepEqual(expandRuns(store.get(id).setup, 3).map((r) => r.condition), ["minimal", "minimal"]);
+  assert.equal(store.list()[0].plan.conditions, 1);
+});
+
 test("an experiment runs every turn of every run and writes its files", async () => {
   const { store, id, workRoot } = queued();
   const { service, calls } = fakeAgents();
@@ -222,6 +228,31 @@ test("a failing run is recorded as failed; the others finish", async () => {
   const record = JSON.parse(readFileSync(join(store.runDir(id, runs[0].id), "run.json"), "utf8")) as RunRecord;
   assert.deepEqual(record.error, { kind: "rate_limit", status: 429, message: "still limited after waiting", turn: 2 });
   assert.equal(store.list()[0].failedCount, 1);
+});
+
+test("retrying failed runs continues each from its last saved turn and keeps the failure on record", async () => {
+  const { store, id, workRoot } = queued({ models: [OPUS], skills: [], repeats: 2, parallel: 1 });
+  const first = fakeAgents((_, call) => {
+    if (call === 2) throw new AgentError("timeout", "took too long", null);
+    return {};
+  });
+  await createRunner({ store, agents: first.service, workRoot, log: quiet }).kick();
+  assert.deepEqual(store.get(id).runs.map((r) => r.status), ["failed", "done"]);
+
+  const { retried } = store.retryFailed(id);
+  assert.equal(retried, 1);
+  assert.equal(store.get(id).status, "running");
+  const second = fakeAgents();
+  await createRunner({ store, agents: second.service, workRoot, log: quiet }).kick();
+  assert.deepEqual(second.calls.map((c) => c.prompt), ["Add hours.", "Add a map."], "only the failed run, from turn 2");
+  assert.equal(second.calls[0].pageBefore, `${PAGE}<!-- 1 -->`);
+  const exp = store.get(id);
+  assert.equal(exp.status, "done");
+  assert.deepEqual(exp.runs.map((r) => [r.status, r.turnsDone]), [["done", 3], ["done", 3]]);
+  const record = JSON.parse(readFileSync(join(store.runDir(id, exp.runs[0].id), "run.json"), "utf8")) as RunRecord;
+  assert.equal(record.error, null);
+  assert.deepEqual(record.resumedAfter?.map((f) => [f.kind, f.turn]), [["timeout", 2]]);
+  assert.throws(() => store.retryFailed(id), /No failed runs/);
 });
 
 test("a turn without a page, or a refusal, ends the run early, as a result", async () => {

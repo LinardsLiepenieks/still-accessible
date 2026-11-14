@@ -26,12 +26,12 @@ export function conditionLabel(condition: string, { short = false } = {}): strin
  * Conditions: a no-skill baseline, plus one per skill. Every experiment
  * carries its own baseline, run in the same time window as its skills.
  */
-export function conditionCount(skills: number): number {
-  return skills + 1;
+export function conditionCount(skills: number, baseline = true): number {
+  return skills + (baseline ? 1 : 0);
 }
 
-export function planCounts(s: { models: number; skills: number; feedback: Feedback; repeats: number }): PlanCounts {
-  const conditions = conditionCount(s.skills);
+export function planCounts(s: { models: number; skills: number; feedback: Feedback; repeats: number; baseline?: boolean }): PlanCounts {
+  const conditions = conditionCount(s.skills, s.baseline !== false);
   const repeats = Number.isFinite(s.repeats) ? Math.max(0, Math.floor(s.repeats)) : 0;
   return { models: s.models, conditions, repeats, runs: s.models * conditions * repeats, feedback: s.feedback };
 }
@@ -71,6 +71,7 @@ export function preflight(d: DraftInput, availableModels: Set<string>): Problem[
     if (!f.trim()) out.push({ field: `followups.${i}`, message: `Turn ${i + 2} is empty.` });
     else if (A11Y_WORDS.test(f)) out.push({ field: `followups.${i}`, message: `Turn ${i + 2} mentions accessibility.` });
   });
+  if (s.baseline === false && s.skills.length === 0) out.push({ field: "skills", message: "Without the baseline, add at least one skill." });
   if (s.audit.engines.length === 0) out.push({ field: "audit", message: "Pick at least one audit engine." });
   if (!Number.isInteger(s.repeats) || s.repeats < 1) out.push({ field: "repeats", message: "Repeats must be 1 or more." });
   if (!Number.isInteger(s.parallel) || s.parallel < 1) out.push({ field: "parallel", message: "Parallel runs must be 1 or more." });

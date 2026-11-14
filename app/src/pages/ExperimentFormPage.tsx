@@ -28,6 +28,7 @@ interface Form {
   feedback: Feedback;
   repeats: string;
   parallel: string;
+  baseline: boolean;
 }
 
 const EMPTY: Form = {
@@ -40,6 +41,7 @@ const EMPTY: Form = {
   feedback: "none",
   repeats: "3",
   parallel: "3",
+  baseline: true,
 };
 
 const int = (s: string) => (/^\d+$/.test(s.trim()) ? Number(s.trim()) : 0);
@@ -56,6 +58,7 @@ function toDraft(f: Form): DraftInput {
       feedback: f.feedback,
       repeats: int(f.repeats),
       parallel: int(f.parallel),
+      baseline: f.baseline,
     },
   };
 }
@@ -100,6 +103,7 @@ function ExperimentForm({ id }: { id: string | null }) {
           feedback: e.setup.feedback ?? "none",
           repeats: String(e.setup.repeats),
           parallel: String(e.setup.parallel),
+          baseline: e.setup.baseline !== false,
         };
         setForm(f);
         setSaved(JSON.stringify(toDraft(f)));
@@ -118,7 +122,7 @@ function ExperimentForm({ id }: { id: string | null }) {
   const dirty = status === "draft" && JSON.stringify(draft) !== saved;
   const available = useMemo(() => new Set(agents.flatMap((a) => (a.signedIn ? a.models.map((m) => m.id) : []))), [agents]);
   const problems = useMemo(() => preflight(draft, available), [draft, available]);
-  const counts = planCounts({ models: form.models.length, skills: form.skills.length, feedback: form.feedback, repeats: int(form.repeats) });
+  const counts = planCounts({ models: form.models.length, skills: form.skills.length, feedback: form.feedback, repeats: int(form.repeats), baseline: form.baseline });
   const queued = status !== "draft";
 
   // Unsaved changes: ask before leaving, inside the app and when closing the tab.
@@ -220,7 +224,7 @@ function ExperimentForm({ id }: { id: string | null }) {
             <TitleField value={form.title} onChange={set("title")} />
             <ModelPicker agents={agents} selected={form.models} onChange={set("models")} />
             <BriefField value={form.brief} onChange={set("brief")} />
-            <SkillList skills={form.skills} onChange={set("skills")} />
+            <SkillList skills={form.skills} onChange={set("skills")} baseline={form.baseline} onBaseline={set("baseline")} />
             <FollowupList followups={form.followups} onChange={set("followups")} />
             <AuditEngines engines={form.engines} onChange={set("engines")} />
           </fieldset>

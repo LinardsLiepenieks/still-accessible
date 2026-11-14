@@ -58,7 +58,8 @@ function parseDraft(body: unknown): DraftInput {
     s.audit.engines.every((e) => ENGINES.includes(e)) &&
     FEEDBACK.includes(s.feedback) &&
     count(s.repeats) &&
-    count(s.parallel);
+    count(s.parallel) &&
+    (s.baseline === undefined || typeof s.baseline === "boolean");
   if (!ok) throw new BadRequest("Malformed experiment.");
   return b;
 }
@@ -92,6 +93,11 @@ export function createApi(store: Store, { onQueued, available = availableModels 
         if (id && !parts[2] && method === "DELETE") return store.remove(id), send(res, 204, undefined), true;
         if (id && parts[2] === "runs" && parts[3] && !parts[4] && method === "GET") return send(res, 200, store.readRun(id, parts[3])), true;
         if (id && parts[2] === "runs" && parts[3] && parts[4] === "audit" && !parts[5] && method === "GET") return send(res, 200, turnAudits(store, id, parts[3])), true;
+        if (id && parts[2] === "retry" && !parts[3] && method === "POST") {
+          const out = store.retryFailed(id);
+          onQueued?.();
+          return send(res, 200, out), true;
+        }
         if (id && parts[2] === "queue" && method === "POST") {
           // Save what's in the form, then check it, then freeze it.
           const draft = parseDraft(await readJson(req));

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { Link } from "react-router";
 import type { ExperimentSummary, RunSummary } from "../../../../src/shared/types.ts";
 import { conditionLabel, counted, formula } from "../../../../src/shared/plan.ts";
+import { api } from "../../lib/api.ts";
 import { statusText } from "../../lib/summary.ts";
 import { Button } from "../Button/Button.tsx";
 import { DriftKey } from "../DriftKey/DriftKey.tsx";
@@ -81,6 +82,11 @@ export function Dashboard({ experiments, modelLabel }: { experiments: Experiment
                         Done · <span className="mono dash-formula">{counted(e.runCount, "run")}</span>
                       </span>
                       <Warnings runs={e.runs} />
+                      {e.failedCount > 0 && (
+                        <Button variant="text" onClick={() => void api.retry(e.id).catch((err) => window.alert(String(err.message)))}>
+                          Retry failed runs
+                        </Button>
+                      )}
                     </span>
                   )}
                 </div>

@@ -30,6 +30,7 @@ export const api = {
   create: (d: DraftInput) => call<Experiment>("POST", "/experiments", d),
   save: (id: string, d: DraftInput) => call<Experiment>("PUT", `/experiments/${id}`, d),
   queue: (id: string, d: DraftInput) => call<Experiment>("POST", `/experiments/${id}/queue`, d),
+  retry: (id: string) => call<{ experiment: Experiment; retried: number }>("POST", `/experiments/${id}/retry`),
   remove: (id: string) => call<void>("DELETE", `/experiments/${id}`),
   run: (id: string, runId: string) => call<RunRecord>("GET", `/experiments/${id}/runs/${encodeURIComponent(runId)}`),
   runAudit: (id: string, runId: string) => call<TurnAudit[]>("GET", `/experiments/${id}/runs/${encodeURIComponent(runId)}/audit`),

@@ -131,6 +131,7 @@ export function createStore(root: string) {
       feedback: s.feedback,
       repeats: s.repeats,
       parallel: s.parallel,
+      baseline: s.baseline !== false,
     };
   }
 
@@ -154,6 +155,7 @@ export function createStore(root: string) {
               skills: e.setup.skills.length,
               feedback: e.setup.feedback,
               repeats: e.setup.repeats,
+              baseline: e.setup.baseline,
             }),
             runs: e.runs,
           };
@@ -324,6 +326,31 @@ export function createStore(root: string) {
 
     saveIdentity(id: string, runId: string, identity: TurnIdentity): void {
       writeJson(derivedFileOf("identity", id, runId, identity.fingerprint, identity.turn), identity);
+    },
+
+    /**
+     * done → running again, with every failed run pending: each continues from
+     * its last saved turn. The failure is kept in run.json's resumedAfter.
+     * Returns how many runs were reset.
+     */
+    retryFailed(id: string): { experiment: Experiment; retried: number } {
+      const old = read(id);
+      if (old.status !== "done") throw new StorageError(409, "Only a finished experiment's failed runs can be retried.");
+      const failed = old.runs.filter((r) => r.status === "failed");
+      if (failed.length === 0) throw new StorageError(409, "No failed runs to retry.");
+      const now = new Date().toISOString();
+      for (const r of failed) {
+        const file = join(runDirOf(id, r.id), "run.json");
+        const record = readJson<RunRecord>(file);
+        if (!record) continue;
+        const resumedAfter = [...(record.resumedAfter ?? []), ...(record.error ? [{ ...record.error, failedAt: record.finishedAt, retriedAt: now }] : [])];
+        writeJson(file, { ...record, status: "running", ended: null, error: null, finishedAt: null, resumedAfter });
+      }
+      const ids = new Set(failed.map((r) => r.id));
+      const runs = old.runs.map((r): RunSummary => (ids.has(r.id) ? { ...r, status: "pending", ended: null, error: null } : r));
+      const exp: Experiment = { ...old, status: "running", updatedAt: now, finishedAt: null, runs };
+      write(exp);
+      return { experiment: exp, retried: failed.length };
     },
 
     /** running → done, once every run has finished. */

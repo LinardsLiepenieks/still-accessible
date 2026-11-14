@@ -12,6 +12,7 @@
     "control1": "node src/control1.ts",
     "control3": "node src/control3.ts",
     "export": "node src/export.ts",
+    "backup": "node src/backup.ts",
     "typecheck": "tsc && tsc -p app",
     "test": "node --test",
     "dev": "vite --config app/vite.config.ts",

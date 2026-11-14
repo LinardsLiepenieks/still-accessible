@@ -43,6 +43,8 @@ export interface Setup {
   repeats: number;
   /** Runs at once per agent: each agent has its own workers. */
   parallel: number;
+  /** False: no no-skill baseline condition, for experiments that only add feedback to a skill. Missing in experiments saved before it existed: read as true. */
+  baseline?: boolean;
 }
 
 export type RunStatus = "pending" | "running" | "done" | "failed";
@@ -105,6 +107,8 @@ export interface DraftInput {
     feedback: Feedback;
     repeats: number;
     parallel: number;
+    /** Missing: true. */
+    baseline?: boolean;
   };
 }
 
@@ -260,6 +264,8 @@ export interface RunRecord {
   status: RunStatus;
   ended: RunEnd | null;
   error: { kind: string; status: number | null; message: string; turn: number } | null;
+  /** Failures this run was retried after, oldest first: it continued from its last saved turn each time. */
+  resumedAfter?: { kind: string; status: number | null; message: string; turn: number; failedAt: string | null; retriedAt: string }[];
   startedAt: string;
   finishedAt: string | null;
   /** Sums over the turns so far: wall time and tokens. No cost: the agents run on subscriptions. */
