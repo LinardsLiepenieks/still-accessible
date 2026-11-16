@@ -58,7 +58,7 @@ export interface AgentClient {
 
 /** Sorts a CLI's error text, so the service knows what to wait out and what to retry. */
 export function errorOf(message: string): AgentError {
-  if (/rate.?limit|usage limit|limit reached|too many requests|429|quota/i.test(message)) return new AgentError("rate_limit", message, 429);
+  if (/rate.?limit|(usage|session|weekly) limit|hit your .*limit|limit reached|too many requests|429|quota/i.test(message)) return new AgentError("rate_limit", message, 429);
   if (/not logged in|\/login|log ?in again|authenticat|unauthori[sz]ed|invalid api key|401|403/i.test(message)) return new AgentError("auth", message, 401);
   if (/overloaded|529|5\d\d|internal server|server error|service unavailable/i.test(message)) return new AgentError("server", message);
   if (/ECONNRESET|ENOTFOUND|ETIMEDOUT|network|connection|stream disconnected/i.test(message)) return new AgentError("network", message);

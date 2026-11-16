@@ -60,6 +60,7 @@ test("both agents' streams become thinking, text and tool parts, in order", () =
 test("CLI errors are sorted into what to wait out and what to retry", () => {
   assert.equal(errorOf("You've hit your usage limit. Upgrade or try again at 5pm.").kind, "rate_limit");
   assert.equal(errorOf("Claude AI usage limit reached|1793620000").kind, "rate_limit");
+  assert.equal(errorOf("You've hit your session limit · resets 1pm (Europe/Helsinki)").kind, "rate_limit");
   assert.equal(errorOf("Not logged in · Please run /login").kind, "auth");
   assert.equal(errorOf("stream disconnected before completion").kind, "network");
   assert.equal(errorOf("API Error: 529 overloaded").kind, "server");
