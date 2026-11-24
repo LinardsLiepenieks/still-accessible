@@ -1,6 +1,6 @@
 # Control 1: semantic checks against WCAG's examples
 
-Generated 2026-10-15 by `npm run control1` from `fixtures/control-1/fixtures.json`. Each fixture is copied from the cited WCAG 2.2 technique or WAI tutorial example ("derived" says what was changed), rendered in Chromium, and checked. A failing example must give the expected number of findings; a passing one, none.
+Generated 2026-11-19 by `npm run control1` from `fixtures/control-1/fixtures.json`. Each fixture is copied from the cited WCAG 2.2 technique or WAI tutorial example ("derived" says what was changed), rendered in Chromium, and checked. A failing example must give the expected number of findings; a passing one, none.
 
 | Rule | Criterion | Fixtures | TP | FP | FN | Precision | Recall |
 |---|---|---|---|---|---|---|---|
