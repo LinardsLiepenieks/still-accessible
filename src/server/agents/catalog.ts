@@ -4,6 +4,9 @@
 // Models, checked 2026-11-02: Claude Code's newest Opus and Sonnet; Codex's
 // two newest models a ChatGPT sign-in accepts (gpt-6.1-sol and gpt-6-astra
 // are refused for ChatGPT accounts).
+//
+// 2026-12-14: added Haiku 5.5 and GPT-6.2 Sol for the same-tier 2x2 rerun
+// (Haiku pairs with Luna on price, Sol with Opus on line-up position).
 
 import type { AgentInfo, ModelInfo } from "../../shared/types.ts";
 import { claudeStatus } from "./claude-code.ts";
@@ -30,6 +33,7 @@ const AGENTS: Agent[] = [
     models: [
       { id: "claude-code-opus-5-5", label: "Opus 5.5", sendAs: "claude-opus-5-5" },
       { id: "claude-code-sonnet-5-5", label: "Sonnet 5.5", sendAs: "claude-sonnet-5-5" },
+      { id: "claude-code-haiku-5-5", label: "Haiku 5.5", sendAs: "claude-haiku-5-5" },
     ],
   },
   {
@@ -39,6 +43,7 @@ const AGENTS: Agent[] = [
     models: [
       { id: "codex-gpt-6-luna", label: "GPT-6 Luna", sendAs: "gpt-6-luna" },
       { id: "codex-gpt-5.6-terra", label: "GPT-5.6 Terra", sendAs: "gpt-5.6-terra" },
+      { id: "codex-gpt-6.2-sol", label: "GPT-6.2 Sol", sendAs: "gpt-6.2-sol" },
     ],
   },
 ];
